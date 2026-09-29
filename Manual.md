@@ -60,6 +60,7 @@ text that follows is the exact output.
 17. **[The runtime model](Runtime-Model)**
    - [Runtime words](Runtime-Model#runtime-words)
    - [The debugger inside the executable](Runtime-Model#the-debugger-inside-the-executable)
+   - [The console](Runtime-Model#the-console)
 18. **[Limits and differences from other Pascals](Limits-and-Differences)**
 19. **[Reserved words](Reserved-Words)**
 20. **[Command reference](Command-Reference)**

@@ -8,31 +8,30 @@ nothing else at run time.
 
 ## From a binary package
 
-The [release 1.1.1](https://github.com/garacil/paslang/releases/tag/v1.1.1) has, for
-amd64 and arm64, a package for each family of distributions and a relocatable
-archive:
+The [release 1.1.1](https://github.com/garacil/paslang/releases/tag/v1.1.1) has, for amd64 and arm64, a package for each family of
+distributions and a relocatable archive:
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | `paslang_1.1.1-1_amd64.deb` (1.4 MB) | `paslang_1.1.1-1_arm64.deb` (1.1 MB) |
+| Debian, Ubuntu | `paslang_1.1.1-1_amd64.deb` (1.5 MB) | `paslang_1.1.1-1_arm64.deb` (1.2 MB) |
 | Fedora, RHEL, openSUSE | `paslang-1.1.1-1.x86_64.rpm` (1.6 MB) | `paslang-1.1.1-1.aarch64.rpm` (1.3 MB) |
-| Arch | `paslang-1.1.1-1-x86_64.pkg.tar.zst` (2.1 MB) | `paslang-1.1.1-1-aarch64.pkg.tar.zst` (1.7 MB) |
-| Slackware | `paslang-1.1.1-x86_64-1.tgz` (2.3 MB) | `paslang-1.1.1-aarch64-1.tgz` (1.9 MB) |
-| Any, unpacked anywhere | `paslang-1.1.1-linux-amd64.tar.gz` (2.3 MB) | `paslang-1.1.1-linux-arm64.tar.gz` (1.9 MB) |
+| Arch | `paslang-1.1.1-1-x86_64.pkg.tar.zst` (2.2 MB) | `paslang-1.1.1-1-aarch64.pkg.tar.zst` (1.8 MB) |
+| Slackware | `paslang-1.1.1-x86_64-1.tgz` (2.4 MB) | `paslang-1.1.1-aarch64-1.tgz` (2.0 MB) |
+| Any, unpacked anywhere | `paslang-1.1.1-linux-amd64.tar.gz` (2.4 MB) | `paslang-1.1.1-linux-arm64.tar.gz` (2.0 MB) |
 
 Check what you downloaded against `SHA256SUMS`, published with them:
 
 ```
-3824274b7b8172215363a55f279a82c440fe3084f2e0f470ccacf925972fbffd  paslang-1.1.1-1-aarch64.pkg.tar.zst
-f7254864ebd1e6743334ff3a0baa605df7082ba10569fc02edec6ade8619b1c4  paslang-1.1.1-1.aarch64.rpm
-bad326694ab7a08bc256af68ba0348d02ed3814400964c739ae4a60085f394b3  paslang_1.1.1-1_amd64.deb
-3bc6d476823f29fe7b1f29f8175f9d8c5c1156328dced07c920cb99f7af289eb  paslang_1.1.1-1_arm64.deb
-21cf49be830a4b7d3e873cd6f0e090fc3172dbc4900f6228d4243a5d14f5fedd  paslang-1.1.1-1-x86_64.pkg.tar.zst
-40fb352d9d6da83313705109825b3cb8bd6a2ab248948798cec9878c56a41baf  paslang-1.1.1-1.x86_64.rpm
-edb222bf1e79767975ec37d5bf7940c219785a4864027f49204022b7a79b2ce6  paslang-1.1.1-aarch64-1.tgz
-cbc99bc0ad06c5c6250d96f3538191f945a93bed095cd905365a4ed7c77b872d  paslang-1.1.1-linux-amd64.tar.gz
-2ce8253e2f742f8483071e8289f3e44c3aa6f36c71521272df222c061af150f1  paslang-1.1.1-linux-arm64.tar.gz
-375c9d959902ad71ec48851860e981291cfbbb51c492fe4d2fa0d1d8764afcc0  paslang-1.1.1-x86_64-1.tgz
+3d510d826099a78410927f919af18c4aebd6d985708bd1c65abaa7dd66c06a34  paslang-1.1.1-1-aarch64.pkg.tar.zst
+0f49355f8e458e06c73c2f30efe18e34a4a112416cf4a3e4d464636192fb2c2b  paslang-1.1.1-1.aarch64.rpm
+a95cfb987bab53bb7cc2cdeaa0e2fa40f3bf9a685c9d17b19410cbcd05e70c2c  paslang_1.1.1-1_amd64.deb
+633bf5979e6b7b5bdb9b1990267f6b9287533c66ad70c8b11035836357c4c083  paslang_1.1.1-1_arm64.deb
+2c2260722aede23b13d3a73bc7b4d60bcd7b2fb2d01e57584db559e56f4a18d8  paslang-1.1.1-1-x86_64.pkg.tar.zst
+f199c8b239cab338085a5b7b9a5cb4161ddc75a25b681b22245325c08f23c472  paslang-1.1.1-1.x86_64.rpm
+c0e2b8212ffe79abfdafb4a99569b904324e965189c77f7aba1231aa0defec5f  paslang-1.1.1-aarch64-1.tgz
+f23a795ead8d94ece8d73490e3ca3d1b4d8be3b8e2bbcfc0d4dd0fa0fe2994d2  paslang-1.1.1-linux-amd64.tar.gz
+317e21ad047e44855dcd4c6f76570f00fe34d502221abc0669243ea0054789a9  paslang-1.1.1-linux-arm64.tar.gz
+879de7a9a259451ede549747883e1c70ee4dc7100cdc84398713b8df033d1821  paslang-1.1.1-x86_64-1.tgz
 ```
 
 ```
@@ -56,10 +55,10 @@ GNU binutils (`as` and `ld`, which the compiler needs) and installs:
 | Path | What |
 |---|---|
 | `/usr/bin/paslangc` | the compiler |
-| `/usr/bin/pasdbg` | the terminal of the debugger built into programs compiled with `-debug` |
+| `/usr/bin/pasdbg` | the console of the debugger built into programs compiled with `-debug` |
 | `/usr/lib/paslang/` | the core units and the library units (`.pi` interface, `.o` code) |
 | `/usr/lib/paslang/aarch64/` | the same units for the arm64 target |
-| `/usr/share/doc/paslang/` | the README, the manual, the design chapters and the manual as one HTML page |
+| `/usr/share/doc/paslang/` | the README, AUTHORS, the licenses, the manual, the design chapters and the manual as one HTML page |
 | `/usr/share/paslang/examples/` | the example programs with their expected output |
 
 The package managers remove it the usual way: `sudo apt remove paslang`,
@@ -99,6 +98,15 @@ paslangc -o hello hello.paslang
 ./hello
 ```
 
+To debug it, compile with `-debug` and run it into the debugger's console:
+
+```
+paslangc -debug -o hello hello.paslang
+./hello --debug-mode
+```
+
+([The console](Runtime-Model#the-console))
+
 ## From the sources
 
 Building paslang from source needs:
@@ -127,6 +135,7 @@ sudo make install
 | `make` | builds `bin/paslangc`, `bin/pasdbg`, and the core and library units for both machines |
 | `make check` | every test program, every example of the manual, the servers' self-tests, the compiler rebuilding itself, and the arm64 build under qemu |
 | `make install` | puts `paslangc` and `pasdbg` in `$(prefix)/bin` and the units in `$(prefix)/lib/paslang` |
+| `make installcheck` | compiles and runs programs with the installed compiler |
 | `make uninstall` | removes them |
 | `make package` | writes the two release archives under `build/pkg` |
 | `make distpkg` | writes the Debian, RPM, Arch and Slackware packages for both machines under `build/pkg/dist` (needs `dpkg-deb`, `rpmbuild` and `makepkg`) |

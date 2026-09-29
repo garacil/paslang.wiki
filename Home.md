@@ -40,9 +40,12 @@ end.
   ([Values and types](Values-and-Types), [Quad](Quad))
 - **A collector** that reads compiled frames through the compiler's stack maps and
   marks in parallel. ([The heap and the collector](The-Heap-and-the-Collector))
-- **A debugger inside the executable.** A program compiled with `-debug` answers a
-  line protocol on a Unix socket: routines, frames, variables and their values,
-  breakpoints, stepping; `pasdbg` is its terminal. ([Runtime model](Runtime-Model#the-debugger-inside-the-executable))
+- **A debugger inside the executable.** A program compiled with `-debug` runs into a
+  console on its terminal with `--debug-mode`, stopped before its first statement:
+  breaks, step, next, continue, print, backtrace, list, and Ctrl-C to stop it. Or it
+  waits with `--debug-listen <socket>` for `--debug-attach <socket>` or `pasdbg`
+  from another terminal. ([The console](Runtime-Model#the-console),
+  [the protocol](Runtime-Model#the-debugger-inside-the-executable))
 - **Inline assembly** per machine, routines put in place by measure (`-inline`), and
   only the code a program reaches linked. ([Routines](Routines), [Command reference](Command-Reference))
 
@@ -94,7 +97,16 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
 - [Release 1.1.1](Release-1.1.1)
+- [License](License)
 
 ## Author
 
-paslang is written by Germán Aracil.
+paslang is written by Germán Luis Aracil Boned.
+
+## License
+
+paslang is free software under the GNU General Public License, version 3 or
+any later version; its runtime library carries the paslang Runtime Library
+Exception, so a program compiled with paslang goes under the terms its author
+chooses. The documentation is under the GNU Free Documentation License,
+version 1.3 or later. See [License](License).

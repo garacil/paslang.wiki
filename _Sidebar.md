@@ -5,6 +5,7 @@
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
 - [Release 1.1.1](Release-1.1.1)
+- [License](License)
 
 **[The manual](Manual)**
 1. [Getting started](Getting-Started)
