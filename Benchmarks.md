@@ -1,0 +1,56 @@
+# Benchmarks against Go
+
+_[Home](Home) · [Installation](Installation)_
+
+Go is the reference: each benchmark is one program in paslang and its twin in Go doing the same work (`scripts/bench/`), both printing the same result, run on the same machine. The numbers below were measured with the code of release 1.1.1 on an AMD Ryzen 9 5950X (16 cores, 32 threads, 32 GB), Arch Linux with kernel 7.2.6, against Go 1.27.1.
+
+## Method
+
+The median of a few runs of each program moves by up to ten per cent from one batch to the next on a machine that runs anything else (a desktop, a clock the governor scales), more than the gaps it has to judge. So each pair is run in forty rounds, the two programs alternating which runs first, and the ratio of each round is taken (paslang's time over Go's). The table gives the median of those ratios and the middle half of them: below 1.00 paslang is faster. Memory is the peak resident set of the median of five runs.
+
+## The language's words
+
+| Benchmark | What it does | Go s | paslang s | paslang over Go | Middle half | Go MB | paslang MB |
+|---|---|---|---|---|---|---|---|
+| [`b4chan`](https://github.com/garacil/paslang/blob/main/scripts/bench/b4chan.paslang) | a million round trips between two routines over two channels | 0.2355 | 0.0744 | **0.312** | 0.288 to 0.337 | 12 | 12 |
+| [`b5map`](https://github.com/garacil/paslang/blob/main/scripts/bench/b5map.paslang) | a million integer keys put into a map and read back | 0.1162 | 0.0886 | **0.793** | 0.708 to 0.882 | 54 | 50 |
+| [`b7narrow`](https://github.com/garacil/paslang/blob/main/scripts/bench/b7narrow.paslang) | 64 MiB of `Byte` filled and summed through narrow integer types | 0.2672 | 0.2122 | **0.796** | 0.781 to 0.802 | 72 | 68 |
+| [`b8ptr`](https://github.com/garacil/paslang/blob/main/scripts/bench/b8ptr.paslang) | 32 MiB written byte by byte through pointers, then walked | 0.0766 | 0.0673 | **0.886** | 0.874 to 0.906 | 54 | 51 |
+| [`b3spawn`](https://github.com/garacil/paslang/blob/main/scripts/bench/b3spawn.paslang) | 100,000 routines started, each taking a mutex once, joined by a waitgroup | 0.0294 | 0.0267 | **0.903** | 0.826 to 1.024 | 25 | 18 |
+| [`b6smap`](https://github.com/garacil/paslang/blob/main/scripts/bench/b6smap.paslang) | a million string keys put into a map and read back | 0.2693 | 0.2477 | **0.915** | 0.879 to 0.978 | 124 | 115 |
+| [`b2str`](https://github.com/garacil/paslang/blob/main/scripts/bench/b2str.paslang) | three million strings built with `+` and `IntToStr` | 0.0830 | 0.0777 | **0.937** | 0.919 to 0.955 | 14 | 12 |
+| [`b11tree`](https://github.com/garacil/paslang/blob/main/scripts/bench/b11tree.paslang) | an ordered tree of a million keys in scrambled order, looked up, then walked in order | 0.2393 | 0.2237 | **0.945** | 0.852 to 0.987 | 47 | 29 |
+| [`b1loop`](https://github.com/garacil/paslang/blob/main/scripts/bench/b1loop.paslang) | a billion passes of integer arithmetic in a `while` loop | 0.6517 | 0.6483 | **0.998** | 0.985 to 1.004 | 12 | 12 |
+| [`b10rot`](https://github.com/garacil/paslang/blob/main/scripts/bench/b10rot.paslang) | 100 million numbers of xoshiro256** summed: rotations, shifts and xors | 0.0676 | 0.0681 | **1.006** | 0.998 to 1.019 | 12 | 13 |
+| [`b9hash`](https://github.com/garacil/paslang/blob/main/scripts/bench/b9hash.paslang) | SHA-256 of 1 MiB 64 times and CRC-32C of it 256 times, on the processor's instructions | 0.0407 | 0.0412 | **1.014** | 0.991 to 1.045 | 12 | 12 |
+
+Nine pairs are under Go's time. `b9hash` and `b10rot` are at it: the middle half of their rounds lies on both sides of 1.00 (b9hash's SHA-256 alone is at 0.98 of Go's time and its CRC-32C at 1.04). The ordered tree has no counterpart in Go's library; its twin is the same B+ tree written in Go.
+
+## The servers
+
+Each server (`examples/`) against its Go twin (`scripts/bench/servers/`, on `net/http` and `net`), both run as `-selftest n`: `n` clients inside the same process, every answer checked. Wall time and peak memory, the median of five runs.
+
+| Server | Clients | Go s | paslang s | paslang over Go | Go MB | paslang MB |
+|---|---|---|---|---|---|---|
+| `httpd` | 2000 | 0.114 | 0.099 | **0.87** | 58 | 21 |
+| `httpd` | 10000 | 2.194 | 1.240 | **0.57** | 163 | 110 |
+| `dnsd` | 2000 | 0.086 | 0.071 | **0.82** | 29 | 18 |
+| `dnsd` | 5000 | 0.106 | 0.107 | **1.01** | 43 | 29 |
+| `termd` | 2000 | 0.110 | 0.111 | **1.01** | 54 | 25 |
+| `termd` | 10000 | 2.197 | 1.210 | **0.55** | 149 | 107 |
+
+- **httpd**: HTTP/1.1 with keep-alive, a routine per connection; each client makes three `GET /hello` on one connection. Go: `net/http`.
+- **dnsd**: A records over UDP from a table; each client asks for its own name. Go: `net` with the same messages.
+- **termd**: a line protocol over TCP, a session routine and a writer routine per connection; each client reads the greeting, runs four commands and quits. Go: `net` with `bufio`.
+
+With 10,000 clients at once the kernel's SYN backlog (2048 by default) fills; a server that speaks first then needs clients that read its greeting with a deadline and connect again, as both twins' clients do.
+
+## Running them
+
+```
+make bench           # builds and runs the pairs, the median of seven runs each
+make bench-rounds    # the pairs again in forty alternating rounds
+make bench-servers   # the three servers against their Go twins
+```
+
+Go must be installed. The results go to `build/bench/` as JSON.
