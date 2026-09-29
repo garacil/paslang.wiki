@@ -7,20 +7,43 @@ for GNU/Linux on amd64 and arm64.
 
 ## The packages
 
-| Package | Machine |
-|---|---|
-| `paslang-1.1.1-linux-amd64.tar.gz` | x86-64; also compiles for arm64 with the cross binutils |
-| `paslang-1.1.1-linux-arm64.tar.gz` | AArch64 |
+For amd64 and arm64, a package for each family of distributions and a
+relocatable archive. Each installs `paslangc` and `pasdbg` in `/usr/bin`,
+the units in `/usr/lib/paslang`, the manual in `/usr/share/doc/paslang`
+and the examples in `/usr/share/paslang/examples`, and pulls in GNU
+binutils, which the compiler needs for `as` and `ld`.
 
-Unpack one anywhere and use `bin/paslangc`: the compiler finds its units
-in `lib/paslang` beside its `bin`. Each package carries `pasdbg`, the
-manual in `share/doc/paslang` and the examples in `share/paslang/examples`.
+| Distribution | amd64 | arm64 |
+|---|---|---|
+| Debian, Ubuntu | `paslang_1.1.1-1_amd64.deb` | `paslang_1.1.1-1_arm64.deb` |
+| Fedora, RHEL, openSUSE | `paslang-1.1.1-1.x86_64.rpm` | `paslang-1.1.1-1.aarch64.rpm` |
+| Arch | `paslang-1.1.1-1-x86_64.pkg.tar.zst` | `paslang-1.1.1-1-aarch64.pkg.tar.zst` |
+| Slackware | `paslang-1.1.1-x86_64-1.tgz` | `paslang-1.1.1-aarch64-1.tgz` |
+| Any (unpack anywhere) | `paslang-1.1.1-linux-amd64.tar.gz` | `paslang-1.1.1-linux-arm64.tar.gz` |
+
+```
+sudo apt install ./paslang_1.1.1-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.1.1-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.1.1-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.1.1-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.1.1-x86_64-1.tgz                # Slackware
+
+paslangc -o hello hello.paslang
+./hello
+```
+
+The archive needs no installation: unpack it anywhere and use its
+`bin/paslangc`, which finds its units in `lib/paslang` beside its `bin`.
 
 ```
 tar xzf paslang-1.1.1-linux-amd64.tar.gz
 paslang-1.1.1-linux-amd64/bin/paslangc -o hello hello.paslang
-./hello
 ```
+
+On amd64, `paslangc -target arm64` compiles for arm64 once the cross
+binutils are in (`binutils-aarch64-linux-gnu` on Debian and Fedora,
+`aarch64-linux-gnu-binutils` on Arch). `SHA256SUMS` lists the checksums
+of every file: `sha256sum -c SHA256SUMS --ignore-missing`.
 
 ## In this release
 
@@ -43,11 +66,3 @@ narrow integers 0.80, pointers 0.89, starting routines 0.90, a map of
 strings 0.92, strings 0.94, an ordered tree 0.95, an arithmetic loop
 1.00, rotations 1.01, SHA-256 and CRC-32C 1.01. HTTP and terminal
 servers with 10,000 clients take 0.57 and 0.55 of Go's time.
-
-
-## Checksums
-
-```
-1e024fbaf8317ace700c26bfdb2d6b54f038924936f01bfaff65ae690754e10a  paslang-1.1.1-linux-amd64.tar.gz
-5a3ab43bfd1ebfc8a6718ca09be742600aea5b2c92a3790fdba7b66ad6b3486f  paslang-1.1.1-linux-arm64.tar.gz
-```
