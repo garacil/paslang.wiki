@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.1.1](https://github.com/garacil/paslang/releases/tag/v1.1.1)** · **[Installation](Installation)** ·
+**[Download release 1.1.3](https://github.com/garacil/paslang/releases/tag/v1.1.3)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -38,6 +38,9 @@ end.
 - **Numbers.** 64-bit `Integer`, the narrow integers at their width, `Single`,
   `Double` and `Quad` (IEEE binary128 in software), vectors, bit words.
   ([Values and types](Values-and-Types), [Quad](Quad))
+- **Classes and exceptions with objects.** Every class descends from `TObject`;
+  `raise` carries an object of any class, and an `except` part picks it by class with
+  `on E: T do` handlers. ([Classes and interfaces](Classes-and-Interfaces), [Errors](Errors))
 - **A collector** that reads compiled frames through the compiler's stack maps and
   marks in parallel. ([The heap and the collector](The-Heap-and-the-Collector))
 - **A debugger inside the executable.** A program compiled with `-debug` runs into a
@@ -96,7 +99,7 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.1.1](Release-1.1.1)
+- [Release 1.1.3](Release-1.1.3)
 - [License](License)
 
 ## Author

@@ -88,7 +88,8 @@ its place:
   TPasRWMutex TPasWaitGroup TPasCond TPasOnce` with their `PasMutexLock`
   … `PasOnceDone` routines, pasfmt's `PasFmtReal` … `PasFmtQuad`,
   pashash's `PasHex PasMd5 PasSha1Cpu` … `PasMerkleCheckBase` and
-  pastree's `PasTreeNew` … `PasStoreAbandon`. A core unit declares its
+  pastree's `PasTreeNew` … `PasStoreAbandon`, and pasobject's `TObject`
+  with `PasClassName` … `PasUncaught`. A core unit declares its
   own exports; nothing else may, and a unit's implementation types are
   its own (an importer cannot name them, and they are not reserved).
 
@@ -97,8 +98,8 @@ method, a property or an enumeration member of one of these names is a
 compile error that names it, at the name: `Length is a reserved word,
 not a name at 5:3`. A unit's `.pi` is not checked for these names when
 it loads. The compiler loads only a `.pi` of the format it writes,
-`PASLANGI13` since 1.0.137, and refuses an older one: `build/geometry.pi
-was compiled by a paslang older than 1.0.137; compile geometry again`.
+`PASLANGI14` since 1.1.2, and refuses an older one: `build/geometry.pi
+was compiled by a paslang older than 1.1.2; compile geometry again`.
 
 `safe` before `program`, `unit`, `procedure`, `function`,
 `constructor` or `destructor` (a method's declaration in its class

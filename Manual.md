@@ -36,9 +36,11 @@ text that follows is the exact output.
    - [Pointers and views](Records-Pointers-Arrays-and-Slices#pointers-and-views)
    - [Checking pointers](Records-Pointers-Arrays-and-Slices#checking-pointers)
 7. **[Classes and interfaces](Classes-and-Interfaces)**
+   - [TObject, the root of every class](Classes-and-Interfaces#tobject-the-root-of-every-class)
    - [Published properties](Classes-and-Interfaces#published-properties)
 8. **[Generics](Generics)**
 9. **[Errors: raise, try, finally](Errors)**
+   - [Exception objects](Errors#exception-objects)
    - [Classes and exceptions together](Errors#classes-and-exceptions-together)
 10. **[Routines that run concurrently: pas, channels, select](Concurrency)**
    - [Fan-in with select](Concurrency#fan-in-with-select)

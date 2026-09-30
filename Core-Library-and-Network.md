@@ -2,11 +2,15 @@
 
 _[The manual](Manual) · Chapter 15 of 20 · ← [14. Reals and the calculation set](Reals-and-the-Calculation-Set) · [16. The clock, chance and order](Clock-Chance-and-Order) →_
 
-Seven units, the core, are compiled into `build/` (and `build/a64/`
+Eight units, the core, are compiled into `build/` (and `build/a64/`
 for arm64) by `make`, for the base processor (`-cpu base`, so the
 installed toolchain runs on any machine), and installed beside the
 compiler by `make install`. Every program links them without `uses`:
 
+- `pasobject` declares `TObject`, the root of every class, and the
+  routines the class words call: the name, the parent and the size a
+  class's method table carries ([§7](Classes-and-Interfaces)); `PasUncaught` writes the line of
+  an exception object nobody handled ([§9](Errors)).
 - `pasroutines` implements `mutex`, `rwmutex`, `waitgroup`, `cond` and
   `once`, the `lock` and `once` statements, `Goid`, `NumGoroutine`,
   `Yield` and `ReadLn`. It is Pascal over the park and wake words of the
@@ -23,8 +27,8 @@ compiler by `make install`. Every program links them without `uses`:
 - `pasheap` is the heap's slow paths and the collector ([§17](Runtime-Model)).
 - `pasquad` is the arithmetic of `Quad`, in software ([§14](Reals-and-the-Calculation-Set)).
 
-The names of `pasroutines`, `pasfmt`, `pashash` and `pastree` are every
-program's, as those of a unit in `uses` are; `pasmap`, `pasheap` and
+The names of `pasobject`, `pasroutines`, `pasfmt`, `pashash` and
+`pastree` are every program's, as those of a unit in `uses` are; `pasmap`, `pasheap` and
 `pasquad` are only linked (`uses pasquad` brings its names in). Their
 routines are there for the compiler, and a program may call them too:
 

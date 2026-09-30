@@ -33,6 +33,11 @@ _[The manual](Manual) · Chapter 18 of 20 · ← [17. The runtime model](Runtime
   there is no packed layout.
 - `private`, `strict private`, `protected` and `strict protected` are
   held to (1.0.137); `Free` calls `Destroy` when there is one ([§7](Classes-and-Interfaces)).
+- An exception object is not freed when its handler ends, as Free
+  Pascal frees it: the collector takes it back when nothing points to
+  it, so a handler may keep it or raise it again with `raise E`.
+  `raise;` outside an `except` part raises no object, where Free
+  Pascal refuses it ([§9](Errors)).
 - A value parameter is the routine's own copy: a change the routine
   makes to the caller's variable some other way (a global passed in,
   through a pointer, through a call) never shows in it (1.0.136; a

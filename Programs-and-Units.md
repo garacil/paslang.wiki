@@ -15,8 +15,9 @@ in a unit's implementation is another variable.
 A unit is how a program of your own is split into parts. What the
 language itself provides (strings, maps, trees, heaps, the store, the
 hash words, the rotations, the sync types, the calculation set, the
-collector) is in the language and needs no `uses`: it is written as
-seven core units that every program links without naming them ([§15](Core-Library-and-Network)).
+collector, `TObject`) is in the language and needs no `uses`: it is
+written as eight core units that every program links without naming
+them ([§15](Core-Library-and-Network)).
 The unit below is a programmer's own:
 
 [`examples/units/geometry.paslang`](https://github.com/garacil/paslang/blob/main/examples/units/geometry.paslang):
@@ -95,8 +96,9 @@ a unit's `.pi` in each `-Fu` directory in the order given, then in
 only), in `build`, in
 `.`, and beside the source file, and reads the first one it finds.
 
-Seven units are part of the language and need no `uses`; every program
-links them. `pasroutines` (the sync types), `pasfmt` (what `Write`
+Eight units are part of the language and need no `uses`; every program
+links them. `pasobject` (`TObject`, the root of every class),
+`pasroutines` (the sync types), `pasfmt` (what `Write`
 prints), `pashash` (the hash words) and `pastree` (the ordered tree,
 the heap and the store) also put their names in every program;
 `pasmap` (the hash map), `pasheap` (the heap and the collector) and

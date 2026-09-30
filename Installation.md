@@ -8,30 +8,30 @@ nothing else at run time.
 
 ## From a binary package
 
-The [release 1.1.1](https://github.com/garacil/paslang/releases/tag/v1.1.1) has, for amd64 and arm64, a package for each family of
+The [release 1.1.3](https://github.com/garacil/paslang/releases/tag/v1.1.3) has, for amd64 and arm64, a package for each family of
 distributions and a relocatable archive:
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | `paslang_1.1.1-1_amd64.deb` (1.5 MB) | `paslang_1.1.1-1_arm64.deb` (1.2 MB) |
-| Fedora, RHEL, openSUSE | `paslang-1.1.1-1.x86_64.rpm` (1.6 MB) | `paslang-1.1.1-1.aarch64.rpm` (1.3 MB) |
-| Arch | `paslang-1.1.1-1-x86_64.pkg.tar.zst` (2.2 MB) | `paslang-1.1.1-1-aarch64.pkg.tar.zst` (1.8 MB) |
-| Slackware | `paslang-1.1.1-x86_64-1.tgz` (2.4 MB) | `paslang-1.1.1-aarch64-1.tgz` (2.0 MB) |
-| Any, unpacked anywhere | `paslang-1.1.1-linux-amd64.tar.gz` (2.4 MB) | `paslang-1.1.1-linux-arm64.tar.gz` (2.0 MB) |
+| Debian, Ubuntu | `paslang_1.1.3-1_amd64.deb` (1.5 MB) | `paslang_1.1.3-1_arm64.deb` (1.2 MB) |
+| Fedora, RHEL, openSUSE | `paslang-1.1.3-1.x86_64.rpm` (1.7 MB) | `paslang-1.1.3-1.aarch64.rpm` (1.3 MB) |
+| Arch | `paslang-1.1.3-1-x86_64.pkg.tar.zst` (2.2 MB) | `paslang-1.1.3-1-aarch64.pkg.tar.zst` (1.8 MB) |
+| Slackware | `paslang-1.1.3-x86_64-1.tgz` (2.4 MB) | `paslang-1.1.3-aarch64-1.tgz` (2.0 MB) |
+| Any, unpacked anywhere | `paslang-1.1.3-linux-amd64.tar.gz` (2.4 MB) | `paslang-1.1.3-linux-arm64.tar.gz` (2.0 MB) |
 
 Check what you downloaded against `SHA256SUMS`, published with them:
 
 ```
-3d510d826099a78410927f919af18c4aebd6d985708bd1c65abaa7dd66c06a34  paslang-1.1.1-1-aarch64.pkg.tar.zst
-0f49355f8e458e06c73c2f30efe18e34a4a112416cf4a3e4d464636192fb2c2b  paslang-1.1.1-1.aarch64.rpm
-a95cfb987bab53bb7cc2cdeaa0e2fa40f3bf9a685c9d17b19410cbcd05e70c2c  paslang_1.1.1-1_amd64.deb
-633bf5979e6b7b5bdb9b1990267f6b9287533c66ad70c8b11035836357c4c083  paslang_1.1.1-1_arm64.deb
-2c2260722aede23b13d3a73bc7b4d60bcd7b2fb2d01e57584db559e56f4a18d8  paslang-1.1.1-1-x86_64.pkg.tar.zst
-f199c8b239cab338085a5b7b9a5cb4161ddc75a25b681b22245325c08f23c472  paslang-1.1.1-1.x86_64.rpm
-c0e2b8212ffe79abfdafb4a99569b904324e965189c77f7aba1231aa0defec5f  paslang-1.1.1-aarch64-1.tgz
-f23a795ead8d94ece8d73490e3ca3d1b4d8be3b8e2bbcfc0d4dd0fa0fe2994d2  paslang-1.1.1-linux-amd64.tar.gz
-317e21ad047e44855dcd4c6f76570f00fe34d502221abc0669243ea0054789a9  paslang-1.1.1-linux-arm64.tar.gz
-879de7a9a259451ede549747883e1c70ee4dc7100cdc84398713b8df033d1821  paslang-1.1.1-x86_64-1.tgz
+23c39b2e111cd826ae318196ed3ac9eb3bad4bd3d3fc4bbfbda98c1919058e3b  paslang-1.1.3-1-aarch64.pkg.tar.zst
+9217e516a89b9c1b8bc84e7f73a0b1aadef76099382ae920d27a0081d45dfadc  paslang-1.1.3-1.aarch64.rpm
+09519205704546d5d573160150f25adb03310add203a1afac0b552920ac92dbe  paslang_1.1.3-1_amd64.deb
+6692792a8295cf751972462df902ff05e0f7aeec305ec83034988486c74cf1d3  paslang_1.1.3-1_arm64.deb
+2e46f1acc61c808b068fb5b1220a7b5d4c3ac06a2696ab12f31c00a3b7ea382c  paslang-1.1.3-1-x86_64.pkg.tar.zst
+cead8d273c15e6b4bafc43800248c45eb43da49f81b7f955b3b6c411717a2eae  paslang-1.1.3-1.x86_64.rpm
+328883dbdc279a5be8048ec0b0118b5334643101b27871a858be1ea478c219f2  paslang-1.1.3-aarch64-1.tgz
+c8209c837a75a026fe21e6c4bc773749d820e69e08992db4a547e0f6a57754e2  paslang-1.1.3-linux-amd64.tar.gz
+21b9f0adb8f48081e2088a433504c8d4078aa53cef8455b52810ce995f25a263  paslang-1.1.3-linux-arm64.tar.gz
+c8fd802da1d4e91850b8c0a16c2700ea93c046d17f21604eec41e1d5298cdcb2  paslang-1.1.3-x86_64-1.tgz
 ```
 
 ```
@@ -41,11 +41,11 @@ sha256sum -c SHA256SUMS --ignore-missing
 ### Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch, Slackware
 
 ```
-sudo apt install ./paslang_1.1.1-1_amd64.deb              # Debian, Ubuntu
-sudo dnf install ./paslang-1.1.1-1.x86_64.rpm             # Fedora, RHEL
-sudo zypper install ./paslang-1.1.1-1.x86_64.rpm          # openSUSE
-sudo pacman -U paslang-1.1.1-1-x86_64.pkg.tar.zst         # Arch
-sudo installpkg paslang-1.1.1-x86_64-1.tgz                # Slackware
+sudo apt install ./paslang_1.1.3-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.1.3-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.1.3-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.1.3-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.1.3-x86_64-1.tgz                # Slackware
 paslangc -v
 ```
 
@@ -67,8 +67,8 @@ The package managers remove it the usual way: `sudo apt remove paslang`,
 ### The archive, anywhere
 
 ```
-tar xzf paslang-1.1.1-linux-amd64.tar.gz
-export PATH=$PWD/paslang-1.1.1-linux-amd64/bin:$PATH
+tar xzf paslang-1.1.3-linux-amd64.tar.gz
+export PATH=$PWD/paslang-1.1.3-linux-amd64/bin:$PATH
 paslangc -v
 ```
 

@@ -148,6 +148,36 @@ bare `inherited` with no ancestor that has the method does nothing
 points to it any more ([§17](Runtime-Model)), destructor or not; there is no reference
 counting.
 
+## TObject, the root of every class
+
+A class declared with no parent descends from `TObject`, which the
+core unit `pasobject` declares ([§15](Core-Library-and-Network)): every object has what it has.
+
+| Member | What it does |
+|---|---|
+| `constructor Create` | makes the object; a class without a constructor of its own still has it |
+| `destructor Destroy; virtual` | does nothing; a class overrides it, and `Free` calls it |
+| `procedure AfterConstruction; virtual` | called on a new object when its constructor has run, when the class overrides it |
+| `procedure BeforeDestruction; virtual` | called before `Destroy` when `Free` or an outermost `x.Destroy` ends the object; an `inherited Destroy` does not call it |
+| `function Equals(Obj: TObject): Boolean; virtual` | `Obj` is the same object |
+| `function GetHashCode: Int64; virtual` | the object's address |
+| `function ToString: string; virtual` | the class's name |
+| `ClassName` | the name of the object's class, as declared |
+| `ClassNameIs(name)` | the name compared with ASCII letters in either case |
+| `InstanceSize` | the bytes an object of the class takes |
+
+The class words (`ClassName`, `ClassNameIs`, `InstanceSize`) read the
+object's method table, which carries the class's name, as a string
+literal lies (so `ClassName` gives it back without a copy), and the
+size of an instance; inside a method they are `Self`'s. `TObject`'s own
+`Create` and `AfterConstruction` do nothing, so no call is written for
+them: a constructor costs what its own body costs. A method declared
+again with the signature of an inherited virtual one overrides it, with
+`override` written or not, so `destructor Destroy;` in any class is the
+one `Free` runs. The memory of an object goes back to the collector
+when nothing points to it, whatever the destructor does. An object of
+any class can be raised ([§9](Errors)).
+
 ## Published properties
 
 A published property that reads or writes a field can be reached by its
