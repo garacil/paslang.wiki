@@ -1,6 +1,6 @@
 # 6. Records, pointers, arrays and slices
 
-_[The manual](Manual) · Chapter 6 of 20 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
+_[The manual](Manual) · Chapter 6 of 21 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
 
 [`examples/records.paslang`](https://github.com/garacil/paslang/blob/main/examples/records.paslang):
 
@@ -84,7 +84,13 @@ any view: `q := PByte(GetMem(64, 0))`. `FreeMem(p)` does nothing, the
 collector gives back what nothing reaches. `Move(a, b, n)` copies `n` bytes
 between two variables; to copy through pointers write `Move(p^, q^, n)`.
 `FillChar(x, n, v)` writes the byte (or `Char`) `v` `n` times from `x`
-on. `Low`, `High` and `Length` work on static arrays, slices and
+on. `CompareByte(a, b, n)` is the difference of the first bytes of `a`
+and `b` that differ, 0 when their `n` bytes are equal, and `IndexByte(x,
+n, v)` the place from 0 of the byte `v` among the first `n` of `x`, -1
+when it is not there: Free Pascal's System words, on the processor's
+vectors (AVX2, SSE2, NEON; [Kernels and -cpu](Kernels)). A count not above 0
+reads nothing, where Free Pascal reads without an end (1.1.22, P147).
+`Low`, `High` and `Length` work on static arrays, slices and
 strings: a string's `Low` is 1, its first index, and its `High` its
 length (1.0.136; `Low` gave 0). `Length` also counts the entries of a
 map, a tree or a heap and is 1 for a `Char`, and `Low(h)` of a heap is
@@ -103,6 +109,145 @@ every variant's fields start right after it, one variant over another:
 with `A := 1` and `B := 2`, `I` reads both at once, 8589934593. The
 record is as long as its longest variant needs, and nothing checks the
 tag: `A` after `I := 5` is 5.
+
+A record may also declare methods, constructors and properties. They
+add no hidden field and do not change its layout. An instance method
+receives the record as `Self`, by reference; its fields and other
+members are visible without a prefix:
+
+```pascal
+type
+  TVector = record
+    X, Y: Integer;
+    constructor Create(AX, AY: Integer);
+    function GetLengthSquared: Integer;
+    procedure Scale(K: Integer);
+    class function Zero: TVector; static;
+    property LengthSquared: Integer read GetLengthSquared;
+  end;
+
+constructor TVector.Create(AX, AY: Integer);
+begin
+  X := AX;
+  Y := AY;
+end;
+
+function TVector.GetLengthSquared: Integer;
+begin
+  Result := X * X + Y * Y;
+end;
+
+procedure TVector.Scale(K: Integer);
+begin
+  X := X * K;
+  Y := Y * K;
+end;
+
+class function TVector.Zero: TVector;
+begin
+  Result := TVector.Create(0, 0);
+end;
+```
+
+`v := TVector.Create(3, 4)` constructs a new, initially zero record;
+`v.LengthSquared` is 25. `v.Create(6, 8)` instead runs the constructor
+on `v` itself, keeping any field it does not assign. Calling another
+constructor from a constructor also uses that same `Self`, including
+its string fields ([§19](Limits-and-Differences)). A method on a function result works on that
+value; on a variable it changes the variable. A `class` method in a
+record must be `static`, has no `Self`, and can be called as
+`TVector.Zero` or `v.Zero`. A property reads or writes a field, or goes
+through its declared accessor methods, with indexes as in a class.
+
+Members are public until a visibility section says otherwise.
+`private` is visible within the declaring unit; `strict private` only
+inside the record's own methods. Fields precede the methods and
+properties. A record has no inheritance, protected section, virtual
+method or instance destructor. A record helper can add more methods
+without hiding the record's own members. `with v do` finds the
+record's fields, methods and properties before names around it.
+[`testdata/recmeth.paslang`](https://github.com/garacil/paslang/blob/main/testdata/recmeth.paslang) and [`testdata/units/recuse.paslang`](https://github.com/garacil/paslang/blob/main/testdata/units/recuse.paslang) exercise
+these operations, including records exported by a compiled unit.
+
+`with E do` evaluates `E` exactly once, even for an empty body. For a
+variable, indexed element or dereference it saves that place's address;
+for a function result it saves a record of its own. Thus `with a[Next]
+do begin X := 7; Y := 8 end` calls `Next` once and changes one element,
+and `with Make(5) do WriteLn(X, Y)` calls `Make` once. Changing a pointer
+inside `with p^ do` does not change the saved record. `with A, B do`
+is `with A do with B do`: the operands are evaluated left to right,
+and the last record's members take precedence. A value parameter is
+still the routine's own copy when changed through a `with`; a `const`
+record may be read but not assigned through it. The hidden addresses
+are tracked across collection and stack growth
+([`testdata/withonce.paslang`](https://github.com/garacil/paslang/blob/main/testdata/withonce.paslang)). A closure created inside keeps the
+binding it saw, not a later `with`'s address. A captured local record
+lives in its routine's heap box; a captured function result has a
+distinct heap cell at each entry. Both remain valid after the routine
+returns ([`testdata/withcapture.paslang`](https://github.com/garacil/paslang/blob/main/testdata/withcapture.paslang)).
+
+A map or tree entry is a logical place, not a permanent table-slot
+address. `with m[NextKey] do` saves the container and key once (and
+any indexes into a record's static arrays, in order); its members
+resolve that same entry even after insertions grow the table or split
+a leaf. Reassigning `m` does not change the saved container. A missing
+entry reads as a zero record without inserting it; writing a member
+inserts it. A closure keeps the saved container, key and indexes
+([`testdata/withmap.paslang`](https://github.com/garacil/paslang/blob/main/testdata/withmap.paslang)).
+
+Every concrete method declared here needs an implementation in the
+program or the unit's implementation section, even if never called.
+The compiler reports a missing body at its declaration, before linking.
+Abstract class methods do not need bodies.
+
+Records may also declare `class var` and `class property`. A class
+variable is shared storage, not an instance field, and does not add to
+`SizeOf` or alter the value's layout. A class property reads or writes
+such a variable or a static accessor method, with the record's normal
+visibility rules. Both are usable as `T.Name`, `v.Name` and plainly
+inside its methods. `class constructor` and `class destructor` take
+no parameters and have no `Self`: one of each per record, run once in
+declaration order at startup and in reverse order at teardown. In a
+unit the constructors precede `initialization` and the destructors
+follow `finalization`. These lifetimes do not construct or destroy
+individual record values ([`testdata/recstatic.paslang`](https://github.com/garacil/paslang/blob/main/testdata/recstatic.paslang) and
+[`testdata/units/recsuse.paslang`](https://github.com/garacil/paslang/blob/main/testdata/units/recsuse.paslang)).
+
+Records, classes and helpers can contain ordinary `const` and `type`
+sections. The names belong to the enclosing type: `TInfo.Mark`,
+`TInfo.TNested` or `nestedu.TInfo.TNested`, not global `Mark` or
+`TNested`. Typed constants retain their own global storage; an alias
+retains the denoted type's identity. Fields resume after `var` or a
+visibility section. Constants, nested types, fields, methods,
+properties and class variables share one namespace: duplicate names
+are errors in either declaration order. The usual visibility rules
+apply to constants and types too, including across compiled units.
+
+A method sees its own type's names, inherited names for a class, then
+its enclosing types. Its local declarations take precedence. A nested
+record's method is implemented as `TInfo.TNested.Compute`; its header
+and body see that lexical scope. The compiler's lexical scope chain
+is separate from class inheritance. A helper adds its visible names
+to its target without leaking them into the global scope. Constants
+can also be read through a value, class reference or `with` binding;
+a type-owned constant does not evaluate a value qualifier, which may
+be nil. `TInfo.TMode.M1` is an explicit enumeration member, and
+`Str`/`Val` use its leaf name `M1`.
+
+Nested declarations may include forward classes and generic records.
+The parameter of a generic takes precedence over an enclosing alias
+of the same spelling. Qualified specialization is supported, for
+example `specialize nestedgu.TContainer.TSlot<string>`. These lexical
+scope rules and qualified forms are part of paslang's modern contract,
+not limited by what an older Free Pascal accepts. Tests are
+`nestednames`, `nestedmore`, `nestedgeneric`, their rejection cases,
+and the `nestedu`/`nestedwrap`/`nestedgu` unit clients.
+
+[`examples/scopedtypes.paslang`](https://github.com/garacil/paslang/blob/main/examples/scopedtypes.paslang)
+combines nested declarations, record construction, shared class storage
+and one generic identity through two aliases. It prints `packet 42 4 1`
+and `ready Ready`. The shared counter is deliberately used only by main;
+concurrent callers would need an atomic counter or a mutex.
 
 `Append(s, a, b)` is `s` with `a` and `b` after its elements, a slice of
 `s`'s type, as Go's `append` (1.0.132); `Append(s, u)` with `u` of `s`'s
@@ -208,9 +353,13 @@ the shared elements shared: after `t := s`, `SetLength(t, 8)` when
 `s`'s block had room, then `t[1] := 20`, `s[1]` is 20 too; the length
 is `t`'s own, the elements up to `s`'s length are still one. A copy
 with a block of its own is `t := nil; t := Append(t, s)`: `Append` to a
-nil slice allocates. `Copy` is a string word, its result a string, so
-`t := Copy(xs, 0, 2)` of a slice is refused (`string does not go into
-array of Integer`), and `s[i..j]` shares (below); it can be taken again
+nil slice allocates, and so does `Copy(xs, i, n)` (and `Copy(xs, i)`,
+to the end), whose elements are a new slice's, as Free Pascal's
+(1.1.11): 0-based, a start below 0 shortening the count, a count cut
+to what is left. `Insert(x, xs, i)` (an element, a slice or a list in
+brackets, before `xs[i]`) and `Delete(xs, i, n)` make a new slice for
+`xs`, so one that shared its elements keeps them; `s[i..j]` shares
+(below); it can be taken again
 of what it gave, so `u := s[1..3]; u := u[1..2]` is `s[2..3]`. A nil
 slice is a slice: `Length` 0, `High` -1, `= nil` true, `for x in` over
 it does nothing, and `Append` or `SetLength` gives it a block; a
@@ -352,9 +501,9 @@ does. The option is chosen per unit (its `.pi` says `CHECKPTR`). The
 last object found is kept in the routine's record, so a loop that only
 walks a pointer takes about 11 times its time, a list walk about 5 and
 code without pointers the same (`make bench` measures it on `b8ptr`);
-without the option no check is emitted at all. `safe` code ([§19](Reserved-Words)) has no
+without the option no check is emitted at all. `safe` code ([§20](Reserved-Words)) has no
 raw pointer work to check.
 
 ---
 
-_[The manual](Manual) · Chapter 6 of 20 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
+_[The manual](Manual) · Chapter 6 of 21 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_

@@ -13,6 +13,15 @@ for a processor the machine is not dies with an illegal instruction, as
 with `-march=native`. `-cpu base` compiles the base paths and `make check`
 runs the tests both ways on both machines.
 
+A unit chooses its kernels where it is compiled. So every installed unit
+is built twice (P143): for the base processor, and for one level of each
+machine, x86-64-v3 (`v3`) and ARMv8.2 with crypto (`v8.2+crypto`), in a
+directory of that name beside the base build. A program whose `-cpu` has
+every feature of the level links the level's objects; the interfaces are
+the same. A unit's `UpCase` of a string calls `PasUpperCpu` in a program
+compiled `-cpu native` on an AVX2 machine and `PasUpperBase` under `-cpu
+base`, as Go compiles every package at the program's `GOAMD64`.
+
 The manuals: Intel's Software Developer's Manual and Arm's Architecture
 Reference Manual (what each instruction does), Intel's optimization
 manual, AMD's software optimization guide for family 19h and Arm's for
@@ -31,10 +40,36 @@ for each machine (its license is in `LICENSE-GO`);
 | `rt_xxh3` long path | XXH3 over 1 KiB blocks (maps, `XxHash3`) | amd64 AVX2 (`avx2`); arm64 NEON, part of the base (one body, no choice) | the SSE2 stripes | [`testdata/xxh3`](https://github.com/garacil/paslang/blob/main/testdata/xxh3.paslang) against xxhash 0.8 | [`src/compiler/pasemit.paslang`](https://github.com/garacil/paslang/blob/main/src/compiler/pasemit.paslang), `EmitXxh3X86` and `EmitXxh3Arm` |
 | `PopCount` | bits set | `popcnt` | the SWAR count | [`testdata/bitwords`](https://github.com/garacil/paslang/blob/main/testdata/bitwords.paslang) | `pasemit`, `uoPopCnt` and `rt_popcntmem` |
 | `V256` words | 32-byte vectors | AVX2 (`avx2`); `VShuffle8` SSSE3 (`ssse3`) | two SSE2 halves | [`testdata/vectors`](https://github.com/garacil/paslang/blob/main/testdata/vectors.paslang), `vecmore`, `vecpool` | `pasemit`, `EmitVecStmt` |
+| Sets of 32 bytes | `+ - *` of two sets of up to 256 elements, `=`, `<>`, and `<=` and `>=` as subset tests; a set made one of another range | amd64 AVX2 (`avx2`): one `vpor`, `vpand`, `vpandn`, and `vptest` whose CF says the subset; SSE4.1 (`sse41`) `ptest` for the subset; arm64 NEON, part of the base (`orr`, `and`, `bic`, `eor` on two q registers) | two SSE2 halves, `pcmpeqb` and `pmovmskb` for the tests | [`testdata/set256`](https://github.com/garacil/paslang/blob/main/testdata/set256.paslang) against Free Pascal 3.2.2, native, `-cpu v2` and `-cpu base`, arm64 `max` and `base` | `pasemit`, `EmitSetBin`, `EmitSetConv` |
+| Set walk and words | `for x in s`, the next element; `x - y` and the subset of sets of one word | BMI1 (`bmi1`): `tzcnt` and `blsr`, `andn` (whose ZF is the subset test); arm64 `rbit` and `clz`, part of the base | `bsf`, and `lea` and `and`; `not` and `and` | [`testdata/set256`](https://github.com/garacil/paslang/blob/main/testdata/set256.paslang), as above | `pasemit`, `EmitSetFor`, `EmitSetBin` |
+| `PasIndexByteCpu` | the first place of a byte in a run of bytes: `Pos` of a `Char`, and of a string the next first byte | amd64 AVX2 (`avx2`): `vpbroadcastb`, `vpcmpeqb` and `vptest` 32 bytes a step, `vpmovmskb` and `bsf` for the place; arm64 NEON, part of the base: `cmeq` over 32 aligned bytes and a 64-bit syndrome, `rbit` and `clz` | `PasIndexByteBase`: SSE2's `pcmpeqb` and `pmovmskb` 16 bytes a step, a run under 16 read in one load that stays in its page; `PasIndexBytePlain` the reference | [`testdata/strkern`](https://github.com/garacil/paslang/blob/main/testdata/strkern.paslang) (every length to 160, every alignment to 33, ending at a page's end, against the Pascal body), `strwords` against Free Pascal 3.2.2 | [`src/lib/passtr.paslang`](https://github.com/garacil/paslang/blob/main/src/lib/passtr.paslang), after Go 1.23's `indexbyte_amd64.s` and `indexbyte_arm64.s` |
+| `PasMemEqCpu` | two runs of bytes equal: `Pos`'s check of the rest of a match | amd64 AVX2 (`avx2`): two `vpcmpeqb` over 64 bytes a step; arm64 NEON: 64 bytes compared as words, then `ldp` 16 at a time | `PasMemEqBase`: SSE2's four `pcmpeqb` over 64 bytes, then 8 bytes a step and one load for the last 8; `PasMemEqPlain` | [`testdata/strkern`](https://github.com/garacil/paslang/blob/main/testdata/strkern.paslang), `strwords` | `passtr`, after Go 1.23's `equal_amd64.s` and `equal_arm64.s` |
+| `PasCmpByteCpu` | `CompareByte(a, b, n)`: the difference of the first bytes that differ (SysUtils' `CompareStr` and `CompareMem`) | amd64 AVX2 (`avx2`): `vpcmpeqb` over 64 bytes a step, then 32, the last 32 read ending at the end, the equal mask inverted by `xor` (`not` sets no flag) and `bsf` for the place; arm64 NEON, part of the base: `cmeq`, `not`, `shrn` by 4 into a 64-bit syndrome of four bits a byte, `rbit` and `clz` | `PasCmpByteBase`: SSE2's `pcmpeqb` 16 bytes a step, the last 16 ending at the end; under 16 two 8-byte words and `bsf` of their `xor`, under 8 a byte at a time; `PasCmpBytePlain` | [`testdata/strkern`](https://github.com/garacil/paslang/blob/main/testdata/strkern.paslang) (every length to 200 at every alignment of both runs, a byte above and below at each place, ending at a page's end, counts below 1) native, base, arm64 max and base; `cmpwords` against Free Pascal 3.2.2 | `passtr`, after Go 1.23's `compare_amd64.s` and `compare_arm64.s`, the place of the difference kept |
+| `PasCaseCmpCpu` | SysUtils' `CompareText`, `SameText`, `AnsiCompareText`: the difference of the first bytes that differ once the ASCII letters of both runs are capitals | amd64 AVX2 (`avx2`): both 32-byte blocks made capitals as `PasCaseMap` makes them (`vpsubb`, `vpminub`, `vpcmpeqb`, `vpand`, `vpxor`), then `vpcmpeqb`, `vpmovmskb` inverted by `xor` and `bsf`, the last 32 read ending at the end; arm64 NEON, part of the base: `sub`, `cmhi` against 26, `and`, `eor`, then `cmeq`, `not`, `shrn` and `rbit`, `clz` | `PasCaseCmpBase`: the same on SSE2, 16 bytes a step; under 16 a byte at a time; `PasCaseCmpPlain` | [`testdata/strkern`](https://github.com/garacil/paslang/blob/main/testdata/strkern.paslang) (bytes around the letters' ranges, the other run's case changed at random, a byte that differs as a capital at each place, every length and alignment) native, base, arm64 max and base; `sysutils1` against Free Pascal 3.2.2 | `passtr`; SysUtils chooses it with `{$ifdef CPU_AVX2}` (P148), so its level build takes the AVX2 body |
+| `PasCaseMapCpu` | `UpCase` and `LowerCase` of a string: its ASCII letters' case bit flipped | amd64 AVX2 (`avx2`): `vpsubb`, `vpminub` and `vpcmpeqb` mark the letters, `vpand` and `vpxor` flip bit 32, 32 bytes a step; arm64 NEON: `sub`, `cmhi`, `and`, `eor`, 16 a step | `PasCaseMapBase`: the same on SSE2, 16 bytes a step; `PasCaseMapPlain` | [`testdata/strkern`](https://github.com/garacil/paslang/blob/main/testdata/strkern.paslang), `strwords` | `passtr` |
+| `rt_streq`, `rt_strcmp` | string `=` and `<>`, and `<`, `<=`, `>`, `>=` (the first differing byte, then the length) | amd64 AVX2 (`avx2`): `vpcmpeqb` 64 bytes a step, `vpmovmskb` and `bsf` for the first difference; arm64 NEON, part of the base: 64 bytes compared as words (`v16` on, no callee-saved register), `ldp` 16 at a time, `rev` to order the first differing word | SSE2's `pcmpeqb` 16 or 64 bytes a step, 8 a step and one load for the last 8, under 8 one load of each that stays in its page (the emitter writes the one `-cpu` asks for into the runtime) | [`testdata/strcmpk`](https://github.com/garacil/paslang/blob/main/testdata/strcmpk.paslang) (every length to 150, equal, prefixes, a byte above and below at each place, 0 and 255) native, `-cpu v2`, base, arm64 max and base | [`src/compiler/pasemit.paslang`](https://github.com/garacil/paslang/blob/main/src/compiler/pasemit.paslang), `EmitRuntime` and `EmitRuntimeArm`, after Go 1.23's `equal_*.s` and `compare_*.s` |
+
+Currency's checked arithmetic reuses `pasfmt`'s existing `Mul128` and
+`DivMod128` pair: exact signed magnitudes, one scale adjustment and one
+nearest-even rounding. Decimal parse/format and binary64/binary128 conversion
+use its common exact big-integer/IEEE helpers, not another assembly
+implementation. The clean FPC bootstrap has a portable limb implementation;
+the product uses its native core. [`scripts/check_currency.py`](https://github.com/garacil/paslang/blob/main/scripts/check_currency.py) supplies an
+independent rational oracle for 11,005 cases, exercised for both raw kernels
+and typed language/SysUtils paths on both machines and CPU selections.
+
+The scheduler's G-state CAS has one arm64 emitter kernel, `ArmGStatusCas`
+in `pasemit`: address x9, expected w1, new w2, observed w3 and exclusive
+status w4. Ready, park, park-unlock and IO park reuse it. `-cpu` with
+`atomics`/`lse` chooses `CASAL`; the ARMv8.0 base uses `LDAXR`/`STLXR`.
+Both acquire an early wake and release transferred values/saved contexts,
+after current Go's `atomic_arm64.s`; there is no runtime feature branch.
+The debugger gate decodes all five sites, and concurrency/GC gates run
+both CPU paths. AMD64 already uses locked `CMPXCHG`.
 
 Words with no kernel yet (the Pascal body serves every processor):
 MD5 (no instruction exists), SHA-3 (arm64 FEAT_SHA3 could serve it),
-Adler-32, FNV-1a, MurmurHash3, SipHash, the B+ tree and the heap.
+Adler-32, FNV-1a, MurmurHash3, SipHash, the B+ tree and the heap. `Pos` searches as Go's `strings.Index` does, `IndexByte` and `MemEq` above and Rabin-Karp when the first byte keeps matching in vain; Go's brute-force `IndexString` for needles under 64 bytes is not taken, the search stays linear without it.
 
 ## Adding a kernel
 
@@ -85,7 +120,7 @@ follows the same steps, in this order, and is not done until the last.
    machines, native and `-cpu base`, and requires the base build to
    call the `Base` body.
 5. The words of the manual: the table in [§13](Strings-and-Hashing) (algorithm, what it
-   gives, what it takes, the feature, what it is for), [§19](Reserved-Words)'s list, the
+   gives, what it takes, the feature, what it is for), [§20](Reserved-Words)'s list, the
    `lib` section of `paslangc --help` ([`src/compiler/pashelp.paslang`](https://github.com/garacil/paslang/blob/main/src/compiler/pashelp.paslang),
    with the version raised), and a row in the table above
    when there is a kernel.

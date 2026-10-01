@@ -1,6 +1,6 @@
 # 11. Maps
 
-_[The manual](Manual) · Chapter 11 of 20 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_
+_[The manual](Manual) · Chapter 11 of 21 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_
 
 [`examples/maps.paslang`](https://github.com/garacil/paslang/blob/main/examples/maps.paslang):
 
@@ -403,4 +403,4 @@ closes it.
 
 ---
 
-_[The manual](Manual) · Chapter 11 of 20 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_
+_[The manual](Manual) · Chapter 11 of 21 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_

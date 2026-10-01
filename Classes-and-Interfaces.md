@@ -1,6 +1,6 @@
 # 7. Classes and interfaces
 
-_[The manual](Manual) · Chapter 7 of 20 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
+_[The manual](Manual) · Chapter 7 of 21 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
 
 [`examples/classes.paslang`](https://github.com/garacil/paslang/blob/main/examples/classes.paslang):
 
@@ -104,6 +104,50 @@ interface's method takes `const`, `var` and `out` parameters as a
 class's does (1.0.136; `const` was a syntax error there, and a `var`
 argument went as its value).
 
+An object goes wherever its interface goes: into a variable, as an
+argument (`Show(sq)` for `procedure Show(S: IShape)`), as a function's
+result or `Exit(obj)`, into an element or a field. The interface value
+is the object and its class's table for that interface. A call through
+it runs the object's own method, and a virtual one is looked up in the
+object's table, so a descendant's override runs as it does through the
+class. A class goes only into an interface that it or an ancestor
+lists; an interface goes where its parent interface goes, but an object
+whose class lists `IMore` does not go into an `IBase` variable, as in
+Free Pascal (`TA does not implement IBase at 24:17`) (1.1.15, P140; only
+an assignment bound an object, an argument went as the object alone
+and a call through it died, and the class's method ran, not the
+override).
+
+`TFoo = class(TParent);` declares a class with nothing of its own, the
+parent's members and nothing else, as Object Pascal does; a family of
+exception classes is written so (`EConvertError = class(Exception);`).
+`TFoo = class;` and `IFoo = interface;` declare a class or an
+interface forward, so that types can name each other: a later type
+declaration in the same declarations (a program's, a routine's, or a
+unit's interface part) declares it whole, and it is the same type.
+Until then it can be named, as a field's, a parameter's or a result's
+type, in `class of TFoo` and in `^TFoo`, but it is no parent and no
+interface a class implements; declarations that end with one still
+forward, a class declared forward and completed as an interface or as
+a record, and a class that names itself as its parent are errors
+(`forward type TFoo not resolved at 3:3`). The whole declaration may
+come after a `var` or a routine, as Free Pascal allows (1.1.14, P139;
+the short form was `class member`, and nothing could be declared
+forward).
+
+```pascal
+type
+  TNode = class;                  { forward: TList names it }
+  TList = class
+    First: TNode;
+  end;
+  TNode = class                   { the same type, whole }
+    Next: TNode;
+    Owner: TList;
+  end;
+  TMark = class(TNode);           { nothing of its own }
+```
+
 `is` never stops: of `nil` it is False for every class. `as` stops the
 program when the object is not of the class named (`a` holding a `TC`,
 `a as TB`), with `paslang: as failed` on standard error and exit
@@ -145,7 +189,7 @@ declares its own method named `Free` calls that. `pas obj.Free` runs the
 destructor as a routine. `inherited Destroy`, `inherited Create` or a
 bare `inherited` with no ancestor that has the method does nothing
 (1.0.137; it was an error). An object's memory goes back when nothing
-points to it any more ([§17](Runtime-Model)), destructor or not; there is no reference
+points to it any more ([§18](Runtime-Model)), destructor or not; there is no reference
 counting.
 
 ## TObject, the root of every class
@@ -177,6 +221,312 @@ again with the signature of an inherited virtual one overrides it, with
 one `Free` runs. The memory of an object goes back to the collector
 when nothing points to it, whatever the destructor does. An object of
 any class can be raised ([§9](Errors)).
+
+## Class methods, class references and class variables
+
+A class can be worked with before any object exists (1.1.4):
+
+[`examples/registry.paslang`](https://github.com/garacil/paslang/blob/main/examples/registry.paslang):
+
+```pascal
+{ Class methods and class references: a registry of shape classes
+  that makes an object of whichever class a name picks, through a
+  virtual constructor, and counts them in a class variable. }
+program registry;
+
+type
+  TShape = class
+  private
+    class var FMade: Int64;           { one for the class and its descendants }
+  public
+    Size: Int64;
+    constructor Create(ASize: Int64); virtual;
+    class function Kind: string; virtual;   { Self is the class }
+    class function Describe: string;
+    class property Made: Int64 read FMade;
+    function Area: Int64; virtual;
+  end;
+
+  TSquare = class(TShape)
+    class function Kind: string; override;
+    function Area: Int64; override;
+  end;
+
+  TTriangle = class(TShape)
+    class function Kind: string; override;
+    function Area: Int64; override;
+  end;
+
+  TShapeClass = class of TShape;      { holds TShape or a descendant }
+
+constructor TShape.Create(ASize: Int64);
+begin
+  Size := ASize;
+  FMade := FMade + 1;
+end;
+
+class function TShape.Kind: string;
+begin
+  Result := 'shape';
+end;
+
+class function TShape.Describe: string;
+begin
+  Result := ClassName + ' draws a ' + Kind;   { the class it was called for }
+end;
+
+function TShape.Area: Int64;
+begin
+  Result := 0;
+end;
+
+class function TSquare.Kind: string;
+begin
+  Result := 'square';
+end;
+
+function TSquare.Area: Int64;
+begin
+  Result := Size * Size;
+end;
+
+class function TTriangle.Kind: string;
+begin
+  Result := 'triangle';
+end;
+
+function TTriangle.Area: Int64;
+begin
+  Result := Size * Size div 2;
+end;
+
+var
+  classes: array[0..2] of TShapeClass;
+
+function Find(const Name: string): TShapeClass;
+var
+  i: Int64;
+begin
+  Result := nil;
+  for i := 0 to 2 do
+    if classes[i].Kind = Name then
+      Result := classes[i];
+end;
+
+var
+  c: TShapeClass;
+  s: TShape;
+
+begin
+  classes[0] := TShape;               { a class is a value }
+  classes[1] := TSquare;
+  classes[2] := TTriangle;
+  WriteLn(TSquare.Describe);
+  c := Find('triangle');
+  s := c.Create(6);                   { an object of the class c holds }
+  WriteLn(s.ClassName, ' ', s.Area);
+  s := Find('square').Create(5);
+  WriteLn(s.ClassName, ' ', s.Area, ' ', Ord(s.InheritsFrom(TShape)));
+  WriteLn(TShape.Made, ' made');
+end.
+```
+
+prints
+
+```
+TSquare draws a square
+TTriangle 18
+TSquare 25 1
+2 made
+```
+
+- `class function` and `class procedure` declare a class method; its
+  body says `class` too (`class function TShape.Kind`). Inside it `Self`
+  is the class, not an object: the class it was called for, so
+  `ClassName` and a virtual class method answer for a descendant when a
+  descendant's name, a descendant's object or a reference holding a
+  descendant calls it. It reaches the class's class variables, class
+  properties and other class methods, and makes objects with a
+  constructor, of `Self`'s class; a field or an object's method is a
+  compile error there. A class method can be `virtual`, overridden and
+  `abstract`, and it takes a slot in the method table as an object's
+  method does. `static` after one makes a routine in the class's name
+  space with no `Self` at all.
+- `class of T` is a class reference: one word, the address of a class's
+  method table, that holds `T` or a class that descends from it (a
+  compile error otherwise). A class's name where a value goes is the
+  class; `TClass` is `class of TObject` and holds any class. Through a
+  reference: its class methods, `ClassName`, `ClassNameIs`,
+  `InstanceSize`, `ClassParent` and `InheritsFrom(C)`, and a
+  constructor, which makes an object of the class it holds, of that
+  class's size: a `virtual` constructor, overridden, runs the held
+  class's own. `x.ClassType` is the class of object `x`; `=` and `<>`
+  compare two references.
+- `class var` starts class variables, and `x: T; static;` declares one:
+  one variable for the class and all its descendants, a global the
+  program or unit holds (the debugger shows it as `TShape.FMade`).
+- `class property` reads and writes a class variable, or goes through a
+  `static` class method.
+- `class constructor` and `class destructor` (no parameters, one of
+  each per class) run before the unit's `initialization` part, or the
+  program's first statement, and after its `finalization`, or its last
+  statement, last first.
+
+A class method call costs what a method call costs: `Self` is the table
+the class or the object already has, and a virtual one reads one slot.
+
+## Helpers
+
+A helper adds methods to a type that is already declared, a builtin one
+too, without a descendant and without touching the type (1.1.9):
+`type helper for T` for a simple type (a string, an integer, a real, a
+Char, a Boolean, an enumeration, a set), `record helper for R` for a
+record and `class helper for C` for a class.
+
+[`examples/helpers.paslang`](https://github.com/garacil/paslang/blob/main/examples/helpers.paslang):
+
+```pascal
+{ Helpers: methods added to string, to Integer and to a record without
+  touching them. Self is the value, and a method may change it. }
+program helpers;
+
+type
+  TTextHelper = type helper for string
+    function Reversed: string;
+    function Count(C: Char): Int64;
+    procedure Surround(const L, R: string);
+    function GetWide: Boolean;
+    property Wide: Boolean read GetWide;
+  end;
+
+  TNumHelper = type helper for Int64
+    function Digits: Int64;
+    class function Biggest(A, B: Int64): Int64; static;
+  end;
+
+  TSpan = record
+    First, Last: Int64;
+  end;
+
+  TSpanHelper = record helper for TSpan
+    function Len: Int64;
+    procedure Widen(By: Int64 = 1);
+  end;
+
+function TTextHelper.Reversed: string;
+var
+  i: Int64;
+begin
+  Result := '';
+  for i := Length(Self) downto 1 do
+    Result := Result + Self[i];
+end;
+
+function TTextHelper.Count(C: Char): Int64;
+var
+  i: Int64;
+begin
+  Result := 0;
+  for i := 1 to Length(Self) do
+    if Self[i] = C then
+      Result := Result + 1;
+end;
+
+procedure TTextHelper.Surround(const L, R: string);
+begin
+  Self := L + Self + R;               { changes the caller's string }
+end;
+
+function TTextHelper.GetWide: Boolean;
+begin
+  Result := Length(Self) > 8;
+end;
+
+function TNumHelper.Digits: Int64;
+var
+  n: Int64;
+begin
+  Result := 1;
+  n := Self;
+  while n >= 10 do
+  begin
+    n := n div 10;
+    Result := Result + 1;
+  end;
+end;
+
+class function TNumHelper.Biggest(A, B: Int64): Int64;
+begin
+  if A > B then
+    Result := A
+  else
+    Result := B;
+end;
+
+function TSpanHelper.Len: Int64;
+begin
+  Result := Last - First + 1;         { the record's fields, as Self's }
+end;
+
+procedure TSpanHelper.Widen(By: Int64);
+begin
+  First := First - By;
+  Last := Last + By;
+end;
+
+var
+  s: string;
+  n: Int64;
+  sp: TSpan;
+
+begin
+  s := 'paslang';
+  WriteLn(s.Reversed, ' ', s.Count('a'), ' ', Ord(s.Wide));
+  s.Surround('<', '>');
+  WriteLn(s, ' ', Ord(s.Wide), ' ', 'level'.Reversed);
+  n := 40961;
+  WriteLn(n.Digits, ' ', Int64.Biggest(n, 7), ' ', n.Biggest(3, 9));
+  sp.First := 10;
+  sp.Last := 14;
+  sp.Widen;
+  sp.Widen(3);
+  WriteLn(sp.First, '..', sp.Last, ' ', sp.Len);
+end.
+```
+
+prints
+
+```
+gnalsap 2 0
+<paslang> 1 level
+5 40961 9
+6..18 13
+```
+
+- A helper's methods are called on a value of the type, `s.Reversed`, a
+  literal or a constant too (`'level'.Reversed`), and read one another
+  and a record's fields without `Self.`. Inside one, `Self` is the
+  value, by reference: a method that assigns `Self` or a field changes
+  the caller's variable. On a value that is no variable (a literal, a
+  result, a `const` parameter) it works on a copy.
+- A `class function ... static;` is called through a value or through
+  the type's name, `Int64.Biggest`, `string.Join`. A helper's class
+  method is always static, and a helper has no fields and no virtual
+  method.
+- A type or record helper may declare a constructor. `T.Create(...)`
+  returns a new zero-initialized value of the helped type;
+  `v.Create(...)` runs it on `v`. Inside it, `Self` is that value by
+  reference, just as in a record's constructor. A class helper does
+  not yet declare a constructor.
+- `property P: T read GetP write SetP;` reads and writes through the
+  helper's methods, with an index in brackets as a class's does.
+- `type helper(TBase) for string` descends from another helper for the
+  same type and has its methods too. The helper in scope for a type is
+  the last one declared or brought by `uses`, as in Free Pascal: a
+  second helper for `Int64` hides the first unless it descends from it.
+  `private` and `strict private` hold as in a class.
+- A helper's method is a routine whose first parameter is `Self`; a call
+  costs what a routine's call costs.
 
 ## Published properties
 
@@ -305,4 +655,4 @@ through `Poll`, and one declared after `private` or `protected`,
 
 ---
 
-_[The manual](Manual) · Chapter 7 of 20 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
+_[The manual](Manual) · Chapter 7 of 21 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_

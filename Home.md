@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.1.3](https://github.com/garacil/paslang/releases/tag/v1.1.3)** · **[Installation](Installation)** ·
+**[Download release 1.1.90](https://github.com/garacil/paslang/releases/tag/v1.1.90)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -36,8 +36,14 @@ end.
   a kernel has a body for the processor's extensions and a plain one, and nothing is
   tested at run time. ([Kernels](Kernels))
 - **Numbers.** 64-bit `Integer`, the narrow integers at their width, `Single`,
-  `Double` and `Quad` (IEEE binary128 in software), vectors, bit words.
+  `Double`, `Quad` (IEEE binary128 in software) and checked exact decimal
+  `Currency`, vectors, bit words.
   ([Values and types](Values-and-Types), [Quad](Quad))
+- **SysUtils.** Bounded files, exact metadata, explicit-base paths,
+  immutable environments, owned processes and deadlines, secure temporary
+  resources, strict encodings, owned builders, UUIDs and decimal formatting.
+  Every family has documented ownership and pasroutine contracts.
+  ([SysUtils](SysUtils), [Examples](Examples))
 - **Classes and exceptions with objects.** Every class descends from `TObject`;
   `raise` carries an object of any class, and an `except` part picks it by class with
   `on E: T do` handlers. ([Classes and interfaces](Classes-and-Interfaces), [Errors](Errors))
@@ -84,10 +90,11 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 14. [Reals and the calculation set](Reals-and-the-Calculation-Set)
 15. [The core library and pasnet](Core-Library-and-Network)
 16. [The clock, chance and order](Clock-Chance-and-Order)
-17. [The runtime model](Runtime-Model)
-18. [Limits and differences from other Pascals](Limits-and-Differences)
-19. [Reserved words](Reserved-Words)
-20. [Command reference](Command-Reference)
+17. [SysUtils](SysUtils)
+18. [The runtime model](Runtime-Model)
+19. [Limits and differences from other Pascals](Limits-and-Differences)
+20. [Reserved words](Reserved-Words)
+21. [Command reference](Command-Reference)
 
 ## Design and reference
 
@@ -99,7 +106,7 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.1.3](Release-1.1.3)
+- [Release 1.1.90](Release-1.1.90)
 - [License](License)
 
 ## Author

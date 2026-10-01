@@ -1,6 +1,6 @@
 # 10. Routines that run concurrently: pas, channels, select
 
-_[The manual](Manual) · Chapter 10 of 20 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
+_[The manual](Manual) · Chapter 10 of 21 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
 
 [`examples/concurrent.paslang`](https://github.com/garacil/paslang/blob/main/examples/concurrent.paslang):
 
@@ -56,7 +56,7 @@ done
 ```
 
 `pas` starts a routine: a G, scheduled by the runtime over OS threads,
-at most one running Pascal code for each CPU the program may use ([§17](Runtime-Model)). What follows `pas` is a call as a
+at most one running Pascal code for each CPU the program may use ([§18](Runtime-Model)). What follows `pas` is a call as a
 statement writes it (1.0.135): `pas Name(a, b, c)` with any number of
 arguments of any type, `pas f` or `pas f(a)` of a routine value or a
 closure, `pas obj.M(a)` of a method (a class's or an interface's),
@@ -124,7 +124,7 @@ never reorders what went through it. `Close(c)` wakes every receiver
 parked on `c`, each with the zero value; a `Send` on a closed channel,
 plain or as an arm of a `select`, stops the program with `paslang:
 send on closed channel`, and a second `Close` with `paslang: close of
-closed channel` (§17). The zero value is the only sign of a closed
+closed channel` (§18). The zero value is the only sign of a closed
 channel a receiver gets, so a stream that ends by a `Close` must not
 carry the zero value as data: `pipeline` below sends job numbers from 1.
 
@@ -281,19 +281,19 @@ arm and the answer in another takes whichever comes first.
 
 ```pascal
 { select with a timer: the arm that is ready first runs. Nobody sends
-  on never, so the timer arm wins; the server answers when asked, so a
+  on never, so the alarm arm wins; the server answers when asked, so a
   plain Recv then parks until its answer comes. When two arms are ready
   at once, the first one written runs. }
 program timeout;
 
 var
-  never, ask, reply, timer, a, b: chan of Integer;
+  never, ask, reply, alarm, a, b: chan of Integer;
   x: Integer;
 
 procedure Timer(Ms: Integer);
 begin
   Sleep(Ms);                       { parks; the thread serves other routines }
-  Send(timer, Ms);
+  Send(alarm, Ms);
 end;
 
 procedure Server;
@@ -308,12 +308,12 @@ begin
   never := MakeChan();
   ask := MakeChan();
   reply := MakeChan();
-  timer := MakeChan();
+  alarm := MakeChan();
   pas Server;
   pas Timer(20);
   select                           { parks with a waiter on both channels }
     Recv(never, x): WriteLn('answer ', x);
-    Recv(timer, x): WriteLn('no answer in ', x, ' ms');
+    Recv(alarm, x): WriteLn('no answer in ', x, ' ms');
   end;
   Send(ask, 21);                   { the server wakes and answers }
   x := Recv(reply);
@@ -466,4 +466,4 @@ needs a routine that receives while the workers run.
 
 ---
 
-_[The manual](Manual) · Chapter 10 of 20 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
+_[The manual](Manual) · Chapter 10 of 21 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_

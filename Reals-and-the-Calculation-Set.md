@@ -1,6 +1,6 @@
 # 14. Reals and the calculation set
 
-_[The manual](Manual) · Chapter 14 of 20 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_
+_[The manual](Manual) · Chapter 14 of 21 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_
 
 [`examples/maths.paslang`](https://github.com/garacil/paslang/blob/main/examples/maths.paslang):
 
@@ -199,4 +199,4 @@ prints
 
 ---
 
-_[The manual](Manual) · Chapter 14 of 20 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_
+_[The manual](Manual) · Chapter 14 of 21 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_

@@ -1,6 +1,6 @@
 # 8. Generics
 
-_[The manual](Manual) · Chapter 8 of 20 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
+_[The manual](Manual) · Chapter 8 of 21 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
 
 [`examples/generics.paslang`](https://github.com/garacil/paslang/blob/main/examples/generics.paslang):
 
@@ -37,7 +37,14 @@ ab
 ```
 
 `generic Name<T> = ...` declares a template and `specialize Name<Type>`
-makes a concrete type from it. Every specialization is its own type.
+makes a concrete type from it. Its identity is the template declaration
+and argument type, not a generated name. Repeating an instantiation,
+using an alias for its argument, or importing it through another unit
+still gives the same type. Different declarations remain different
+even when their names and layouts match. Synthetic instance spellings
+are not source declarations and cannot hide a user's names. Compiled
+interfaces preserve every exported type alias, not just the first
+spelling of a type (`genericlocal`, `units/genericuse`, `aliasuse`).
 
 A generic is a record with one type parameter (1.0.146): `generic
 TStack<T> = class` is refused, `generic record`, and `<K, V>` is a
@@ -49,4 +56,4 @@ field.
 
 ---
 
-_[The manual](Manual) · Chapter 8 of 20 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
+_[The manual](Manual) · Chapter 8 of 21 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_

@@ -1,6 +1,6 @@
 # 13. Strings and hashing
 
-_[The manual](Manual) · Chapter 13 of 20 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
+_[The manual](Manual) · Chapter 13 of 21 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
 
 [`examples/strings.paslang`](https://github.com/garacil/paslang/blob/main/examples/strings.paslang):
 
@@ -55,11 +55,45 @@ byte in front, no required trailing zero. Assignment copies the pointer
 and the length; concatenation allocates a new buffer. `'ab'#10'c'` is one
 string with a newline inside. `s[i]` is a byte, 1-based. `Length` counts
 bytes and `for r in s do` walks Unicode scalars. `Copy(s, from, count)`
-cuts, `SetLength(s, n)` sizes, `=` and `<>` compare bytes. `<`, `<=`,
+cuts, `SetLength(s, n)` sizes, `=` and `<>` compare bytes, 64 at a
+time on AVX2 or SSE2 (or NEON) as Go's `memequal` does. `<`, `<=`,
 `>` and `>=` compare them byte by byte as well: the first byte that
 differs decides, and when one string is a prefix of the other the
 shorter one comes first, so a list of names sorts the way you expect.
 `IntToStr` and `StrToInt64` of `uses paslib` convert ([§15](Core-Library-and-Network)).
+
+Pascal's string words are there, as Free Pascal has them (1.1.10):
+`Pos(sub, s)` and `Pos(sub, s, from)` give the place from 1 of `sub`
+in `s`, 0 when it is not there (a `Char` too); `Insert(src, s, i)` puts
+[`src`](https://github.com/garacil/paslang/tree/main/src) before `s[i]`; `Delete(s, i, n)` takes `n` characters out from
+`s[i]`; `Copy(s, i)` is the rest from `s[i]`; `Concat(a, b, ...)` is
+`a + b + ...`; `UpCase` and `LowerCase` of a `Char` or of a string
+change its ASCII letters; `StringOfChar(c, n)` is `n` times `c`;
+`Str(x:w:d, s)` puts in `s` what `Write` would write (an
+enumeration's member by its name, padded on the right); and `Val(s, v,
+code)` reads a number into `v` (decimal, `$` or `0x` hexadecimal, `%`
+binary, `&` octal, blanks first), a real or an enumeration's member,
+`code` 0 or the place of the first character it could not read. An
+integer is read into its own type: a number past it is an error at the
+digit that goes past (`'300'` into a `Byte` is code 3), a minus into an
+unsigned type is an error at its place, and a hexadecimal, octal or
+binary number may fill the width's pattern (`'$FF'` into an `Int8` is
+-1), as Free Pascal 3.3.1's `Val` reads; a subrange's bounds hold in
+every base, and a number below a positive one's lowest value is an
+error at its last digit. On an error the variable is 0, or its type's
+lowest value when 0 is not one of them (Free Pascal leaves it
+undefined). Free Pascal 3.2.2 kept the low bits, `'300'` into a `Byte`
+44 with code 0, and so did paslang until 1.1.27 (P149). Into a `Single` it reads the nearest `Single`,
+rounded once from the digits as Go's `ParseFloat` and paslang's
+literals do (Free Pascal reads an `Extended` and rounds that again, so
+a number just below the midpoint of two `Single`s can come out one
+above); into a `Quad` all its 113 bits (1.1.21, P146; into a `Single` it
+was refused, into a `Quad` it went through a `Double`). An
+index out of the string does what Free Pascal does: `Insert` at 0
+puts in front, `Delete` past the end does nothing, `Copy` from 0
+starts at 1. `Pos` searches with the processor's vectors (AVX2, SSE2 or
+NEON) for the first byte and compares the rest 64 bytes at a time, as
+Go's `strings.Index` does ([Kernels and -cpu](Kernels)).
 
 The hash words take a string and give its digest as a string of bytes
 (`Hex(s)` writes any string as lowercase hex): `Md5`, `Sha1`, `Sha224`,
@@ -80,7 +114,7 @@ the core unit `pashash`, and SHA-1, SHA-256, SHA-512 and the CRCs also
 have a body on the processor's own instructions (SHA-NI, SSE4.2's
 `crc32`, PCLMULQDQ on amd64; FEAT_SHA1, FEAT_SHA256, FEAT_SHA512,
 FEAT_CRC32 on arm64) that the program calls when it is compiled for a
-processor that has them (`-cpu`, [§20](Command-Reference), and [Kernels and -cpu](Kernels)).
+processor that has them (`-cpu`, [§21](Command-Reference), and [Kernels and -cpu](Kernels)).
 
 [`examples/hashes.paslang`](https://github.com/garacil/paslang/blob/main/examples/hashes.paslang):
 
@@ -197,7 +231,7 @@ in an `Integer`, so a hash with the top bit set prints negative.
 Every word here takes the bytes of a string and is written as its
 standard writes it. A digest
 comes back as a string of raw bytes, a checksum or a fast hash as an
-`Integer`. The words are reserved ([§19](Reserved-Words)): no routine or variable of a
+`Integer`. The words are reserved ([§20](Reserved-Words)): no routine or variable of a
 program takes their names.
 
 | Word | Algorithm | Gives | Takes | On the processor (`-cpu`) | Use it for |
@@ -227,7 +261,7 @@ chosen value is easy to make. SipHash sits between: fast, and safe as a
 table's hash while its key is secret. A word with a body on the
 processor's instructions and one in Pascal gives the same bytes from
 both (`make check` runs [`testdata/hash1`](https://github.com/garacil/paslang/blob/main/testdata/hash1.paslang) both ways on both machines);
-the choice is made when the program is compiled (`-cpu`, [§20](Command-Reference)).
+the choice is made when the program is compiled (`-cpu`, [§21](Command-Reference)).
 
 ## Hashing anything
 
@@ -353,4 +387,4 @@ Adding an algorithm is the recipe in [Kernels and -cpu](Kernels).
 
 ---
 
-_[The manual](Manual) · Chapter 13 of 20 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
+_[The manual](Manual) · Chapter 13 of 21 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_

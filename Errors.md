@@ -1,6 +1,6 @@
 # 9. Errors: raise, try, finally
 
-_[The manual](Manual) · Chapter 9 of 20 · ← [8. Generics](Generics) · [10. Routines that run concurrently: pas, channels, select](Concurrency) →_
+_[The manual](Manual) · Chapter 9 of 21 · ← [8. Generics](Generics) · [10. Routines that run concurrently: pas, channels, select](Concurrency) →_
 
 [`examples/errors.paslang`](https://github.com/garacil/paslang/blob/main/examples/errors.paslang):
 
@@ -519,4 +519,4 @@ risky ended, main goes on
 
 ---
 
-_[The manual](Manual) · Chapter 9 of 20 · ← [8. Generics](Generics) · [10. Routines that run concurrently: pas, channels, select](Concurrency) →_
+_[The manual](Manual) · Chapter 9 of 21 · ← [8. Generics](Generics) · [10. Routines that run concurrently: pas, channels, select](Concurrency) →_

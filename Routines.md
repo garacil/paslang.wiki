@@ -1,6 +1,6 @@
 # 5. Routines
 
-_[The manual](Manual) · Chapter 5 of 20 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
+_[The manual](Manual) · Chapter 5 of 21 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
 
 [`examples/routines.paslang`](https://github.com/garacil/paslang/blob/main/examples/routines.paslang):
 
@@ -110,6 +110,19 @@ later 1
 5
 ```
 
+A routine's constants, types and nested routines are its own, as in
+every Pascal (1.1.12): seen in it and in the routines it nests, gone
+after it, so two routines may each have a nested `Sub` or a constant
+`K`, and a name declared inside hides the ones of the routines around
+it and the program's, whatever the kinds of the two, as in Free Pascal:
+a nested function `X` is called where a global variable `X` is around
+it, and a constant or a type of a routine hides a routine, a variable
+or a constant around it (1.1.36, P159; the global variable was read in
+silence, and the other kinds were refused). Inside one routine a
+variable, a parameter, a constant, a type and a nested routine may not
+share a name, and a variable or a parameter may not take the name of a
+routine around it ([§19](Limits-and-Differences)).
+
 A routine takes up to 32 parameters. `var` passes the caller's variable,
 `out` the same but for results only, `const` promises not to change it.
 A parameter without them is a copy: a routine that changes its string,
@@ -158,7 +171,7 @@ runs under `make check` both ways. `-inline-trace` says on the error
 output why a routine called in one of those places stays a call; a
 routine called only elsewhere stays a call without a line. To debug a routine that goes in
 place, compile with `-inline 0`: a debugger then finds the routine and
-its variables where the source has them (`-debug`, [§17](Runtime-Model), does so by
+its variables where the source has them (`-debug`, [§18](Runtime-Model), does so by
 itself).
 
 ```
@@ -167,16 +180,40 @@ inline: Count stays a call: its body has a statement that stays in its own frame
 inline: Big stays a call: measures 88 against -inline 40
 ```
 A default value is a constant expression of the parameter's type (an
-integer one converts for a real parameter), and once a parameter has a
-default every later parameter needs one. `overload` marks routines that
-share a name; the call picks the one whose argument types fit best: the
+integer one converts for a real parameter), `nil` for a pointer, an
+object, a class, a routine value, an interface or a slice, and a
+constant set in brackets for a set (1.1.6); once a parameter has a
+default every later parameter needs one. A method, a constructor, a
+class method and an interface's method take defaults as a routine does
+(1.1.6); a method's body may repeat its declaration's defaults or leave
+them out. A call gives every argument that has no default, and no more. Routines of one name
+declared together, in one routine, the program or a unit, are overloads
+with or without `overload`; the routines of a name inside a routine,
+the program's own and a later unit's hide the ones around them and an
+earlier unit's, whatever their parameters, unless they are declared
+`overload`, as in Free Pascal: a program's `Half(X: Double)` beside a
+unit's `Half(X: Integer)` makes `Half(3)` the program's, and declared
+`overload` the unit's (1.1.37, P160). The call picks the one whose argument types fit best: the
 same types first, then an integer that widens without losing a value
 (the nearer width first, the same sign before the other: a `Byte` goes
 to `Word` before `Int16`, an `Int8` never to `Word`), then an integer
 for a real. A constant with no type of its own is an `Integer`, so
 `Put(5)` takes `Put(x: Word)` before `Put(x: Byte)`, and `Int8` before
 `Byte`; `Put(300)` takes `Word`. A `var` parameter takes its own type
-alone. Two routines that fit equally well are an ambiguous call. `forward` declares a routine before its
+alone. Two routines that fit equally well are an ambiguous call.
+Beyond those, an argument fits every parameter a call converts it into,
+priced as Free Pascal ranks it: a subrange for its host, a list in
+brackets for an `array of const` or for a set of its kind (the two
+tie), then for a slice, `nil` for a reference, a pointer for `Pointer`,
+an object for an ancestor (the nearest first), a class reference for
+another (they tie), a `Char` for a string, an object for an interface
+it implements or for `Pointer` (they tie). `F('x')` takes `F(C: Char)`
+before `F(const S: string)`; `F(k)` with a `TGrand` takes `F(X: TKid)`
+before `F(X: TBase)`; `F([1, 2])` takes `array of const` before `array of
+Int64`. A list of elements of more than one kind, `[n, 'x']`, is a list:
+an `array of const` takes it, a set does not (1.1.16, P141; only the
+exact types, the integers and the reals matched, so `F(c)` with a Char
+for `F(const S: string)` found no overload). `forward` declares a routine before its
 body; the later header must repeat the same signature.
 
 A routine is also a value. The type is written the way the header is:
@@ -222,6 +259,103 @@ value, a method value or `obj.M` whose type takes parameters is an
 error (1.0.135; it ran on whatever the registers held). A call through one passes a string, a record or a
 slice as every other call does (on amd64 it passed a string's first
 word alone until 1.0.133).
+
+## array of const
+
+A parameter of type `array of const` takes a list in brackets of values
+of any simple kind, as `Format` does (1.1.5):
+
+[`examples/varargs.paslang`](https://github.com/garacil/paslang/blob/main/examples/varargs.paslang):
+
+```pascal
+{ array of const: a routine that takes a list of values of any simple
+  kind, each with its kind, and prints them as a log line. }
+program varargs;
+
+procedure Log(const Level: string; const Args: array of const);
+var
+  i: Int64;
+begin
+  Write('[', Level, ']');
+  for i := 0 to High(Args) do
+    case Args[i].VType of
+      vtInteger: Write(' ', Args[i].VInteger);
+      vtBoolean: Write(' ', Args[i].VBoolean);
+      vtChar: Write(' ', Args[i].VChar);
+      vtExtended: Write(' ', Args[i].VExtended:0:2);
+      vtAnsiString: Write(' ', Args[i].VAnsiString);
+      vtObject: Write(' <', Args[i].VObject.ClassName, '>');
+      vtClass: Write(' class ', Args[i].VClass.ClassName);
+      vtPointer: Write(' pointer');
+    else
+      Write(' kind ', Args[i].VType);
+    end;
+  WriteLn;
+end;
+
+procedure Warn(const Args: array of const);
+begin
+  Log('warn', Args);                  { passed on as it came }
+end;
+
+type
+  TJob = class
+  end;
+
+var
+  job: TJob;
+  n: Int64;
+
+begin
+  job := TJob.Create;
+  n := 42;
+  Log('info', ['started', n, 'jobs,', 0.75, 'load']);
+  Log('info', [job, TJob, 'x', True, nil]);
+  Warn(['disk at', 91, '%']);
+  Log('empty', []);
+end.
+```
+
+prints
+
+```
+[info] started 42 jobs, 0.75 load
+[info] <TJob> class TJob x 1 pointer
+[warn] disk at 91 %
+[empty]
+```
+
+The routine sees an array of `TVarRec`, indexed from 0: `VType` says the
+kind of each value and the field of that kind holds it.
+
+| Kind | Values | Field |
+|---|---|---|
+| `vtInteger` | every integer, of any width, an enumeration | `VInteger: Int64` |
+| `vtBoolean` | a Boolean | `VBoolean` |
+| `vtChar` | a `Char`, a one-character literal | `VChar` |
+| `vtExtended` | a `Double`, a `Single` (widened) | `VExtended: Double` |
+| `vtQuad` | a `Quad` | `VQuad` |
+| `vtCurrency` | a `Currency` | `VCurrency: Currency` |
+| `vtAnsiString` | a string | `VAnsiString: string` |
+| `vtPChar` | a `PChar` | `VPChar` |
+| `vtPointer` | a pointer, `nil`, a routine value (its code) | `VPointer` |
+| `vtObject` | an object | `VObject: TObject` |
+| `vtClass` | a class, a class reference | `VClass: TClass` |
+| `vtInterface` | an interface (its object) | `VInterface: Pointer` |
+
+`TVarRec`, the kinds and their Free Pascal numbers are words of the
+language; the kinds paslang does not make (`vtInt64`, `vtWideString`,
+…) are there with their numbers for code that names them. The value is
+in the record itself, a string's two words and a `Quad` too, where Free
+Pascal keeps a pointer to a copy.
+
+The list is built in the caller's frame, not on the heap, and lives for
+the call: the routine reads it, indexes it, measures it (`Length`,
+`High`), walks it (`for x in`) and passes it on to another `array of
+const`, and nothing else. Keeping it (`x := Args`), taking its address,
+a closure that holds it, `pas` with one, and a `var` one are compile
+errors. A slice of `TVarRec` of the program's goes where an `array of
+const` goes too. `array of const` is only a parameter's type.
 
 ## Closures
 
@@ -355,7 +489,7 @@ same way (a `var` or `out` parameter cannot be: `X is a var parameter
 of Make, which has a closure inside: a closure may outlive the variable
 it points at; copy it to a local`). The variables live as long as a
 value that keeps them does: their block is on the heap, and the
-collector takes it back when the last closure over it is gone ([§17](Runtime-Model)).
+collector takes it back when the last closure over it is gone ([§18](Runtime-Model)).
 One call, one block: the two closures one call of `Tally` makes share
 `sum`, and two calls of `Adder` keep two `N`s. An anonymous routine
 written where no routine encloses it, as `Each`'s argument is, keeps
@@ -367,4 +501,4 @@ parameters.
 
 ---
 
-_[The manual](Manual) · Chapter 5 of 20 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
+_[The manual](Manual) · Chapter 5 of 21 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_

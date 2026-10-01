@@ -4,7 +4,7 @@
 - [Installation](Installation)
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
-- [Release 1.1.3](Release-1.1.3)
+- [Release 1.1.90](Release-1.1.90)
 - [License](License)
 
 **[The manual](Manual)**
@@ -24,10 +24,11 @@
 14. [Reals and the calculation set](Reals-and-the-Calculation-Set)
 15. [The core library and pasnet](Core-Library-and-Network)
 16. [The clock, chance and order](Clock-Chance-and-Order)
-17. [The runtime model](Runtime-Model)
-18. [Limits and differences from other Pascals](Limits-and-Differences)
-19. [Reserved words](Reserved-Words)
-20. [Command reference](Command-Reference)
+17. [SysUtils](SysUtils)
+18. [The runtime model](Runtime-Model)
+19. [Limits and differences from other Pascals](Limits-and-Differences)
+20. [Reserved words](Reserved-Words)
+21. [Command reference](Command-Reference)
 
 **Design and reference**
 - [Types and the ABI](Types-and-the-ABI)

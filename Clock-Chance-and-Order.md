@@ -1,6 +1,6 @@
 # 16. The clock, chance and order
 
-_[The manual](Manual) · Chapter 16 of 20 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. The runtime model](Runtime-Model) →_
+_[The manual](Manual) · Chapter 16 of 21 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. SysUtils](SysUtils) →_
 
 Four more units are installed beside the compiler. They are ordinary
 paslang over `Syscall`, not part of the language: name them in `uses`.
@@ -15,7 +15,18 @@ the moment of a date; `DateStr`, `TimeStr` and `StampStr` write a
 moment, and `DateOf`, `TimeOf` and `StampOf` a `TDate`, the way an ISO
 date is written, `WeekdayName` and `MonthName` name its day and month,
 and `Duration` says a length of time the way a person would.
-Dates are UTC: there is no timezone file to read and none is read.
+Those dates are UTC. The local clock is Go's `time.Local` (P131): the
+zone `TZ` names (a name under `/usr/share/zoneinfo`, `:Europe/Madrid`
+too, or a TZif file's path), `/etc/localtime` when `TZ` is not set, UTC
+when it is set and empty; read once, the first time a routine asks.
+`LocalZoneAt(t, out abbrev, out offset, out isDST)` gives a moment's
+zone (`CEST`, 7200 seconds east of UTC, daylight saving time),
+`LocalOffset(t)` its offset alone and `LocalZoneName` the zone's name;
+`UnixToLocalDate(t)` is the local date of a moment, and
+`LocalDateToUnix(y, m, d, hh, mm, ss)` the moment the local clock shows
+as that date, a time the clock skipped or showed twice taking one of
+its two offsets as Go's `time.Date` does. Past the file's last
+transition the POSIX rule at its end goes on, in 2080 as in 2026.
 
 `NowUnix` is seconds and `NowNanos` nanoseconds of the wall clock,
 `Monotonic` nanoseconds of `CLOCK_MONOTONIC` and `Since(t0)` is
@@ -240,4 +251,4 @@ slept at least 30ms: 1
 
 ---
 
-_[The manual](Manual) · Chapter 16 of 20 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. The runtime model](Runtime-Model) →_
+_[The manual](Manual) · Chapter 16 of 21 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. SysUtils](SysUtils) →_

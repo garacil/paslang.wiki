@@ -1,6 +1,6 @@
-# 19. Reserved words
+# 20. Reserved words
 
-_[The manual](Manual) · Chapter 19 of 20 · ← [18. Limits and differences from other Pascals](Limits-and-Differences) · [20. Command reference](Command-Reference) →_
+_[The manual](Manual) · Chapter 20 of 21 · ← [19. Limits and differences from other Pascals](Limits-and-Differences) · [21. Command reference](Command-Reference) →_
 
 The lexer reserves these words, in any case of letters; none can name
 a variable, a type or a routine, and one where a name goes says so:
@@ -30,12 +30,13 @@ its place:
 - the bit operators `nand nor xnor andnot sar rol ror`;
 - the declaration words `forward overload override abstract public
   private published protected strict operator inline cdecl nostackframe`,
-  and `packed`, which has no place at all: it is refused everywhere ([§18](Limits-and-Differences));
+  and `packed`, which has no place at all: it is refused everywhere ([§19](Limits-and-Differences));
 - the slice words `Append` and `Cap`;
 - the ordinal, string, slice, map and memory words `Ord Chr Succ Pred Low
   High Odd SizeOf Length Copy Delete Clear TryGet Default Assigned
-  SetLength Inc Dec GetMem FreeMem Move FillChar View MemBase MemSize
-  MemEnd`;
+  SetLength Inc Dec GetMem FreeMem Move FillChar CompareByte IndexByte
+  View MemBase MemSize MemEnd`, and Pascal's string words `Pos Insert Concat UpCase LowerCase
+  StringOfChar Str Val` (1.1.10);
 - the tree, heap and store words (§11): `Rank KeyAt PopLow PopHigh Split
   Join Include Exclude Push Pop StoreOpen StorePut StoreGet StoreDelete
   StoreSync StoreClose StoreAbandon`, and the types `tree`, `heap` and
@@ -80,7 +81,7 @@ its place:
 - the predefined types and their pointers: `Byte UInt8 Int8 ShortInt
   Word UInt16 Int16 SmallInt UInt32 LongWord DWord Int32 Int64 LongInt
   SizeInt NativeInt PtrInt Cardinal QWord UInt64 Rune Char AnsiChar Real
-  Double Single Quad Pointer PChar` and `PByte PUInt8 PInt8 PShortInt
+  Double Extended Single Quad Currency Pointer PChar` and `PByte PUInt8 PInt8 PShortInt
   PWord PUInt16 PInt16 PSmallInt PDWord PLongWord PUInt32 PInt32
   PInteger PInt64 PSingle PDouble PQuad PBoolean PPointer`;
 - what the core units export ([§15](Core-Library-and-Network)), predefined in every program and
@@ -89,7 +90,9 @@ its place:
   … `PasOnceDone` routines, pasfmt's `PasFmtReal` … `PasFmtQuad`,
   pashash's `PasHex PasMd5 PasSha1Cpu` … `PasMerkleCheckBase` and
   pastree's `PasTreeNew` … `PasStoreAbandon`, and pasobject's `TObject`
-  with `PasClassName` … `PasUncaught`. A core unit declares its
+  with `PasClassName` … `PasUncaught`, and the compiler's `TClass`
+  (`class of TObject`), `TVarRec` and its kinds `vtInteger` …
+  `vtQuad`. A core unit declares its
   own exports; nothing else may, and a unit's implementation types are
   its own (an importer cannot name them, and they are not reserved).
 
@@ -98,8 +101,10 @@ method, a property or an enumeration member of one of these names is a
 compile error that names it, at the name: `Length is a reserved word,
 not a name at 5:3`. A unit's `.pi` is not checked for these names when
 it loads. The compiler loads only a `.pi` of the format it writes,
-`PASLANGI14` since 1.1.2, and refuses an older one: `build/geometry.pi
-was compiled by a paslang older than 1.1.2; compile geometry again`.
+`PASLANGI25`, and refuses an older one with the minimum compiler needed to
+rebuild it. Currency adds builtin type id 17; scoped members, generic
+origin/argument identity and every exported alias remain recorded. All
+installed libraries must be rebuilt when this format changes.
 
 `safe` before `program`, `unit`, `procedure`, `function`,
 `constructor` or `destructor` (a method's declaration in its class
@@ -116,4 +121,4 @@ run time.
 
 ---
 
-_[The manual](Manual) · Chapter 19 of 20 · ← [18. Limits and differences from other Pascals](Limits-and-Differences) · [20. Command reference](Command-Reference) →_
+_[The manual](Manual) · Chapter 20 of 21 · ← [19. Limits and differences from other Pascals](Limits-and-Differences) · [21. Command reference](Command-Reference) →_

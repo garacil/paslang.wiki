@@ -1,6 +1,6 @@
 # 15. The core library and pasnet
 
-_[The manual](Manual) · Chapter 15 of 20 · ← [14. Reals and the calculation set](Reals-and-the-Calculation-Set) · [16. The clock, chance and order](Clock-Chance-and-Order) →_
+_[The manual](Manual) · Chapter 15 of 21 · ← [14. Reals and the calculation set](Reals-and-the-Calculation-Set) · [16. The clock, chance and order](Clock-Chance-and-Order) →_
 
 Eight units, the core, are compiled into `build/` (and `build/a64/`
 for arm64) by `make`, for the base processor (`-cpu base`, so the
@@ -14,7 +14,7 @@ compiler by `make install`. Every program links them without `uses`:
 - `pasroutines` implements `mutex`, `rwmutex`, `waitgroup`, `cond` and
   `once`, the `lock` and `once` statements, `Goid`, `NumGoroutine`,
   `Yield` and `ReadLn`. It is Pascal over the park and wake words of the
-  scheduler ([§17](Runtime-Model)).
+  scheduler ([§18](Runtime-Model)).
 - `pasfmt` writes and reads reals for `Write`, `WriteLn` and `x:w:d`
   (1.0.79): a real printed exactly, a literal read as the nearest double.
 - `pasmap` implements `map[K] of V`: a Swiss table in Pascal, a
@@ -24,7 +24,7 @@ compiler by `make install`. Every program links them without `uses`:
   second body on the processor's instructions; `Hex`; the Merkle words.
 - `pastree` implements `tree[K] of V`, `tree of K`, `heap of T` and
   the `store` ([§11](Maps-Trees-Heaps-and-the-Store)); it names `pashash` for the log's CRC.
-- `pasheap` is the heap's slow paths and the collector ([§17](Runtime-Model)).
+- `pasheap` is the heap's slow paths and the collector ([§18](Runtime-Model)).
 - `pasquad` is the arithmetic of `Quad`, in software ([§14](Reals-and-the-Calculation-Set)).
 
 The names of `pasobject`, `pasroutines`, `pasfmt`, `pashash` and
@@ -47,7 +47,7 @@ routines are there for the compiler, and a program may call them too:
 | `pasfmt` | `PasF64ToF32(b)`, `PasF32ToF64(b)` | the bits of a double rounded to the nearest single, of a single widened to a double |
 | `pasfmt` | `PasParseQuad(s, out lo, hi): Boolean`, `PasFmtQuad(lo, hi, w, d): string` | a `Quad`'s two words from text, and to text as `PasFmtReal` |
 | `pashash` | `PasHex(s)`, `PasMd5(s)`, `PasSha3(s, bits)`, `PasAdler32(s, adler)`, `PasFnv1a32(s)`, `PasFnv1a64(s)`, `PasMurmur3(s, seed)`, `PasSipHash(s, k0, k1)` | the bodies of `Hex`, `Md5`, `Sha3_*`, `Adler32`, `Fnv1a32`, `Fnv1a64`, `Murmur3` and `SipHash`, one each |
-| `pashash` | `PasSha1Cpu(s)`, `PasSha1Base(s)`, and the same pairs for `Sha224`, `Sha256`, `Sha384`, `Sha512`; `PasHmacCpu(alg, key, msg)`, `PasHmacBase` (alg 0 MD5, 1 SHA-1, 2 SHA-224, 3 SHA-256, 4 SHA-384, 5 SHA-512); `PasCrc32Cpu(s, crc)`, `PasCrc32Base`, `PasCrc32cCpu`, `PasCrc32cBase`; `PasMerkleRootCpu(leaves)`, `PasMerkleRootBase`, `PasMerkleProofCpu(leaves, i)`, `PasMerkleProofBase`, `PasMerkleCheckCpu(leaf, i, n, proof, root)`, `PasMerkleCheckBase` | the two bodies of each word, the `Cpu` one on the processor's instructions and the `Base` one in Pascal; the compiler calls one by `-cpu` ([§20](Command-Reference)), a program that calls `Cpu` itself answers for the processor it runs on |
+| `pashash` | `PasSha1Cpu(s)`, `PasSha1Base(s)`, and the same pairs for `Sha224`, `Sha256`, `Sha384`, `Sha512`; `PasHmacCpu(alg, key, msg)`, `PasHmacBase` (alg 0 MD5, 1 SHA-1, 2 SHA-224, 3 SHA-256, 4 SHA-384, 5 SHA-512); `PasCrc32Cpu(s, crc)`, `PasCrc32Base`, `PasCrc32cCpu`, `PasCrc32cBase`; `PasMerkleRootCpu(leaves)`, `PasMerkleRootBase`, `PasMerkleProofCpu(leaves, i)`, `PasMerkleProofBase`, `PasMerkleCheckCpu(leaf, i, n, proof, root)`, `PasMerkleCheckBase` | the two bodies of each word, the `Cpu` one on the processor's instructions and the `Base` one in Pascal; the compiler calls one by `-cpu` ([§21](Command-Reference)), a program that calls `Cpu` itself answers for the processor it runs on |
 | `pastree` | `PasTreeNew`, `PasTreeGet`, `PasTreePut`, `PasTreeDelete`, `PasTreeClear`, `PasTreeStep`, `PasTreeBound`, `PasTreeRank`, `PasTreeKeyAt`, `PasTreePop`, `PasTreeSplit`, `PasTreeJoin`, `PasHeapNew`, `PasHeapPush`, `PasHeapPop`, `PasHeapLow`, `PasHeapEmpty` | the tree and heap words, taking the compiler's descriptor of the type (key kind and sizes) and keys by address: written for the compiler, not for a program, which has `t[k]`, `Push` and the rest |
 | `pastree` | `PasStoreOpen(path): Pointer`, `PasStorePut(db, k, v)`, `PasStoreGet(db, k): string`, `PasStoreHas(db, k): Boolean`, `PasStoreDelete(db, k)`, `PasStoreSync(db)`, `PasStoreClose(db)`, `PasStoreAbandon(db)` | the store words; `k in db` is `PasStoreHas` |
 
@@ -1250,7 +1250,7 @@ end;
 { The passive data connection: a listener on a port the kernel picks,
   told to the client in the form the command asks for; the transfer
   command that follows accepts the one connection. }
-procedure Passive(S: PSession; Extended: Boolean);
+procedure Passive(S: PSession; Epsv: Boolean);
 var
   host, local: string;
   port, i: Integer;
@@ -1265,7 +1265,7 @@ begin
     Exit;
   end;
   port := TcpPort(S^.DataL);
-  if Extended then
+  if Epsv then
   begin
     Reply(S, '229 Entering Extended Passive Mode (|||' + IntToStr(port) + '|)');
     Exit;
@@ -3256,9 +3256,9 @@ program has without `uses`:
 | `NetRead(fd, max, s)` | a procedure: parks until bytes come and puts up to `max` of them (1 to 65536) in the string variable `s`, which is empty at the end of the stream or on an error |
 | `NetWrite(fd, s)` | writes all of `s`, parking while the socket is full: the count written, negative on an error |
 | `NetClose(fd)` | a procedure: takes the descriptor off the poller and closes it |
-| `WaitFd(fd)` | parks until `fd` can be read |
-| `WaitIo(fd, ev)` | parks until `fd` is ready for `ev`: 1 to read, 4 to write |
-| `WaitMs(fd, ev, ms)` | `WaitIo`, which also returns after `ms` milliseconds; 0 or less returns at once |
+| `WaitFd(fd)` | parks until `fd` can be read; 0 on wake, negative errno if registration fails |
+| `WaitIo(fd, ev)` | parks until `fd` is ready for `ev`: 1 to read, 4 to write; 0 on wake, negative errno if registration fails |
+| `WaitMs(fd, ev, ms)` | `WaitIo`, which also wakes after `ms` milliseconds; 0 or less does not wait. Failed registration returns negative errno and removes its deadline |
 
 The three `Wait` words park the routine on the runtime's epoll, one wake
 per wait, and the thread goes on with other routines. Their `Integer`
@@ -3303,10 +3303,11 @@ args)` runs a program with an `array of string` of arguments and waits
 for it, giving the status it ended with; `RunCapture(exe, args, out
 output)` also collects what it wrote to standard output; `LookPath(exe)`
 finds a name with no slash in `PATH`, as a shell does. `GetEnv(name)`
-reads the environment, `IntToStr`, `StrToInt64(s, out v)`,
+reads the environment, `LookupEnv(name, out value)` too and says
+whether the name is set at all (`TZ=` is set and empty), `IntToStr`, `StrToInt64(s, out v)`,
 `IntToHex2(b)`, `ToLower`, `HasSuffix`, `ChangeExt`, `BaseName`,
 `DirName` and `JoinPath` shape strings and paths.
 
 ---
 
-_[The manual](Manual) · Chapter 15 of 20 · ← [14. Reals and the calculation set](Reals-and-the-Calculation-Set) · [16. The clock, chance and order](Clock-Chance-and-Order) →_
+_[The manual](Manual) · Chapter 15 of 21 · ← [14. Reals and the calculation set](Reals-and-the-Calculation-Set) · [16. The clock, chance and order](Clock-Chance-and-Order) →_

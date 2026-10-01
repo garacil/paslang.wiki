@@ -137,9 +137,33 @@ of an element reads the size of the type it has there
   width; maps and channels hold the value in a normalized 8-byte word.
   [`examples/narrow.paslang`](https://github.com/garacil/paslang/blob/main/examples/narrow.paslang) is the manual's walk through these rules.
 
+## Exact four-place decimal Currency
+
+`Currency` is builtin id 17, an eight-byte signed count of ten-thousandths,
+not a binary floating-point alias. Its range is
+−922337203685477.5808..922337203685477.5807; alignment is 8 and zero is the
+default. It is a scalar with no GC pointer words, including inside records,
+arrays, channels, maps and interfaces of separately compiled units.
+`PASLANGI25` distinguishes it from ordinary integers and records its type
+in constants, defaults, fields, parameters and results.
+
+The exact decimal input and wide multiplication/division kernels round once,
+nearest with ties to even. All arithmetic and whole-integer conversions
+check overflow; division by zero and nonfinite input are typed core faults,
+`ECurrencyError`, owned by the current G. Typed binary floats require explicit
+`Currency(x)`/`Double(x)`/`Quad(x)` conversions. It is not an ordinal:
+`Trunc`/`Round` choose a numeric integer conversion, while `as Int64` is an
+explicit raw-byte view. SysUtils' scaled-interchange functions avoid unsafe
+views in ordinary programs.
+
+The variadic kind is `vtCurrency` (12), with the scaled value inline at
+`TVarRec.VCurrency`, offset 8. Native debug tables use decimal code 11;
+DWARF uses `DW_ATE_signed_fixed`, eight bytes, decimal scale −4 and digit
+count 19. See the manual's Currency section and [`examples/money.paslang`](https://github.com/garacil/paslang/blob/main/examples/money.paslang).
+
 ## Real numbers
 
-`Real` and `Double` are one type: IEEE binary64, 8 bytes. `Single` is
+`Real`, `Double` and `Extended` are one type: IEEE binary64, 8 bytes (`Extended` since 1.1.20, P145, as Free Pascal has it on arm64 and Win64). `Single` is
 IEEE binary32, 4 bytes, worked out in 32 bits (`addss`, `fadd s`), as
 Go's `float32` (1.0.104; before it was binary64 under another name).
 The rules are the integers' (P99):
@@ -251,23 +275,52 @@ has a base type of its width and sign (1.0.92, `dwarfnarrow`), and a
 `Single` or `Double` local a float of 4 or 8 bytes (1.0.104,
 `dwarfreal`).
 
-Enumerations and subranges stay Pascal; each is an 8-byte integer.
+Enumerations and subranges stay Pascal; each is an 8-byte integer. A
+subrange is of its bounds' type, its host (1.1.8): `1..10` of the
+integers, `'0'..'9'` and `#0..#31` of `Char`, `Mon..Fri` of the
+enumeration. Its values are the host's, so a subrange of `Char` prints,
+joins and compares as a `Char`, a subrange of an enumeration takes and
+gives the enumeration's members, and a set of either is a set of the
+host's kind. Before 1.1.8 `'0'..'9'` was refused and `Mon..Fri` was a
+subrange of the integers.
 
 ## Sets
 
-`set of T` is one 8-byte word, a bitset: bit n is the element whose
-ordinal is n. `T` is a `Boolean`, an enumeration or a subrange whose
-values lie in 0..63 (`set of 0..63`, `set of TDay`); a range past it is
-`set too large`, and `set of Byte`, `set of Char` or `set of Integer` is
-refused (`set of ordinal type`), since their values pass 63. `[1, 3..5]`
-is a set value and `[]` the empty one; `+` is the union, `*` the
-intersection, `-` the difference, `=` and `<>` compare, `x in s` tests
-one element, and `for x in s do` walks the members from the lowest. A
-set goes only where a set goes: `i := [1, 2]` is a compile error
-(1.0.136; it stored the bitmask, 6). The bit words see its 64 bits
-(`PopCount(s)` counts the members). `Include` and `Exclude` are the
-tree's words (below) and refused on a set: `s := s + [x]` and
-`s := s - [x]` are the same thing.
+`set of T` is a bitset: bit n is the element whose ordinal is n. `T`
+is `Char`, `Byte`, `Boolean`, an enumeration or a subrange whose values
+lie in 0..255. A set whose last element is 63 or less is one 8-byte
+word (`set of 0..63`, `set of TDay`); past it, 32 bytes, the 256 bits,
+a block as a record is (`set of Char`, `set of Byte`, `set of 60..140`,
+an enumeration of more than 64 names). `set of Integer` and a range
+past 255 are refused. `[1, 3..5]` is a set value and `[]` the empty
+one; `+` is the union, `*` the intersection, `-` the difference, `=`
+and `<>` compare, `<=` and `>=` test a subset and a superset, `x in s`
+tests one element, `Include(s, x)` and `Exclude(s, x)` set and clear
+one in the variable, and `for x in s do` walks the members from the
+lowest. An element out of the set's range is in no set: `x in s` is
+false, and a list's element known only at run time, or `Include`'s,
+stops the program (`paslang: set element 300 out of range [0..255] at
+line L`); a constant one is a compile error. On a processor with AVX2
+(`-cpu`) an operation on two sets of 32 bytes is one instruction
+(`vpor`, `vpand`, `vpandn`, `vptest`); SSE2 does it in two, arm64 NEON
+in two ([Kernels and -cpu](Kernels)).
+
+A list in brackets takes its type from its elements (`['a', 'z']` a set
+of Char, `[Red]` of TColor, `[1, 200]` of 0..255) and from where it
+goes. Sets of one kind of element and other ranges meet in the set
+that holds both, and a set goes into another of its kind dropping
+the elements the other cannot hold, as Free Pascal does: with `a: set
+of 0..7` and `b: set of Byte`, `b := a + [150]` holds 150, and `a :=
+b` keeps b's elements up to 7. A set of Char and one of Byte are of
+other kinds. A list of what no set holds, `['ab', 'cd']` or `[1.5]`,
+is a list: it goes where a slice, an open array or an array of const
+goes, and `for s in ['ab', 'cd'] do` walks it in its order. A set goes
+only where a set goes: `i := [1, 2]` is a compile error (1.0.136; it
+stored the bitmask, 6); `Write` does not print a set. The bit words
+count and find its bits (`PopCount(s)` counts the members,
+`TrailingZeros(s)` is the lowest). Before 1.1.7 a set held 0..63 only,
+`x in s` of an x past 63 tested bit x mod 64, and `[1] <= [0, 2]` was
+true.
 
 ## `string` — not ShortString
 
@@ -351,6 +404,14 @@ breaks C-shaped layout.
   (`array of T` for a `^T`, bytes for a `Pointer`), capacity 0, its
   index checked; a length below 0 stops the program.
 
+**`array of const`** (1.1.5) is a parameter's type: a slice of
+`TVarRec`, 32 bytes each, the kind at 0 and the value at 8 (a string's
+two words at 8 and 16, a `Quad` at 16). A list in brackets is built in a
+scratch region of the caller's frame, typed as an array of `TVarRec`, so
+the stack maps name its pointer words for the collector and a stack
+that grows moves them; the value words are cleared before the values
+are worked out. The callee cannot keep it (MANUAL [§5](Routines)).
+
 ## Records and pointers
 
 - `record` … `end`: C field order and alignment. No hidden vptr.
@@ -361,6 +422,25 @@ breaks C-shaped layout.
   that holds a pointer on a word; the size rounds up to the most aligned
   field, so `record B: Byte; W: Word; I: Int32 end` is 8 bytes
   ([`testdata/narrowmem.paslang`](https://github.com/garacil/paslang/blob/main/testdata/narrowmem.paslang), `recalign.paslang`, `variant.paslang`).
+- Methods, constructors and properties add no storage to a record.
+  Instance methods receive `Self` by reference; static class methods
+  have no receiver. `T.Create(...)` returns a new zero-initialized
+  value, while `v.Create(...)` operates on `v` itself. A helper's
+  methods use the same calling convention. These members travel in a
+  unit's compiled interface without changing the record's field
+  offsets or GC descriptor ([`testdata/recmeth.paslang`](https://github.com/garacil/paslang/blob/main/testdata/recmeth.paslang),
+  [`testdata/units/recu.paslang`](https://github.com/garacil/paslang/blob/main/testdata/units/recu.paslang)).
+- A record's `class var` is shared storage, not an instance field;
+  `class property` accesses that storage or a static accessor. Class
+  constructors run once before unit initialization and class destructors
+  run in reverse declaration order at shutdown ([`testdata/recstatic.paslang`](https://github.com/garacil/paslang/blob/main/testdata/recstatic.paslang)).
+- `const` and `type` sections inside a record, class or helper introduce
+  scoped names, not fields. `TOuter.TInner` preserves lexical ownership
+  and visibility, including across compiled units. A type alias exports
+  another binding to the same type, not a new nominal identity. Generic
+  instances are identified by their originating declaration and actual
+  argument type, never by a generated spelling ([`testdata/nestednames.paslang`](https://github.com/garacil/paslang/blob/main/testdata/nestednames.paslang),
+  [`testdata/units/genericprobe.paslang`](https://github.com/garacil/paslang/blob/main/testdata/units/genericprobe.paslang), [`testdata/units/aliasuse.paslang`](https://github.com/garacil/paslang/blob/main/testdata/units/aliasuse.paslang)).
 - `operator` defines `+ - * / div mod = <> < <= > >=` as a function.
   Integer, string, and set operations stay builtin when no operator is
   declared. A record without one is an error. [`testdata/opadd.paslang`](https://github.com/garacil/paslang/blob/main/testdata/opadd.paslang),
@@ -379,6 +459,14 @@ breaks C-shaped layout.
   an instance, and the length and the address of the class's name,
   which lies as a string literal does. Inside a method `Self` is that
   pointer. A plain `record` has no VMT.
+- `class of T` (1.1.4) is one word: the address of a class's method
+  table, T's or a descendant's; `TClass` is `class of TObject`. The
+  table's word at -48 is an instance's GC descriptor, so an object made
+  through a reference is laid out and scanned as its class's. A class
+  method's `Self` is such a word; a virtual one is read from slot n of
+  it (the call's slot `ClsSlotBase - n`), an object's virtual method
+  from slot n of the table the object's first word points at. A class
+  variable is a global named `Class.Name`.
 - An exception object is any object: `raise X` puts it in the raising
   routine's record, at G+272, and where it was raised at G+280 (1.1.3);
   a handler's `on E: T` is `is`, a walk up the parents' method tables.

@@ -1,6 +1,6 @@
 # 12. Sync: mutex, rwmutex, waitgroup, cond, once
 
-_[The manual](Manual) · Chapter 12 of 20 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_
+_[The manual](Manual) · Chapter 12 of 21 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_
 
 [`examples/sync.paslang`](https://github.com/garacil/paslang/blob/main/examples/sync.paslang):
 
@@ -324,4 +324,4 @@ strings take `<` ([§13](Strings-and-Hashing)), `A < B` gives the same order.
 
 ---
 
-_[The manual](Manual) · Chapter 12 of 20 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_
+_[The manual](Manual) · Chapter 12 of 21 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_

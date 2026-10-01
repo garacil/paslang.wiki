@@ -1,6 +1,6 @@
 # 1. Getting started
 
-_[The manual](Manual) · Chapter 1 of 20 · [2. Programs and units](Programs-and-Units) →_
+_[The manual](Manual) · Chapter 1 of 21 · [2. Programs and units](Programs-and-Units) →_
 
 Build the compiler once from the source tree:
 
@@ -39,4 +39,4 @@ Identifiers and keywords are case-insensitive, as in every Pascal.
 
 ---
 
-_[The manual](Manual) · Chapter 1 of 20 · [2. Programs and units](Programs-and-Units) →_
+_[The manual](Manual) · Chapter 1 of 21 · [2. Programs and units](Programs-and-Units) →_

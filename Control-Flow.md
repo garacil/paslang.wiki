@@ -1,6 +1,6 @@
 # 4. Control flow
 
-_[The manual](Manual) · Chapter 4 of 20 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
+_[The manual](Manual) · Chapter 4 of 21 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
 
 [`examples/control.paslang`](https://github.com/garacil/paslang/blob/main/examples/control.paslang):
 
@@ -109,6 +109,8 @@ decimals: `WriteLn(i:5, ' ', x:10:3, ' ', s:8)`; `w` and `d` are any
 integer expressions, `x:0:0` rounds to a whole number. `ReadLn(s)` reads a
 line into a string. `Inc(v)`, `Inc(v, n)`, `Dec(v)`, `Dec(v, n)` count;
 on a real they add or take away the step, `1.0` unless one is given.
+On `Currency` they use checked decimal arithmetic ([§17](SysUtils)). Their destination
+is bound once as for compound assignment, including a calling index.
 
 `Exit` leaves the current routine, running the `finally` parts on the
 way; in a function `Exit(v)` is `Result := v` and then `Exit`. `Halt(n)`
@@ -126,4 +128,4 @@ with `nil pointer dereference`).
 
 ---
 
-_[The manual](Manual) · Chapter 4 of 20 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
+_[The manual](Manual) · Chapter 4 of 21 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_

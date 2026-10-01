@@ -1,6 +1,6 @@
 # 2. Programs and units
 
-_[The manual](Manual) · Chapter 2 of 20 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
+_[The manual](Manual) · Chapter 2 of 21 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
 
 A program is `program Name;` then declarations, then `begin ... end.`.
 A unit has an `interface` that programs see, an `implementation`, and
@@ -10,7 +10,11 @@ interface, a `.pi` file, and links its `.o`; it never reparses the unit
 source. The constants, types, routines and variables of the interface
 are the user's; a variable there is the unit's one copy, which the
 program reads and writes. A global of the program with the name of one
-in a unit's implementation is another variable.
+in a unit's implementation is another variable. A name the program
+declares hides the one of that name a unit it uses declares, whatever
+the kind of either, and a variable or a parameter of a routine hides it
+inside the routine; the unit's name still reaches it (`geometry.Area`),
+and a later unit in `uses` hides an earlier one's the same way ([§19](Limits-and-Differences)).
 
 A unit is how a program of your own is split into parts. What the
 language itself provides (strings, maps, trees, heaps, the store, the
@@ -103,7 +107,7 @@ prints), `pashash` (the hash words) and `pastree` (the ordered tree,
 the heap and the store) also put their names in every program;
 `pasmap` (the hash map), `pasheap` (the heap and the collector) and
 `pasquad` (`Quad`) are only linked. Of each unit only the routines the
-program reaches stay in it ([§20](Command-Reference)). Section 15 describes them.
+program reaches stay in it ([§21](Command-Reference)). Section 15 describes them.
 
 ## Packages
 
@@ -147,8 +151,25 @@ either machine:
 {$endif}
 ```
 
+The processor the code is compiled for (`-cpu`, [§21](Command-Reference)) names its
+features too: `CPU_AVX2`, `CPU_SSE42`, `CPU_BMI1`, `CPU_SHA2` on amd64,
+`CPU_CRC32`, `CPU_AES`, `CPU_PMULL`, `CPU_SHA2` on arm64, one for every
+feature name `-cpu` takes, each defined when that processor has it. A
+unit or a program chooses its bodies with them when it is compiled, as
+the language's own words choose their kernels, and nothing is tested at
+run time; a unit's build for a level ([§21](Command-Reference)) takes that level's (1.1.23,
+P148):
+
+```
+{$ifdef CPU_AVX2}
+  r := PasCaseCmpCpu(p, q, n);   { vpcmpeqb, 32 bytes a step }
+{$else}
+  r := PasCaseCmpBase(p, q, n);  { the SSE2 or NEON body }
+{$endif}
+```
+
 Any other directive (`{$mode objfpc}`, `{$H+}`) is read as a comment.
 
 ---
 
-_[The manual](Manual) · Chapter 2 of 20 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
+_[The manual](Manual) · Chapter 2 of 21 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_

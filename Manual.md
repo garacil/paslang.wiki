@@ -31,12 +31,15 @@ text that follows is the exact output.
    - [Inline assembly](Values-and-Types#inline-assembly)
 4. **[Control flow](Control-Flow)**
 5. **[Routines](Routines)**
+   - [array of const](Routines#array-of-const)
    - [Closures](Routines#closures)
 6. **[Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices)**
    - [Pointers and views](Records-Pointers-Arrays-and-Slices#pointers-and-views)
    - [Checking pointers](Records-Pointers-Arrays-and-Slices#checking-pointers)
 7. **[Classes and interfaces](Classes-and-Interfaces)**
    - [TObject, the root of every class](Classes-and-Interfaces#tobject-the-root-of-every-class)
+   - [Class methods, class references and class variables](Classes-and-Interfaces#class-methods-class-references-and-class-variables)
+   - [Helpers](Classes-and-Interfaces#helpers)
    - [Published properties](Classes-and-Interfaces#published-properties)
 8. **[Generics](Generics)**
 9. **[Errors: raise, try, finally](Errors)**
@@ -59,12 +62,15 @@ text that follows is the exact output.
 14. **[Reals and the calculation set](Reals-and-the-Calculation-Set)**
 15. **[The core library and pasnet](Core-Library-and-Network)**
 16. **[The clock, chance and order](Clock-Chance-and-Order)**
-17. **[The runtime model](Runtime-Model)**
+17. **[SysUtils](SysUtils)**
+   - [API design inventory](SysUtils#api-design-inventory)
+   - [Exact decimal Currency](SysUtils#exact-decimal-currency)
+18. **[The runtime model](Runtime-Model)**
    - [Runtime words](Runtime-Model#runtime-words)
    - [The debugger inside the executable](Runtime-Model#the-debugger-inside-the-executable)
    - [The console](Runtime-Model#the-console)
-18. **[Limits and differences from other Pascals](Limits-and-Differences)**
-19. **[Reserved words](Reserved-Words)**
-20. **[Command reference](Command-Reference)**
+19. **[Limits and differences from other Pascals](Limits-and-Differences)**
+20. **[Reserved words](Reserved-Words)**
+21. **[Command reference](Command-Reference)**
 
 The same manual, with the design chapters, is one HTML page in the repository: [`docs/manual/index.html`](https://github.com/garacil/paslang/blob/main/docs/manual/index.html) (download it and open it in a browser; `make manual` writes it).

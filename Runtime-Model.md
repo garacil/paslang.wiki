@@ -1,11 +1,12 @@
-# 17. The runtime model
+# 18. The runtime model
 
-_[The manual](Manual) · Chapter 17 of 20 · ← [16. The clock, chance and order](Clock-Chance-and-Order) · [18. Limits and differences from other Pascals](Limits-and-Differences) →_
+_[The manual](Manual) · Chapter 18 of 21 · ← [17. SysUtils](SysUtils) · [19. Limits and differences from other Pascals](Limits-and-Differences) →_
 
-A running program is a set of routines, Gs, on a set of OS threads, Ms.
-At most one M runs Pascal code for each CPU the program may use (its
-affinity mask); only the first M starts with the program, and another
-starts when there is work for it and no M is idle (1.0.70). The current
+A running program is a set of routines, Gs, on OS threads, Ms. A P is
+the right to execute Pascal code, its run queue and allocation cache.
+The number of Ps follows the affinity mask, with a floor of two and
+a ceiling of 32; each P belongs to at most one M. Only the first M
+starts with the program; others start as work requires them. The current
 G is in a register (`r14` on amd64, `x28` on arm64) and every routine
 has its own stack that grows on demand: each routine entry checks the
 stack and calls the runtime when it needs more. A system monitor thread
@@ -31,6 +32,26 @@ happen: with no timer pending, no routine waiting on a descriptor, no
 thread in a system call or looking for work, and a routine still alive,
 it stops the program with `paslang: all routines are asleep: deadlock`
 ([§10](Concurrency), 1.0.139).
+
+This model applies to every unit, including user-written units. A
+pollable wait parks its G. An unavoidable blocking system call keeps
+its P on the short-call path; sysmon retakes that P if the call is still
+blocked and hands it to another M. A returned G whose P was retaken
+rejoins the same scheduler and may resume on a different M. Its stack,
+GC roots, exception and per-G state move with it. Returned no-P Ms are
+reused, so the thread count follows simultaneous blocking demand, not
+the number of completed calls. The runtime limits allocated Ms to
+10,000 and stops with `paslang: thread limit exceeded (10000 Ms)` if
+that limit is reached; it does not create them in advance. The P budget
+does not increase when more Ms are needed. These transitions work with
+the collector disabled too. A mutable object still needs its documented
+ownership or synchronization; scheduling compatibility is not permission
+for concurrent unsynchronized writes.
+
+[`examples/blockedio.paslang`](https://github.com/garacil/paslang/blob/main/examples/blockedio.paslang) uses
+deliberately blocking pipe reads. Even with one-CPU affinity (two Ps),
+main must run to release four readers; the output is `completed 4`.
+Higher-level units use the same runtime, not a private pool.
 
 The program does not link libc. Every operation is a system call from
 the runtime or from a Pascal unit: `Syscall(nr, a, b, ...)` takes 1 to 7
@@ -64,7 +85,10 @@ bytes alive after the last one, 2 the next goal, 3 bytes mapped, 4 given
 back to the kernel, 5 in use, 6 free, 7 handed out, 8 and 9 the total
 and the last pause in nanoseconds, 14 the workers that marked the last
 cycle, 15 how many may mark one, and 16, 17 and 18 the last cycle's
-stop, mark and sweep in nanoseconds. The marking is shared: the threads
+stop, mark and sweep in nanoseconds. Scheduler observations 20, 21 and
+22 report allocated M slots (including initial not-yet-started slots),
+syscall Ms whose P was retaken, and Ps. They work with GC off and are
+live observations, not one atomic snapshot. The marking is shared: the threads
 the cycle stopped and the idle ones take the roots in turn and give
 each other what they still have to scan, at most 16 of them, since
 past that waking them costs more than they mark; `PASLANG_GCWORKERS=n`
@@ -282,9 +306,14 @@ A routine that stops parks on a channel of its own and the others run
 on; the socket is served by a routine of the program, so the program
 must be scheduling for the debugger to answer: a program spinning in a
 loop that calls nothing is reached at its next routine entry or loop
-head, as the monitor reaches it ([§17](Runtime-Model)). A stopped routine holds whatever
+head, as the monitor reaches it ([§18](Runtime-Model)). A stopped routine holds whatever
 locks it holds. The serving routine is not one the program waits for
 when its main routine ends.
+
+Frame inspection and `next` remain valid when a pasroutine's stack grows
+or moves under GC verification. Saved frames are stack-relative, and the
+server waits for the routine to park before reading its variables. The
+same debugger guard excludes resume while inspecting caller frames.
 
 [`testdata/debug1.paslang`](https://github.com/garacil/paslang/blob/main/testdata/debug1.paslang) debugs itself under `make check`, on both
 machines: its main routine connects to its own socket and drives the
@@ -560,4 +589,4 @@ the commands on standard input, under `--debug-mode` and under
 
 ---
 
-_[The manual](Manual) · Chapter 17 of 20 · ← [16. The clock, chance and order](Clock-Chance-and-Order) · [18. Limits and differences from other Pascals](Limits-and-Differences) →_
+_[The manual](Manual) · Chapter 18 of 21 · ← [17. SysUtils](SysUtils) · [19. Limits and differences from other Pascals](Limits-and-Differences) →_
