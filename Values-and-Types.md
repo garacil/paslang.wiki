@@ -1,6 +1,6 @@
 # 3. Values and types
 
-_[The manual](Manual) · Chapter 3 of 21 · ← [2. Programs and units](Programs-and-Units) · [4. Control flow](Control-Flow) →_
+_[The manual](Manual) · Chapter 3 of 22 · ← [2. Programs and units](Programs-and-Units) · [4. Control flow](Control-Flow) →_
 
 A `const` section names a value of any of these kinds: `N = 3`,
 `Ratio = -1.5`, `Name = 'paslang'`, `Nl = #10` (a `Char`), `Yes = True`,
@@ -109,15 +109,15 @@ The sizes are fixed and the same on both targets:
 | Type | Size | Notes |
 |------|------|-------|
 | `Integer`, `LongInt`, `Int64`, `SizeInt`, `NativeInt`, `PtrInt`, `Cardinal`, `QWord`, `UInt64`, `Rune` | 8 | one signed 64-bit integer under every name |
-| `Byte` `UInt8` · `Int8` `ShortInt` · `Word` `UInt16` · `Int16` `SmallInt` · `UInt32` `LongWord` `DWord` · `Int32` | 1, 1, 2, 2, 4, 4 | six types (the names between dots are one), whose values keep their width: `Byte` 0..255, `Int8` −128..127, `Word` 0..65535, `Int16` −32768..32767, `UInt32` 0..4294967295, `Int32` −2147483648..2147483647; 1, 2 or 4 bytes in memory (a local or a global keeps a word's slot); `High(T)` and `Low(T)` are constants of the type; the names are reserved words ([§20](Reserved-Words)) |
+| `Byte` `UInt8` · `Int8` `ShortInt` · `Word` `UInt16` · `Int16` `SmallInt` · `UInt32` `LongWord` `DWord` · `Int32` | 1, 1, 2, 2, 4, 4 | six types (the names between dots are one), whose values keep their width: `Byte` 0..255, `Int8` −128..127, `Word` 0..65535, `Int16` −32768..32767, `UInt32` 0..4294967295, `Int32` −2147483648..2147483647; 1, 2 or 4 bytes in memory (a local or a global keeps a word's slot); `High(T)` and `Low(T)` are constants of the type; the names are reserved words ([§21](Reserved-Words)) |
 | `Boolean` | 8 | `False` is 0, `True` is 1; only a Boolean goes into one, `Boolean(x)` turns a number or a pointer into one ([§3](Values-and-Types)) |
 | an enumeration, a subrange | 8 | an integer; a subrange's values are its host's: `1..10` integers, `'0'..'9'` characters, `Mon..Fri` the enumeration's members |
 | `Char`, `AnsiChar` | 1 | a byte, its own type: `Ord(c)` is its code |
 | `string` | 16 | pointer and byte length; no 255 cap, no trailing zero; the characters are copied on the first write after they are shared |
 | `Real`, `Double` | 8 | one IEEE binary64 |
 | `Single` | 4 | IEEE binary32, worked out in 32 bits; with a Double it widens, and a Double becomes a Single only through `Single(x)` |
-| `Quad` | 16 | IEEE binary128 in software, the same bits on both machines; everything widens to it, and it becomes a Double only through `Double(x)` ([§14](Reals-and-the-Calculation-Set)) |
-| `Currency` | 8 | signed integer ten-thousandths, −922337203685477.5808..922337203685477.5807; checked arithmetic and once-rounded decimal input; binary-float conversions are explicit ([§17](SysUtils)) |
+| `Quad` | 16 | IEEE binary128 in software, the same bits on both machines; everything widens to it, and it becomes a Double only through `Double(x)` ([§15](Reals-and-the-Calculation-Set)) |
+| `Currency` | 8 | signed integer ten-thousandths, −922337203685477.5808..922337203685477.5807; checked arithmetic and once-rounded decimal input; binary-float conversions are explicit ([§18](SysUtils)) |
 | `^T`, a class, a map, a chan | 8 | one machine word; `nil` is zero; two pointer types to one type are one type, whichever unit declares them, `PChar` too (1.1.34, P164) |
 | `array of T` | 24 | a slice: pointer, length, capacity |
 | `array[a..b] of T`, `array[I] of T` | (b-a+1) × SizeOf(T) | fixed, no header; the index a range or an ordinal type `I` (`Boolean`, `Char`, `Byte`, an enumeration, a subrange), and `array[1..3, 1..4] of T` is `array[1..3] of array[1..4] of T` |
@@ -144,6 +144,12 @@ default value, an argument, `WriteLn(b + 300)`. `shr` keeps the sign in
 `Int8`, `Int16` and `Int32`; `div` and `mod` wrap like the rest; `Inc`
 and `Dec` wrap; a `for` with a narrow counter stops on its limit, so
 `for b := 0 to 255` ends. A `var` parameter takes its own type.
+`Inc` and `Dec` of a variable in memory, a field or an element, by a
+constant, a variable or a field of an object a register holds, are on
+amd64 one `add` or `sub` at the place's width with the place as its
+operand (`addq $1, v_g(%rip)`, `addb $100, 18(%rdi)`), whose stored
+bits are those the wrap leaves, and on arm64 its load, add and store
+(1.1.288, P402).
 
 [`examples/narrow.paslang`](https://github.com/garacil/paslang/blob/main/examples/narrow.paslang):
 
@@ -232,7 +238,7 @@ too, as is a conversion like `Int64(d)` or `Byte(d)`; `d as UInt64` sees
 its bits ([§3](Values-and-Types), views). `Trunc`, `Round`, `Floor` and `Ceil` of a NaN, an infinity or a
 real out of `Integer`'s range stop the program with
 `real out of integer range at line N`, the same on both machines
-(-2^63 itself converts). `Single` and `Quad` are in [§14](Reals-and-the-Calculation-Set).
+(-2^63 itself converts). `Single` and `Quad` are in [§15](Reals-and-the-Calculation-Set).
 
 An enumeration and a subrange are integers. A subrange is of a host
 type, the type of its bounds, and its values are the host's: `TDigit =
@@ -254,7 +260,9 @@ the same, a second spelling. Pointers, views over memory and how they
 are checked are in [§6](Records-Pointers-Arrays-and-Slices).
 `Default(T)` is the zero value of any type `T`; `Default(Integer)`,
 `Default(string)` and `Default(Boolean)` too since 1.0.136 (the compile
-stopped on them with `Default type`).
+stopped on them with `Default type`). A record's, a static array's or a
+set's `Default(T)` is a value wherever one stands, an argument by value or
+`const` among them (1.1.272: until then the routine read it through nil).
 `SizeOf(T)` and `SizeOf(expr)` give sizes.
 
 A set, `set of T`, is a bitset for a `T` whose values lie in 0..255:
@@ -262,9 +270,11 @@ A set, `set of T`, is a bitset for a `T` whose values lie in 0..255:
 element 63 it is one word; past it, 32 bytes (`set of Char`, `set of
 Byte`). `[1, 3..5]` is a set and `[]` the empty one; `+` is the union,
 `*` the intersection, `-` the difference, `=` and `<>` compare, `<=`
-and `>=` test a subset and a superset, `x in s` tests, `Include(s, x)`
-and `Exclude(s, x)` change the variable, and `for x in s do` walks the
-members from the lowest:
+and `>=` test a subset and a superset, `x in s` tests (a value of
+0..255 against a set of constants is one test of the bit in the set's
+word, nothing pushed, 1.1.281), `Include(s, x)` and `Exclude(s, x)`
+change the variable, and `for x in s do` walks the members from the
+lowest:
 
 ```pascal
 type
@@ -297,7 +307,9 @@ bitmask), and `Write` does not print one. On a processor with AVX2 an
 operation on two sets of 32 bytes is one instruction (TYPES.md, Sets).
 
 Every local variable starts as zero: an `Integer` is 0, a `string` is
-empty, a slice and a map are `nil`, a record has zero fields.
+empty, a slice and a map are `nil`, a record has zero fields. A local,
+or a `Result`, that every path of the routine writes before reading it
+is not cleared at all, since nothing could tell (1.1.138).
 
 ## Operators, bits and compound assignment
 
@@ -318,8 +330,31 @@ parentheses, and `x and 4 = 4` reads `x and (4 = 4)`. That mixes a
 Boolean with an integer, so it is a compile error that says to write
 `(x and 4) = 4`.
 
+The operands of an expression are worked out left to right, and so are
+the arguments of a call and the calls among them: in `v + Bump(v)`,
+where `Bump` changes its `var` parameter, `v` is read before the call,
+and `F(1) + G(2) * H(3)` calls `F`, `G` and `H` in that order. An operand
+no call can change, a constant or a variable of the routine whose
+address nobody takes, that no nested routine or closure names and that
+is no `var` parameter, may be read after a call to its right, which
+gives the same value (P326); so may `Result`, when no nested routine
+names it and its address is not taken, and a global of the program
+that no routine names and whose address nobody takes, read in the main
+block (1.1.223); every `-inline` gives
+the same answer.
+
 `and`, `or`, `xor` and `not` work on two Booleans (a Boolean `and` and
-`or` short-circuit) or on the bits of two integers. The logic family
+`or` short-circuit) or on the bits of two integers. A test of one value
+against both ends of a constant range, `(c >= '0') and (c <= '9')` or
+`(b < 48) or (b > 57)`, constants on either side and `<` or `<=` alike,
+is worked out as one subtraction and one compare without sign
+(1.1.146), as Go's compiler does; the value is read once, which is all
+the two tests would read, since neither side may call. A comparison of
+integers as a condition, of an `if`, a `while` or an `until`, is one
+compare and one branch however deep its sides, never a Boolean made and
+tested (1.1.277, P390), and the left side of an operation deeper than
+the registers left to work it out waits in a register while the right
+one is worked out, not on the stack (1.1.278, P391). The logic family
 adds four words, on Booleans and integers alike:
 
 | Operator | Is | `12 op 10` |
@@ -348,7 +383,7 @@ indicated type's, as for `+` ([§3](Values-and-Types)): `i := b rol 1` rotates i
 (400), `Byte(b rol 1)` rotates the byte (145).
 
 These seven words are reserved (1.0.131): no variable, field or routine
-takes their names ([§20](Reserved-Words)).
+takes their names ([§21](Reserved-Words)).
 Each instruction is one machine instruction on a register (`rolb`,
 `rorw`, `sarq`; `ror`, `asr` on arm64); a byte or a halfword rotation
 on arm64 is two shifts and an `orr`.
@@ -466,7 +501,7 @@ Every line of that program gives the same on arm64: a rotation is the
 same instruction, or on a byte two shifts and an `orr`, and the count
 rules are the language's, not the machine's. The Murmur loop is the
 reference algorithm line for line, `k rol= 15` and `h rol= 13` being
-its two rotations; `Murmur3` ([§13](Strings-and-Hashing)) is the same code in the core unit,
+its two rotations; `Murmur3` ([§14](Strings-and-Hashing)) is the same code in the core unit,
 so the two numbers agree.
 
 A `Boolean` in integer arithmetic is its `Ord`, as a `Char` is its
@@ -503,6 +538,57 @@ end;
 Then `c := a + b` calls it; the operands may be of two types
 (`operator * (A: TPoint; K: Integer): TPoint`), and a comparison
 returns a Boolean ([`testdata/opadd`](https://github.com/garacil/paslang/blob/main/testdata/opadd.paslang), `opmore`).
+
+A unit's interface may declare an operator's head alone,
+`operator + (A, B: TVec): TVec;`, as Free Pascal's does, and its
+implementation gives the body, where an operator may call one whose
+body comes later. The unit's `.pi` carries it, and a program or a unit
+that uses the unit finds it (1.1.230): a later unit's operator on the
+same types hides an earlier one's, and the program's own hides a
+unit's, as routines do, while inside each unit its own stays in force
+([`testdata/units/opvecuse`](https://github.com/garacil/paslang/blob/main/testdata/units/opvecuse.paslang)). An operator only the implementation
+declares stays the unit's. One operator on the same types declared
+twice in one program or unit, two heads or two bodies, is a compile
+error at the second, where the assembler saw one symbol twice; so is
+an interface's operator with no body, or whose body returns another
+type. Operators on two types with no name, `array of Integer` and
+`array of Byte`, are two routines ([`testdata/opanon`](https://github.com/garacil/paslang/blob/main/testdata/opanon.paslang)), where they were
+one symbol.
+
+A record declares its operators as well (1.1.233), as Free Pascal's
+extended records do, by symbol or by Delphi's name (table 9.1 of Free
+Pascal's reference): `class operator +(a, b: TComplex): TComplex;` or
+`class operator Add(const a, b: TComplex): TComplex;` in the record, and
+the body after the declarations, `class operator TComplex.+ (...)` or
+`class operator TComplex.Add(...)`. `Add`, `Subtract`, `Multiply`,
+`Divide`, `IntDivide`, `Modulus`, `Equal`, `NotEqual`, `LessThan`,
+`LessThanOrEqual`, `GreaterThan` and `GreaterThanOrEqual` are the binary
+operators, found for the record's values as a top-level one is; a
+comparison gives a Boolean, and one of the operands is the record.
+`Implicit` (or `:=`) makes a value of one type another, the record one
+of the two: wherever the value is assigned, passed or returned
+(`m := 250`, `Cents(300)`, `i := m`), and in a cast; `Explicit` in a
+cast alone (`Double(c)`, `TMoney(125)`). A value passes through one
+such operator at most, the one whose parameter takes it nearest. An
+operator's operands, a top-level one's too, take what a call's
+arguments take: `a * 3` finds `Multiply(a: TComplex; k: Double)`. A
+unit's interface record exports them ([`testdata/recops`](https://github.com/garacil/paslang/blob/main/testdata/recops.paslang),
+[`testdata/units/recopsuse`](https://github.com/garacil/paslang/blob/main/testdata/units/recopsuse.paslang)). Another type cast to a record or a static
+array with no such operator is refused, where `TR(5)` relabelled the
+integer as the record; `x as T` sees the bytes.
+
+The rest of Free Pascal's operators are declared too (1.1.234): at the
+top level `operator := (n: Integer): TVec;` and `operator explicit`,
+the conversions; `-` and `+` of one operand, `not`, `inc` and `dec`
+(whose result is its operand's type; `Inc(v)` is then `v := inc(v)`,
+with no step); and the binary `and`, `or`, `xor`, `shl`, `shr` and
+`in`. A record's class operator takes, besides those symbols, the rest
+of Delphi's names: `Negative`, `Positive`, `LogicalNot`, `BitwiseAnd`,
+`LogicalAnd`, `BitwiseOr`, `LogicalOr`, `BitwiseXor`, `LeftShift`,
+`RightShift`, `In`, `Inc`, `Dec`, `Trunc` and `Round`. A declared
+operator comes before the language's meaning of the operator on its
+values, the logic of a record's bytes among them ([`testdata/opunary`](https://github.com/garacil/paslang/blob/main/testdata/opunary.paslang),
+[`testdata/recops2`](https://github.com/garacil/paslang/blob/main/testdata/recops2.paslang), [`testdata/units/opunuse`](https://github.com/garacil/paslang/blob/main/testdata/units/opunuse.paslang)).
 
 [`examples/bits.paslang`](https://github.com/garacil/paslang/blob/main/examples/bits.paslang):
 
@@ -605,15 +691,20 @@ record, an array, a string or a slice whole, the highest bit being bit
 7 of its last byte. `SetBits` takes the
 low `width` bits of a value that varies, and a constant must fit the
 field. The counts are `Integer`s. The bit words' names are reserved
-(1.0.131, [§20](Reserved-Words)).
+(1.0.131, [§21](Reserved-Words)).
 
 The code is the machine's own: `SetBit(b, 3, 1)` is `orb $8` on `b`'s
 byte, or `orq $8` on the register a loop keeps it in; `IsBitSet` a
-shift and an `and`; `TrailingZeros` `bsf` over a sentinel bit and
-`LeadingZeros` `bsr` (`rbit` + `clz` and `clz` on arm64); `ByteSwap`
+shift and an `and`; `TrailingZeros` `tzcnt` and `LeadingZeros`
+`lzcnt` when the processor has BMI1 and LZCNT (`-cpu`, [§22](Command-Reference); 1.1.114),
+each giving the width for 0 by itself, and else `bsf` over a sentinel
+bit and `bsr` with a `cmov` for 0 (`rbit` + `clz` and `clz` on arm64),
+or `bsf` and `bsr` alone for a variable an `if x <> 0` proved not zero
+(1.1.282);
+`ByteSwap`
 `bswap` or `rev`; `ReverseBits` `rbit` on arm64 and a `bswap` with three
 swaps on amd64, which has no bit reversal; `PopCount` `popcnt` when the
-processor the program is compiled for has it (`-cpu`, [§21](Command-Reference)) and twelve
+processor the program is compiled for has it (`-cpu`, [§22](Command-Reference)) and twelve
 instructions when it does not, `cnt` on arm64. On memory a constant bit is one instruction
 on its byte, and a count over a record or a string a loop in the
 runtime, eight bytes a step.
@@ -764,7 +855,7 @@ turns a `Byte`'s 8 bits and gives 3; alone, 64 bits).
   program stops: `a funnel of 3 and 4 bytes at line L`. An empty string
   or slice has no bits: it comes back empty, and a shift to Carry leaves
   0 there.
-- Their names are reserved (1.0.131, [§20](Reserved-Words)): no variable, routine, field
+- Their names are reserved (1.0.131, [§21](Reserved-Words)): no variable, routine, field
   or type takes one.
 
 ```
@@ -794,7 +885,13 @@ RotateLeftThroughCarry(x)` is `btl` (Carry into the flag), `rclb $1` on
 the width is one turn the other way (`rcrq $1`); `ShiftLeftToCarry(x,
 3)` is two shifts and a `setc`; `FunnelLeft(hi, lo, 5)` one `shldq` or
 one `extr`. A count that varies adds a compare for 0 or less and one for
-past the width; through Carry, a division by the width + 1 only when the
+past the width, unless the compiler can show that it lies in 0 to 63
+(`n and 63`, `(n and 255) mod 64`, `n shr 58`, the counter of a `for` from
+0 to 63, a `Byte` masked by 63): `FunnelLeft(hi, lo, n and 63)` is then
+one `shldq %cl` (on arm64 two shifts, the complement of the count and an
+`orr`). The values of a funnel that are variables, constants or sums of
+them go to its registers from where they are, none pushed (1.2.342);
+through Carry, a division by the width + 1 only when the
 count is larger than the width. arm64 has no rotation through a flag: a
 ring of up to 33 bits is two shifts and an `orr` in one register, one of
 65 bits five instructions. An element, a field or `p^` turns in place
@@ -1349,7 +1446,7 @@ prints
 ```
 
 `AtomicAdd(@v, d)` and `AtomicCas(@v, old, new)` are the runtime's
-words ([§18](Runtime-Model)): unlike the words above they take the address of an
+words ([§19](Runtime-Model)): unlike the words above they take the address of an
 `Integer`, and a narrower one is refused (`AtomicAdd needs an 8-byte
 integer, not a Byte`), as is the variable itself where its address
 goes (`AtomicAdd takes the address of an Integer, as AtomicAdd(@v,
@@ -1466,14 +1563,14 @@ and the function's result stay in memory. amd64 gives up to eight
 registers (xmm15 down, fewer when a statement's tree is deep: the
 tree's registers come first), arm64 v8 to v15; a V256 takes two on
 arm64 and in SSE2. On amd64 such a run is compiled once, for the
-processor `-cpu` names ([§21](Command-Reference)): for AVX2 when it has AVX2 (a V256 in one
+processor `-cpu` names ([§22](Command-Reference)): for AVX2 when it has AVX2 (a V256 in one
 ymm register, every instruction VEX, `vpmulld` and the other SSE4.1
 instructions SSE2 lacks), for SSE2 otherwise; nothing is tested at run
 time. A constant `VSplat16(255)` is one load of 32 bytes the
 object file holds.
 
 On amd64 a V128 is SSE2 and a V256 is AVX2 when the program is
-compiled for a processor with it (`-cpu`, [§21](Command-Reference); the default is the
+compiled for a processor with it (`-cpu`, [§22](Command-Reference); the default is the
 machine compiling), or two SSE2 halves otherwise; nothing is decided at
 run time. `-cpu base` compiles the SSE2 paths, to test them on one
 machine. `VShuffle8` is SSSE3's `pshufb` when the set has it and a loop
@@ -1635,7 +1732,7 @@ else
 see the baseline processor, SSE2 on amd64 and NEON on arm64 and nothing
 more. The language's own words do not ask them: the vectors, `PopCount`,
 the maps' hash and the hash words are chosen when the program is
-compiled (`-cpu`, [§21](Command-Reference)), and `-cpu base` compiles their base paths.
+compiled (`-cpu`, [§22](Command-Reference)), and `-cpu base` compiles their base paths.
 
 `CpuFeatures` holds, on amd64, bit 0 `sse2`, 1 `sse3`, 2 `ssse3`, 3
 `sse41`, 4 `sse42`, 5 `popcnt`, 6 `aes`, 7 `pclmul`, 8 `avx`, 9 `fma`, 10
@@ -1695,7 +1792,7 @@ written by a system call
 `CpuHas` is decided when the program is compiled, so the string `neon`
 is nowhere in the amd64 program and `sse2` nowhere in the arm64 one:
 what a machine can never run is not in its program. The constant
-`Amd64` ([§18](Runtime-Model)) says which machine the program is compiled for, as
+`Amd64` ([§19](Runtime-Model)) says which machine the program is compiled for, as
 `CpuHas` says what that machine has; the first picks a system call
 number (`write` is 1 on amd64 and 64 on arm64), the second the code for
 a feature. Bit 0 of `CpuFeatures` is 1 on both machines because it is
@@ -1838,7 +1935,11 @@ may serve two bindings, `in` under one name and `out` under another
 (`ahi: in rdx; sumhi: out rdx`), and a result comes out of whatever
 register the instruction leaves it in. A local label is a number on a
 line of its own, `1:`, and a jump names it with a direction, `1b` back
-or `2f` forward. The lines between the bindings and `end` go to the
+or `2f` forward. A directive goes through too: `.p2align 5` on the line
+before the label a loop jumps back to starts the loop on 32 bytes, as
+paslangc starts the loops it compiles, so a change of the code before it
+does not move it (every kernel of the core units does, 1.1.151). The
+lines between the bindings and `end` go to the
 assembler untouched, so an amd64 block is AT&T (`%rax`, `$10`, source
 first) and an arm64 block is the Arm syntax (`#0`, destination first).
 
@@ -1893,4 +1994,4 @@ prints
 
 ---
 
-_[The manual](Manual) · Chapter 3 of 21 · ← [2. Programs and units](Programs-and-Units) · [4. Control flow](Control-Flow) →_
+_[The manual](Manual) · Chapter 3 of 22 · ← [2. Programs and units](Programs-and-Units) · [4. Control flow](Control-Flow) →_

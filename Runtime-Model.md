@@ -1,6 +1,6 @@
-# 18. The runtime model
+# 19. The runtime model
 
-_[The manual](Manual) · Chapter 18 of 21 · ← [17. SysUtils](SysUtils) · [19. Limits and differences from other Pascals](Limits-and-Differences) →_
+_[The manual](Manual) · Chapter 19 of 22 · ← [18. SysUtils](SysUtils) · [20. Limits and differences from other Pascals](Limits-and-Differences) →_
 
 A running program is a set of routines, Gs, on OS threads, Ms. A P is
 the right to execute Pascal code, its run queue and allocation cache.
@@ -11,8 +11,43 @@ G is in a register (`r14` on amd64, `x28` on arm64) and every routine
 has its own stack that grows on demand: each routine entry checks the
 stack and calls the runtime when it needs more. A system monitor thread
 marks a long-running routine every 10 ms, and the scheduler takes it
-off its M at its next routine entry or loop head; a `for` whose body
-calls nothing and holds no other loop asks once every 1024 passes.
+off its M at its next routine entry; one still marked 10 ms later, a
+loop that calls nothing, gets the signal `SIGURG` on its thread, which
+stops it at the instruction it is at, keeps every register, the flags
+and the vector registers on its stack, and parks it (1.1.147, as Go's
+asynchronous preemption does), and a cycle of the collector stops its
+routines the same way. So no loop tests anything at its passes. A
+routine is stopped so only in code paslangc compiled with no `asm` in
+it, outside the runtime's own units (`pasheap`, `pasroutines`,
+`pasdebug`), past the test of the stack at a routine's entry, while it
+runs and holds no runtime lock (`PASLANG_ASYNCPREEMPTOFF=1`, below,
+turns it off): a program that
+installs its own `SIGURG` handler takes this away, and on arm64 `x18`
+is the runtime's as the routine comes back, so inline assembly must not
+keep a value there. An
+`asm` block is never stopped and runs to its end, so every word of the core
+units gives its kernel at most 64 KiB a call, and a routine working on
+a large value is taken off between two: the scans of JSON and UTF-8
+(`PasJsonIndex`, `PasUtf8Valid`, `PasUtf8Feed`; 1.1.119, P269), the
+searches, comparisons and case maps of strings, the hashes and CRCs,
+JSON's escape finder and the rotation of a whole value (1.1.120, P270).
+The runtime's own long work goes 256 KiB a piece too: copies (`Move`,
+the growth of a string or an array, `Copy`, concatenation), clears
+(`FillChar`, a zero value or a frame of more than 256 KiB, a large block
+whose pages held something before), the comparisons of strings (`=`,
+`<` and the others) and the hashes `XxHash3`, `XxHash64` and `XxHash32`.
+Between two pieces the routine stops when it has been asked to, keeping
+every register on its stack as Go's asynchronous preemption does; a
+large block is invisible to the collector until it is clear (1.1.121,
+P271).
+
+Every compiled call has a stack-map descriptor for its return address:
+the pointer words, pushed values and temporary storage the collector must
+read or adjust if the stack moves. A cooperative loop check whose slow
+path is placed outside the loop keeps its complete descriptor with that
+code, including inside an inlined island or a nested promoted region.
+The linked map table is in code-address order; the runtime retains its
+defensive startup sorting for compatible objects that need it.
 
 A routine that waits, on a channel, a mutex, a condition, `Sleep`, a
 socket or standard input, parks: its registers and stack pointer are
@@ -22,12 +57,16 @@ readied it, so a send and the receive it wakes cost no thread switch.
 When nothing is runnable a thread looks for work for a short while and
 then sleeps: one thread waits in `epoll_wait` for events and timers,
 the others on a futex until they are needed; an idle program uses no
-CPU. The timers are one heap of routines by wake time, as Go's: `Sleep`
-and a wait with a deadline (`WaitMs`, `TcpReadDeadline`,
-`UdpRecvFromMs`) go in and out of it in O(log n) and cost no system
-call, whichever of the descriptor and the deadline comes first; ten
-thousand routines asleep at once are ten thousand entries and nothing
-else (1.1.1). The last thread to go to sleep checks whether anything can still
+CPU. The timers are heaps of routines by wake time, one in each P (the
+right to run code a thread holds) under that P's own lock, as Go's:
+`Sleep` and a wait with a deadline (`WaitMs`, `TcpReadDeadline`,
+`UdpRecvFromMs`) go into the heap of the P they run on and out of it in
+O(log n) and cost no system call, whichever of the descriptor and the
+deadline comes first; ten thousand routines asleep at once are ten
+thousand entries and nothing else (1.1.1). A thread runs its own P's due
+timers whenever it looks for work and another P's before it takes work
+from it, and the thread in `epoll_wait` sleeps to the earliest timer of
+all, woken only by a new one earlier than that (1.1.197). The last thread to go to sleep checks whether anything can still
 happen: with no timer pending, no routine waiting on a descriptor, no
 thread in a system call or looking for work, and a routine still alive,
 it stops the program with `paslang: all routines are asleep: deadlock`
@@ -80,7 +119,8 @@ cycle comes when what was handed out since the last one reaches twice
 what it left alive: `PASLANG_GC=100` is the default, a larger number
 trades memory for fewer cycles, and `PASLANG_GC=off` never collects.
 `GcCollect` runs a cycle at once and answers 1 (0 when it cannot, under
-a runtime lock). `HeapStat(k)` reads the heap's figures: 0 cycles, 1
+a runtime lock); a register the call may overwrite is dead there, as in
+Go, and keeps nothing alive (1.1.254, P423). `HeapStat(k)` reads the heap's figures: 0 cycles, 1
 bytes alive after the last one, 2 the next goal, 3 bytes mapped, 4 given
 back to the kernel, 5 in use, 6 free, 7 handed out, 8 and 9 the total
 and the last pause in nanoseconds, 14 the workers that marked the last
@@ -90,9 +130,12 @@ stop, mark and sweep in nanoseconds. Scheduler observations 20, 21 and
 syscall Ms whose P was retaken, and Ps. They work with GC off and are
 live observations, not one atomic snapshot. The marking is shared: the threads
 the cycle stopped and the idle ones take the roots in turn and give
-each other what they still have to scan, at most 16 of them, since
-past that waking them costs more than they mark; `PASLANG_GCWORKERS=n`
-sets another limit, 0 every thread, 1 the cycle's thread alone.
+each other what they still have to scan. A cycle wakes one of them for
+every 32 KB the cycle before scanned, a thread that has more than it
+can scan soon asks for another, and one with nothing sleeps until there
+is some. At most 16 of them mark, since past that waking them costs
+more than they mark; `PASLANG_GCWORKERS=n` sets another limit, never
+above the number of Ps, 0 one for each P, 1 the cycle's thread alone.
 `FreeMem` does nothing: a block goes
 when nothing points to it any more. An `Integer` holding an address
 does not keep a block alive, as in Go; keep the pointer too.
@@ -107,6 +150,13 @@ pointer a map left out shows the same way; it also moves every stack
 after each cycle and fills the old one with $de. `HeapStat(11)` counts
 those blocks, `HeapStat(12)` the frames whose map did not fit and
 `HeapStat(13)` the stacks moved, grown or asked to.
+`PASLANG_ASYNCPREEMPTOFF=1` stops no routine by a signal, as Go's
+`GODEBUG=asyncpreemptoff=1`: a loop that calls nothing then holds its
+thread until it ends, and a cycle of the collector and the routines
+waiting for that thread wait for it, for ever when the loop waits for
+another routine to write (testdata/asyncgc's Walker does); a debugger
+that relays every signal, as gdb does through QEMU's stub, has no
+`SIGURG` to relay.
 
 Some words look at the program from inside, for tests and debuggers,
 and DWARF line numbers are always emitted:
@@ -149,6 +199,133 @@ paslang: all routines are asleep: deadlock
 The last one names no line: every routine is asleep and none is at
 fault ([§10](Concurrency)).
 
+**A failure the program takes (1.2.378, P567).** With `uses sysutils`
+anywhere in the program the checked failures are exceptions where a
+handler may take them, of the classes Free Pascal gives them ([§18](SysUtils)), whose
+SysUtils is what turns run-time errors into exceptions there too:
+
+| The failure | Its class |
+|---|---|
+| an index, a set's element or a bit out of range; logic or a funnel on two lengths | `ERangeError` |
+| an integer division or remainder by zero, the 128-bit one too | `EDivByZero` |
+| a 128-bit quotient past 64 bits | `EIntOverflow` |
+| a real out of `Integer`'s range; `sqrt`, `ln` and the other domains | `EInvalidOp` |
+| `as` of an object that is not of the class | `EInvalidCast` |
+| a nil pointer; an address that is not the program's (1.2.384) | `EAccessViolation` |
+| a write to a nil map, tree, heap or store (1.2.387) | `EAccessViolation` |
+| a waitgroup counted below zero; a string view's length, the key or the index asked of a tree, the least of an empty heap, an index outside a Merkle tree's leaves (1.2.387) | `ERangeError` |
+| a string view of nil with a length (1.2.387) | `EArgumentNilException` |
+| a string view over bytes not marked shared; a size SHA-3 has not (1.2.387) | `EArgumentException` |
+| a send on a closed channel, plain or in a `select`, found closed or closed while it waited; a second close (1.2.389) | `EInvalidOpException` |
+| a channel's capacity out of range (1.2.389) | `ERangeError` |
+| a send, a receive, a close or an arm of a `select` on a nil channel (1.2.389) | `EAccessViolation` |
+| memory whose file has ended, a bus error (1.2.384) | `EBusError` |
+
+`E.Message` is the runtime's line without `paslang: `
+(`index 10 out of range [0..4] at line 12`, and `at line 12 of unit U`
+for a failure inside a unit, P572) and `ExceptAddr` the code that
+failed. The rule is the running routine's: inside a `try` of its own or
+of a routine that called it (a `finally` and a `lock` block count) the
+failure is raised and unwinds as any `raise` does ([§9](Errors)), the `finally`
+parts and the locks on the way included, and the handler that takes it
+reads its variables as they were at the failure. One that no handler
+takes still ends the program with its line and status 1, and from any
+routine, where an object the program raised and nobody took ends its own
+routine alone: a failure is never lost. With no `try` on the routine's
+way nothing is raised and the program stops at once, as it always did.
+Outside a `try` the checked path is what it was. Inside one a variable
+takes its new value only when the whole value is worked out, so a failure
+half way through `b := (b - x) + a[i]` leaves `b` as it was.
+
+```
+try
+  for i := 0 to n do
+    total := total + a[i];
+except
+  on E: ERangeError do
+    WriteLn('stopped at ', i, ': ', E.Message);   { stopped at 5: index 5 out of range [0..4] at line 3 }
+end;
+```
+
+**A nil pointer (1.2.384, P568).** The faults of memory the processor
+reports are exceptions by the same rule: a nil pointer read or written,
+a field or a method of a nil object, a procedure, function or method
+variable that is nil, called, an address where nothing is, a page of a
+mapped file that was cut short. No check is written for them; the
+signal's handler makes the routine that faulted call SysUtils from the
+instruction it was at, as Go's turns a fault into a panic of the
+goroutine, and SysUtils raises `EAccessViolation`, or `EBusError`, its
+child, with the runtime's line as its Message (`nil pointer dereference
+at line 12`, `invalid memory address 0x1cbe991a14 at line 14`, `bus
+error at line 9`). A call of nothing has the line of the call. On amd64
+an address that is not in canonical form (bits 63 to 47 not all the
+same: text where a pointer was) is refused by the processor with no
+address told, and the Message is `invalid memory address at line 14`;
+arm64 tells the address of every one. The handler reads its variables
+as they were at the fault, the ones a loop kept in registers too: such
+a region has a pad that stores them before the raise. So a request
+whose handler follows a nil pointer answers 500 and the server goes on
+([§16](Core-Library-and-Network)).
+
+```
+try
+  total := 0;
+  while n <> nil do
+  begin
+    total := total + n^.V;
+    n := n^.Next;        { the last one points nowhere }
+  end;
+except
+  on E: EAccessViolation do
+    WriteLn(total, ': ', E.Message);   { 150: invalid memory address 0x1cbe991a14 at line 5 }
+end;
+```
+
+**The library's own failures (1.2.387, P569).** The units of the
+library report some failures themselves, where the runtime's checks and
+the processor report the others: a write to a nil map, a waitgroup
+counted below zero, a string view that cannot be, the first key of an
+empty tree. Where Go panics on the same, these are exceptions by the
+same rule, of the classes above, and where Go's runtime throws they end
+the program whatever stands around: two routines that write one map or
+one tree at once, a json value used by two, a mutex unlocked when
+nobody holds it. The failure is not the library's but the code's that
+called it, so the place in the line, raised or fatal, is that call's:
+`nil map at line 12`, where the line said `paslang: nil map` and no
+place before 1.2.387. [`testdata/libfault`](https://github.com/garacil/paslang/blob/main/testdata/libfault.paslang) takes every one.
+
+**The failures of a channel (1.2.389, P583).** A send on a closed
+channel, a second close, a capacity out of range and a nil channel are
+the routine's that made them, and raised there by the same rule, with
+the line of the statement, a `select`'s own line for one of its arms.
+The channel is as it was: its lock given back, what its buffer held
+still to be read, and the value that could not be sent sent nowhere.
+A routine that closes a channel on which senders wait goes on, and
+each of them takes its own exception, as in Go; [`testdata/chanfault`](https://github.com/garacil/paslang/blob/main/testdata/chanfault.paslang)
+takes every one, and [`testdata/chanshut`](https://github.com/garacil/paslang/blob/main/testdata/chanshut.paslang) closes three thousand
+channels under their senders and counts what arrived.
+
+What stays fatal everywhere: a stack overflow, memory that runs out,
+the races and the misuse of a mutex just named and the
+deadlock; a fault of the processor's
+arithmetic (SIGFPE: a division is checked before its instruction, so
+one would not be the program's); a signal that someone sent, which is no
+fault of the code it lands on, and whose line says so since 1.2.385
+(`paslang: SIGSEGV sent by process 4242 at line 31`, the process when
+kill, sigqueue or tgkill sent it); a failure inside the runtime's own units
+(pasheap, pasroutines and pasdebug), whose code signals never stop
+and whose loops keep cooperative stack-guard checks (P588); or in a routine with `asm` ([`testdata/fatal/faultasm`](https://github.com/garacil/paslang/blob/main/testdata/fatal/faultasm.paslang), `nilasm`,
+`nilcall`, `nilasmtop`, `niljump`); one
+that comes while the routine holds a `SpinLock` (*Runtime words*), which
+an exception would leave held, as Go throws on a panic holding locks
+([`testdata/fatal/faultspin`](https://github.com/garacil/paslang/blob/main/testdata/fatal/faultspin.paslang), `nilspin`); and every failure in a program
+without SysUtils, where a `try` does not take it
+([`testdata/fatal/faultbare`](https://github.com/garacil/paslang/blob/main/testdata/fatal/faultbare.paslang), `nilbare`).
+[`testdata/faults`](https://github.com/garacil/paslang/blob/main/testdata/faults.paslang) takes every checked kind and [`testdata/nilfault`](https://github.com/garacil/paslang/blob/main/testdata/nilfault.paslang) every
+fault of memory ([`testdata/nilnative`](https://github.com/garacil/paslang/blob/main/testdata/nilnative.paslang) the two that only a run on the
+processor itself shows), and
+[`testdata/httpfault`](https://github.com/garacil/paslang/blob/main/testdata/httpfault.paslang) shows a server whose handlers fail ([§16](Core-Library-and-Network)).
+
 Every index is checked, on every read and write, as in Go: a static
 array's against its bounds, a slice's against `0..Length - 1`, a
 string's against `1..Length`, a `View`'s against its `n`; a pointer's
@@ -166,19 +343,48 @@ of at least 1 to `Length(s)` of a string variable whose body only
 stores `s[i]` from values that call nothing checks `s` once before the
 loop, making its characters its own, and its stores check nothing: the
 loop can neither change the length nor share the string (1.1.1).
+An index of a static array whose every value lies in its bounds is not
+checked (1.1.143), as Go's compiler proves it: `x and K` with `K` not
+negative lies in `0..K`, `x mod K` in `0..K - 1` when `x` cannot be
+negative (and in `-(K - 1)..K - 1` otherwise), `x shr K` of an
+`Integer` in `0..2^(64 - K) - 1`, a `Byte`, `Word`, `Char` or other
+narrow value in its type's range, a sum or difference of those in the
+sum of their ranges, and the counter of a `for` from a constant to a
+constant in those two, when only the loop can write it (a local of the
+routine whose address nothing takes, not given to a `var` parameter,
+not assigned in the body, in a routine with no nested routine). So
+`fns[i and 63]` of an `array[0..63]` and `h[(i and 15) + 1]` of an
+`array[1..16]` cost no check, while `a[i and 127]` of the first, or
+`a[(i and 63) + 1]`, still stops the program at its line.
 
 The domain errors of the calculation set (`ln`, `log`, `power`,
 `arcsin`, `arccos`, `arcsec`, `arccsc`, `arccosh`, `arctanh`, `lnxp1`)
 read like `sqrt domain`. The others include `invalid memory address
 0x...`, `bus error`, `integer overflow`, `close of closed channel`,
-`close of a channel with a waiting sender`, `channel capacity N out of
+`nil channel`, `channel capacity N out of
 range`, `concurrent map writes` (and `concurrent map read and map
 write`, `concurrent map iteration and map write`), `bit N out of
 range`, `128-bit division overflow`, `out of stack memory`,
-`allocation too large` and `mmap failed`. A fault inside a unit or
-inside the runtime names no line but the address instead, as Go's
-signal report does: `paslang: nil pointer dereference at pc 0x4086e7`. There is no core dump to read first
+`allocation too large` and `mmap failed`. A failure inside a unit names
+its line and the unit (1.2.381, P572): `paslang: index 9 out of range
+[0..2] at line 29 of unit PlaceV`, where the program's own code says `at
+line 12` and no more; the unit is named as its source declares it. A
+fault inside the runtime's own code, which has no lines, names the
+address instead, as Go's signal report does: `paslang: nil pointer
+dereference at pc 0x4086e7`. There is no core dump to read first
 and no signal to catch: the program has said what happened.
+
+The place comes from tables every object file carries, for its
+routines, a program's main block and a unit's initialization and
+finalization: a record of sixteen bytes a routine, which the linker
+lays in the order of the code and drops with a routine the program
+does not reach, and the routine's lines as steps of address and of
+line, a little over two bytes a line. They are read only when a
+failure is reported, by halving the records and reading one routine's
+lines, and cost a program some 8 to 10 % beside its code
+(`scripts/check_paslines.py --sizes`, which also compares every line
+with the table the assembler wrote for the debugger; [`testdata/units/placeuse`](https://github.com/garacil/paslang/blob/main/testdata/units/placeuse.paslang)
+and the four programs beside it that end on a failure of a unit).
 
 ## Runtime words
 
@@ -306,7 +512,7 @@ A routine that stops parks on a channel of its own and the others run
 on; the socket is served by a routine of the program, so the program
 must be scheduling for the debugger to answer: a program spinning in a
 loop that calls nothing is reached at its next routine entry or loop
-head, as the monitor reaches it ([§18](Runtime-Model)). A stopped routine holds whatever
+head, as the monitor reaches it ([§19](Runtime-Model)). A stopped routine holds whatever
 locks it holds. The serving routine is not one the program waits for
 when its main routine ends.
 
@@ -589,4 +795,4 @@ the commands on standard input, under `--debug-mode` and under
 
 ---
 
-_[The manual](Manual) · Chapter 18 of 21 · ← [17. SysUtils](SysUtils) · [19. Limits and differences from other Pascals](Limits-and-Differences) →_
+_[The manual](Manual) · Chapter 19 of 22 · ← [18. SysUtils](SysUtils) · [20. Limits and differences from other Pascals](Limits-and-Differences) →_

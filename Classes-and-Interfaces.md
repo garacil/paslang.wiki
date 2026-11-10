@@ -1,6 +1,6 @@
 # 7. Classes and interfaces
 
-_[The manual](Manual) · Chapter 7 of 21 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
+_[The manual](Manual) · Chapter 7 of 22 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
 
 [`examples/classes.paslang`](https://github.com/garacil/paslang/blob/main/examples/classes.paslang):
 
@@ -92,10 +92,21 @@ argument count and types, most derived first, so a descendant may give
 `Create` another signature than its parent. A class without a
 constructor still has `Create`. `virtual` and `override` dispatch through
 the table; `virtual; abstract;` leaves the body to a descendant, and
-creating a class that still has an abstract method is an error.
+creating a class that still has an abstract method is an error. So is
+`inherited` of a method that is abstract in the parent, which has no
+body to call (1.2.380, [`testdata/classbad/inhabstract`](https://github.com/garacil/paslang/blob/main/testdata/classbad/inhabstract.paslang)).
 `inherited Name(args)` calls the parent's version. A `property` reads
-and writes a field or a method and may be indexed. `is` tests and `as`
-casts. A method value, `procedure of object` or `function ... of
+and writes a field or a method and may be indexed. The two accessors
+are independent: `property Pair: TPair read FPair write SetPair;` reads
+the whole field and calls `SetPair` only for an assignment. A record,
+static array or 32-byte set keeps every byte when copied, passed by
+value or passed as `const`; a following field or array index reads that
+value. `box.Values[2]` may index an array-valued plain property. A
+bracket-parameter property such as `Items[I: Integer]` instead uses
+accessor methods. [`testdata/propfield.paslang`](https://github.com/garacil/paslang/blob/main/testdata/propfield.paslang) covers the mixed field
+reader and method writer, including one-word records on both targets.
+`is` tests and `as` casts. A method value, `procedure of object` or
+`function ... of
 object`, carries the code and `Self` (§5). A call through an interface
 takes its arguments as every other call does: a string, a record, a
 slice, a real, and more than five of them (1.0.135; it passed one word
@@ -189,13 +200,13 @@ declares its own method named `Free` calls that. `pas obj.Free` runs the
 destructor as a routine. `inherited Destroy`, `inherited Create` or a
 bare `inherited` with no ancestor that has the method does nothing
 (1.0.137; it was an error). An object's memory goes back when nothing
-points to it any more ([§18](Runtime-Model)), destructor or not; there is no reference
+points to it any more ([§19](Runtime-Model)), destructor or not; there is no reference
 counting.
 
 ## TObject, the root of every class
 
 A class declared with no parent descends from `TObject`, which the
-core unit `pasobject` declares ([§15](Core-Library-and-Network)): every object has what it has.
+core unit `pasobject` declares ([§16](Core-Library-and-Network)): every object has what it has.
 
 | Member | What it does |
 |---|---|
@@ -516,8 +527,16 @@ gnalsap 2 0
 - A type or record helper may declare a constructor. `T.Create(...)`
   returns a new zero-initialized value of the helped type;
   `v.Create(...)` runs it on `v`. Inside it, `Self` is that value by
-  reference, just as in a record's constructor. A class helper does
-  not yet declare a constructor.
+  reference, just as in a record's constructor.
+- A class helper may declare a constructor too (1.1.231), a
+  constructor of the class: `TFoo.Make(5)` runs it on a new `TFoo` and
+  then its `AfterConstruction`, `TBar.Make(5)` on a new `TBar`, a class
+  reference's `c.Make(5)` on a new object of the class it holds, and
+  `f.Make(5)` on `f`, as a method, with no new object. A static method
+  of a class helper is called through the class's name too,
+  `TFoo.Helped`; the helper's member of the name hides the class's, as
+  on an object ([`testdata/helpctor`](https://github.com/garacil/paslang/blob/main/testdata/helpctor.paslang), [`testdata/units/helpctoruse`](https://github.com/garacil/paslang/blob/main/testdata/units/helpctoruse.paslang)). A
+  helper has no class constructor and no destructor.
 - `property P: T read GetP write SetP;` reads and writes through the
   helper's methods, with an index in brackets as a class's does.
 - `type helper(TBase) for string` descends from another helper for the
@@ -525,6 +544,14 @@ gnalsap 2 0
   the last one declared or brought by `uses`, as in Free Pascal: a
   second helper for `Int64` hides the first unless it descends from it.
   `private` and `strict private` hold as in a class.
+- A class's member is looked up from the value's class to its parents,
+  at each class the helper for that class first and then the class's
+  own members, as Free Pascal's compiler does (1.1.232): a helper for
+  `TFoo` hides `TFoo`'s method of its name, but not a `TBar`'s own
+  method, its override or its field of that name, and a helper for
+  `TBar` leaves `TFoo`'s helper in reach for the names it does not
+  have. A `TBar` held in a `TFoo` variable reaches `TFoo`'s helper; the
+  class's name and a `with` look the same way ([`testdata/helplevel`](https://github.com/garacil/paslang/blob/main/testdata/helplevel.paslang)).
 - A helper's method is a routine whose first parameter is `Self`; a call
   costs what a routine's call costs.
 
@@ -655,4 +682,4 @@ through `Poll`, and one declared after `private` or `protected`,
 
 ---
 
-_[The manual](Manual) · Chapter 7 of 21 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_
+_[The manual](Manual) · Chapter 7 of 22 · ← [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) · [8. Generics](Generics) →_

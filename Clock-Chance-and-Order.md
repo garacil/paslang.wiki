@@ -1,6 +1,6 @@
-# 16. The clock, chance and order
+# 17. The clock, chance and order
 
-_[The manual](Manual) · Chapter 16 of 21 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. SysUtils](SysUtils) →_
+_[The manual](Manual) · Chapter 17 of 22 · ← [16. The core library and pasnet](Core-Library-and-Network) · [18. SysUtils](SysUtils) →_
 
 Four more units are installed beside the compiler. They are ordinary
 paslang over `Syscall`, not part of the language: name them in `uses`.
@@ -10,7 +10,8 @@ paslang over `Syscall`, not part of the language: name them in `uses`.
 when somebody sets it. `Monotonic` and `Since` read the clock that only
 goes forward, which is the one to measure with. `UnixToDate` takes a
 moment apart into a `TDate` (year, month, day, hour, minute, second,
-weekday, day of the year) and `DateToUnix(y, m, d, hh, mm, ss)` gives
+weekday, day of the year), `UnixToYMD(t, y, m, d)` gives the year, month
+and day alone (Go's `Date`, in about two thirds of the time) and `DateToUnix(y, m, d, hh, mm, ss)` gives
 the moment of a date; `DateStr`, `TimeStr` and `StampStr` write a
 moment, and `DateOf`, `TimeOf` and `StampOf` a `TDate`, the way an ISO
 date is written, `WeekdayName` and `MonthName` name its day and month,
@@ -27,6 +28,7 @@ zone (`CEST`, 7200 seconds east of UTC, daylight saving time),
 as that date, a time the clock skipped or showed twice taking one of
 its two offsets as Go's `time.Date` does. Past the file's last
 transition the POSIX rule at its end goes on, in 2080 as in 2026.
+`LoadZone(name)` gives any other zone by name beside it (below).
 
 `NowUnix` is seconds and `NowNanos` nanoseconds of the wall clock,
 `Monotonic` nanoseconds of `CLOCK_MONOTONIC` and `Since(t0)` is
@@ -173,13 +175,16 @@ Xlib: a `TX11` object with `Connect`, `CreateWin`, `CreateGc`,
 `MapWin`, `SetTitle`, `SetClass`, `SetProtocols` and `IsCloseEvent`
 (the window manager's close), `FillRect`, `DrawLine`, `DrawText` (with
 `LoadFont` and `TextWidth`), `SetFg`, `SetBg`, `SetClip`, `Sync`,
-`NextEvent`, `Queued` and `CanRead` (the routine that draws parks on
-the socket with `WaitFd` while nothing arrives), `Atom`, `TakeProp`,
+`NextEvent`, `Queued` and `CanRead` (what the server sent within 300
+ms), `Atom`, `TakeProp`,
 `AnswerSel` and `ClipRound` for the clipboard, `Keysym` and
 `KeysymShift` for the keyboard, `SendClick` and `SendKey` to drive a
-window from a test, and `PixelAt` to read one back. `make check` opens
-its windows on an `Xvfb` display when `Xvfb` is installed, and on the
-current display otherwise.
+window from a test, and `PixelAt` to read one back. Its socket is
+`pasnet`'s, not blocking and closed on exec, and the routine that draws
+parks while it reads, writes or waits for an event, on amd64 and on
+arm64 alike (1.1.129). `make check` opens its windows on an `Xvfb`
+display when `Xvfb` is installed, and on the current display
+otherwise, from both machines.
 
 [`examples/clock.paslang`](https://github.com/garacil/paslang/blob/main/examples/clock.paslang):
 
@@ -251,4 +256,4 @@ slept at least 30ms: 1
 
 ---
 
-_[The manual](Manual) · Chapter 16 of 21 · ← [15. The core library and pasnet](Core-Library-and-Network) · [17. SysUtils](SysUtils) →_
+_[The manual](Manual) · Chapter 17 of 22 · ← [16. The core library and pasnet](Core-Library-and-Network) · [18. SysUtils](SysUtils) →_

@@ -1,6 +1,6 @@
 # 4. Control flow
 
-_[The manual](Manual) · Chapter 4 of 21 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
+_[The manual](Manual) · Chapter 4 of 22 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
 
 [`examples/control.paslang`](https://github.com/garacil/paslang/blob/main/examples/control.paslang):
 
@@ -90,13 +90,96 @@ the loop. The counter stops on the limit and never passes it, so
 the counter holds the limit, and a loop that does not run leaves it as
 it was, as in FPC. The counter may be a `var` parameter or a variable
 a closure shares, and so may the variable of `for x in` (1.0.135; the
-loop wrote over the address it holds). A `for` whose body calls nothing and holds no other
-loop checks for preemption once every 1024 passes, not at each one.
+loop wrote over the address it holds). No loop tests for preemption at
+its passes (1.1.147): a signal stops a routine that runs too long
+wherever it is ([§19](Runtime-Model)). A `for` whose body calls nothing and holds no
+other loop still runs in runs of 1024 passes, where the indexes it
+proves need no check, and so does a `while` or a `repeat` that counts
+(1.1.137): its condition,
+or the first test of a `while`'s `and` or of a `repeat`'s `or`,
+compares an integer variable with a limit no pass changes, and the
+body, with no loop and no `continue` in it, steps that variable towards
+the limit by a constant of 1 to 1023 once a pass, at its top level.
+A loop keeps a variable of its routine in a register; a global only in
+the main block, and only one no routine names: another routine may
+write it while the loop runs, and the loop reads it from memory at every
+pass (1.1.147). A loop that calls keeps them there too (1.1.240, P384):
+a statement that calls runs with the loop's variables in memory, and a
+variable in a register every routine keeps for its caller (`rbx`,
+`r12`, `r13` and `r15` on amd64, `x19` to `x26` on arm64) stays in it
+across the call unless the statement assigns it; what the loop wrote
+of the others is stored before the call and they are loaded after it.
+A `try` keeps those registers too, so a routine that catches a raise
+from one of the routines it calls still returns them as its caller
+left them. A loop of integer arithmetic alone lends one more register, `r8`,
+and one whose expressions need the pool's first register alone (an
+operation takes a variable or a constant as its right side) lends `rdi`
+too (1.2.344, P230): the mixer of [`scripts/bench/b10rot`](https://github.com/garacil/paslang/blob/main/scripts/bench/b10rot.paslang), eight live
+values, keeps all of them in registers. A routine's straight code keeps
+its variables in registers
+the same way (1.1.285, P396), its statements that call left as they
+are: a variable takes a register where its uses outweigh what the
+register costs the run of statements, its load at the start where a
+path may read it first and its stores where a call or what comes after
+reads it, and an arm of an `if` or a `case` that calls, raises or
+halts counts as less likely to run, as Go's `likelyadjust` ranks a
+branch. A `Move` is no call there: its copy keeps every register a
+loop or a run keeps a variable in. A local that every path writes
+before anything reads it, a `try`'s handler and its `finally` part
+among the readers, is not zeroed at the routine's start, and two such
+locals whose lives do not meet share one slot, so one register: the
+hidden variables of the bodies put in place (P378) and, in a routine
+with no call and more than eight variables of its own, those (1.2.343,
+P510). A word field
+of an object a register holds, of a record in such an object too, and
+`Pointer(S)` of a string field of one are one load at an offset from
+that register (1.1.287, P397): on amd64 `+`, `*`, `and`, `or` and `xor`
+take it as their operand where it lies and a comparison as its right
+side, and nothing is pushed to keep the other side while it is
+loaded; a constant shifted by a count, `Int64(1) shl n`, is loaded
+after the count. An element of a dynamic array or a string such a field
+holds, or a global or a local on amd64, indexed by a constant or a
+variable, is reached with nothing pushed (1.1.295, P398): the index is
+compared with the length where it lies and the pointer is loaded after
+it; only a `var` parameter's descriptor, which may be nil, is tested.
+`Move(a, b, n)` whose arguments call nothing puts each straight into the
+register its copy takes it in (1.1.296, P399): a variable, a fixed
+place's address, `p^`, `p[i]` of a pointer and an index in registers, a
+field of an object, each in one or two loads, and one argument that is
+none of these worked out first, so nothing is pushed. A statement whose
+expression calls a function that returns a word keeps the rest of it in
+the region too (1.1.298, P400): the call goes first into a hidden
+variable, `c := Twice(a) + b` as `h := Twice(a); c := h + b`, when it is
+a call of a routine of the program's whose arguments are variables,
+constants and addresses but one, the operands before it are ones no
+call can change and nothing in them can stop the program (constants,
+the routine's own variables whose address is not taken and that no
+nested routine names, arithmetic with no division but by a constant),
+and what is left calls nothing else; the rest is a statement of the
+region. A call alone of a routine of the program's, its arguments variables,
+constants, addresses of variables and one other worked out with no
+call, takes them straight from the registers that hold them (four at
+most on amd64, eight on arm64) and leaves its value in its variable's
+register: only what the call takes is stored before it and loaded
+after it. A division by a variable that comes before a call keeps the
+call after it, in a body put in place too.
 A `for` of a constant count of four passes or fewer with a small body
 that neither changes its counter nor takes its address is written out
 once per pass with the pass's value in the counter's place, then the
 counter is set to the limit as the loop would leave it (1.1.1, [§5](Routines) on
 `-inline`; `-inline 0` keeps the loop).
+An `if` whose arms only assign an integer, a pointer or a class
+reference of 64 bits is a compare and a conditional select, `cmov` on
+amd64 and `csel`, `csinc` or `cinc` on arm64, with no branch for the
+data to mispredict, as Go's branchelim makes it (1.1.159, P307): the
+arm of an `if` without `else` at most two adds, subs, ands, ors or
+xors of variables and constants, each arm of one with `else` one, or
+the value the condition compares, so `if x < lo then lo := x`, `if x
+= k then Inc(n)` and `if a[i] > m then m := a[i]` take no branch. The
+branch stays for a variable kept in memory that another routine or
+thread could see (a global, one whose address is taken, one a nested
+routine reads) and for a pointer or an index that a load then uses,
+whose load a branch lets start before the compare.
 
 A `case` label is a constant, a range `'a'..'z'` or a list of them
 (`1, 3, 10..19:`); on a string the labels are strings and the whole
@@ -109,7 +192,7 @@ decimals: `WriteLn(i:5, ' ', x:10:3, ' ', s:8)`; `w` and `d` are any
 integer expressions, `x:0:0` rounds to a whole number. `ReadLn(s)` reads a
 line into a string. `Inc(v)`, `Inc(v, n)`, `Dec(v)`, `Dec(v, n)` count;
 on a real they add or take away the step, `1.0` unless one is given.
-On `Currency` they use checked decimal arithmetic ([§17](SysUtils)). Their destination
+On `Currency` they use checked decimal arithmetic ([§18](SysUtils)). Their destination
 is bound once as for compound assignment, including a calling index.
 
 `Exit` leaves the current routine, running the `finally` parts on the
@@ -128,4 +211,4 @@ with `nil pointer dereference`).
 
 ---
 
-_[The manual](Manual) · Chapter 4 of 21 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_
+_[The manual](Manual) · Chapter 4 of 22 · ← [3. Values and types](Values-and-Types) · [5. Routines](Routines) →_

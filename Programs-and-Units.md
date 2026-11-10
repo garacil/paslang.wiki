@@ -1,6 +1,6 @@
 # 2. Programs and units
 
-_[The manual](Manual) · Chapter 2 of 21 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
+_[The manual](Manual) · Chapter 2 of 22 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
 
 A program is `program Name;` then declarations, then `begin ... end.`.
 A unit has an `interface` that programs see, an `implementation`, and
@@ -14,14 +14,14 @@ in a unit's implementation is another variable. A name the program
 declares hides the one of that name a unit it uses declares, whatever
 the kind of either, and a variable or a parameter of a routine hides it
 inside the routine; the unit's name still reaches it (`geometry.Area`),
-and a later unit in `uses` hides an earlier one's the same way ([§19](Limits-and-Differences)).
+and a later unit in `uses` hides an earlier one's the same way ([§20](Limits-and-Differences)).
 
 A unit is how a program of your own is split into parts. What the
 language itself provides (strings, maps, trees, heaps, the store, the
 hash words, the rotations, the sync types, the calculation set, the
 collector, `TObject`) is in the language and needs no `uses`: it is
-written as eight core units that every program links without naming
-them ([§15](Core-Library-and-Network)).
+written as ten core units that every program links without naming
+them ([§16](Core-Library-and-Network)).
 The unit below is a programmer's own:
 
 [`examples/units/geometry.paslang`](https://github.com/garacil/paslang/blob/main/examples/units/geometry.paslang):
@@ -100,14 +100,24 @@ a unit's `.pi` in each `-Fu` directory in the order given, then in
 only), in `build`, in
 `.`, and beside the source file, and reads the first one it finds.
 
-Eight units are part of the language and need no `uses`; every program
+Units may use units that use others, to any depth, and a program may
+name them in any order: a record of a unit, `TSysError` of `SysUtils`
+or one of your own with methods, is one type however many units' `.pi`
+bring it in, and a routine of any unit of the chain takes it by `var`
+or `out` (1.1.273; the `.pi` of a unit whose interface used a unit that
+used a record with methods named the record's own helper by the
+record's name, and the record became that helper where the next unit
+read it: `var parameter of type TSysError given a TSysError`).
+
+Eleven units are part of the language and need no `uses`; every program
 links them. `pasobject` (`TObject`, the root of every class),
 `pasroutines` (the sync types), `pasfmt` (what `Write`
-prints), `pashash` (the hash words) and `pastree` (the ordered tree,
-the heap and the store) also put their names in every program;
-`pasmap` (the hash map), `pasheap` (the heap and the collector) and
-`pasquad` (`Quad`) are only linked. Of each unit only the routines the
-program reaches stay in it ([§21](Command-Reference)). Section 15 describes them.
+prints), `passtr` (the string words), `pashash` (the hash words) and
+`pastree` (the ordered tree, the heap and the store) also put their
+names in every program; `pasnum` (numbers as text), `pasmap` (the hash
+map), `pasheap` (the heap and the collector), `pasquad` (`Quad`) and
+`pasjson` (JSON's scans) are only linked. Of each unit only the routines
+the program reaches stay in it ([§22](Command-Reference)). Section 16 describes them.
 
 ## Packages
 
@@ -140,24 +150,23 @@ the code between them, nested as deep as needed, and `{$define NAME}`
 and `{$undef NAME}` set a name for the rest of the file. paslang
 defines `PASLANG`, `LINUX`, `UNIX` and `CPU64`, and the processor under
 the names Free Pascal uses: `CPUX86_64` and `CPUAMD64` on amd64,
-`CPUAARCH64` on arm64. So one source builds with either compiler and on
-either machine:
+`CPUAARCH64` on arm64, so one source builds on either machine:
 
 ```
-{$ifdef PASLANG}
-  hi := MulHi(a, b);             { one instruction }
+{$ifdef CPUX86_64}
+  WriteLn('amd64');
 {$else}
-  hi := MulHiPortable(a, b);     { what FPC builds }
+  WriteLn('arm64');
 {$endif}
 ```
 
-The processor the code is compiled for (`-cpu`, [§21](Command-Reference)) names its
+The processor the code is compiled for (`-cpu`, [§22](Command-Reference)) names its
 features too: `CPU_AVX2`, `CPU_SSE42`, `CPU_BMI1`, `CPU_SHA2` on amd64,
 `CPU_CRC32`, `CPU_AES`, `CPU_PMULL`, `CPU_SHA2` on arm64, one for every
 feature name `-cpu` takes, each defined when that processor has it. A
 unit or a program chooses its bodies with them when it is compiled, as
 the language's own words choose their kernels, and nothing is tested at
-run time; a unit's build for a level ([§21](Command-Reference)) takes that level's (1.1.23,
+run time; a unit's build for a level ([§22](Command-Reference)) takes that level's (1.1.23,
 P148):
 
 ```
@@ -168,8 +177,66 @@ P148):
 {$endif}
 ```
 
+The code says its processor itself with `{$CPU spec}` and `{$TUNE
+name}` (1.1.114, P261), which take the place of `-cpu` and `-tune`
+([§22](Command-Reference)) from where they stand: `spec` is what `-cpu` takes (a processor
+by name, a level, features joined by `+`, `native`, `base`, `max`), and
+`name` a processor of the target, `native` or `generic`. A routine is
+compiled for the processor in force where its body begins, and the
+main block, and a unit's initialization and finalization, for the one
+in force where they begin; `CPU_<NAME>` follows `{$CPU}` at once.
+`{$CPU DEFAULT}` and `{$TUNE DEFAULT}` give the command line's back.
+The directives stand between routines: one inside a body is an error,
+since a body's code is one processor's. So the code says what the
+command line cannot, and it prevails over it (Regla 14):
+
+```
+{$CPU zen4}
+function Sum(p: PByte; n: Integer): Integer;   { AVX-512 allowed here }
+...
+{$CPU DEFAULT}
+```
+
+A routine compiled for one processor is not put in place in the code
+of another ([§5](Routines)): its instructions are its own.
+
+`{$if expr}` and `{$elseif expr}` keep the code after them when the
+expression is true, as Free Pascal's compile-time expressions do. It
+takes numbers, `defined(NAME)`, the comparisons `=`, `<>`, `<`, `<=`,
+`>` and `>=`, `not`, `and`, `or` and `xor`, bound as paslang's
+operators bind (a comparison before `and`, [§3](Values-and-Types)), and parentheses; a
+value is true when it is not 0, and a name that is not a number is an
+error. `{$ifend}` ends one as `{$endif}` does, and a branch not taken
+is not read. The version of the paslangc compiling is four numbers:
+`PASLANG_VERSION`, `PASLANG_RELEASE`, `PASLANG_PATCH` and
+`PASLANG_FULLVERSION`, the three in one, major times a million plus
+release times a thousand plus patch (1.1.108 is 1001108). So a source
+uses what a version brought and keeps another body for an older
+compiler (1.1.108, P263):
+
+```
+{$if PASLANG_FULLVERSION >= 1001108}
+  r := NewWay(x);                { what 1.1.108 brought }
+{$else}
+  r := OldWay(x);
+{$endif}
+```
+
+`{$info msg}`, `{$note msg}`, `{$hint msg}`, `{$warning msg}` and
+`{$message msg}` print `msg` on the standard error with the line and
+the file, and the compilation goes on; `{$error msg}` and `{$fatal
+msg}` stop it there, so a source says which paslangc it needs:
+
+```
+{$if PASLANG_FULLVERSION < 1001108}
+  {$error this program needs paslangc 1.1.108 or later}
+{$endif}
+```
+
 Any other directive (`{$mode objfpc}`, `{$H+}`) is read as a comment.
+A brace comment ends at the first `}`, so a comment that names a
+directive writes it without braces (`$CPU`).
 
 ---
 
-_[The manual](Manual) · Chapter 2 of 21 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_
+_[The manual](Manual) · Chapter 2 of 22 · ← [1. Getting started](Getting-Started) · [3. Values and types](Values-and-Types) →_

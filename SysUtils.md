@@ -1,6 +1,6 @@
-# 17. SysUtils
+# 18. SysUtils
 
-_[The manual](Manual) · Chapter 17 of 21 · ← [16. The clock, chance and order](Clock-Chance-and-Order) · [18. The runtime model](Runtime-Model) →_
+_[The manual](Manual) · Chapter 18 of 22 · ← [17. The clock, chance and order](Clock-Chance-and-Order) · [19. The runtime model](Runtime-Model) →_
 
 ## API design inventory
 
@@ -42,12 +42,12 @@ race-free.
 names retain useful, documented semantics; Free Pascal is a compatibility
 reference, not the design specification. Unsafe unbounded memory access,
 implicit lossy conversions and obsolete platform assumptions are not
-requirements. Deliberate differences have their contract and tests in [§19](Limits-and-Differences);
+requirements. Deliberate differences have their contract and tests in [§20](Limits-and-Differences);
 real formatting follows current Go's correctly rounded conversion, rather
 than reproducing historical FPC rounding defects. Existing string, number
 and date routines have compatibility tests ([`testdata/sysutils1`](https://github.com/garacil/paslang/blob/main/testdata/sysutils1.paslang),
 `fmtfloat1`, `format1`). It is a library unit like `pastime`, installed with the compiler and built for
-each processor level ([§21](Command-Reference)), so its string words run on the kernels of
+each processor level ([§22](Command-Reference)), so its string words run on the kernels of
 the processor a program is compiled for.
 
 ```pascal
@@ -163,13 +163,19 @@ leave it unchanged.
 **Whole contents with a budget.** `TryReadFileAt(base, path, maxBytes,
 out bytes, out error)` owns/closes its opened handle.
 `TryReadFileContents(handle, maxBytes, ...)` borrows the handle and
-advances its position without closing it. Neither trusts stat size:
-proc files reporting zero can still contain data. EOF at the exact
-budget is accepted; one-byte probing detects excess and returns EFBIG
-with an empty result, not silently truncated data. A negative budget is
+advances its position without closing it. Both read into the result
+itself as Go's `os.ReadFile` does: room for the size the system gives
+(less the handle's place) and one byte more, so a regular file is one
+read and a second that finds the end; at least 512 bytes, doubling,
+since a file of `/proc` says it is 0 bytes long and has data. The size
+is only room: the read goes on to the end whatever it said. EOF at the
+exact budget is accepted; the room is at most one byte past the budget,
+and that byte detects excess and returns EFBIG with an empty result,
+not silently truncated data. A negative budget is
 invalid. `GetFileContents(path/handle, maxBytes)` and
 `GetFileAsString(path, maxBytes)` raise contextual `EOSError` on failure;
-the string form preserves the bytes. `TryWriteFileAt(base, path, bytes,
+the string form preserves the bytes and reads them into the string
+where they stay. `TryWriteFileAt(base, path, bytes,
 rights, out error)` writes all bytes and closes, also for an empty file.
 It is not an atomic transaction: a write failure may leave a partial
 file. Every mutable buffer has one owner during an operation.
@@ -267,13 +273,18 @@ checked output and run on both targets in `make check`.
 **Immutable environments.** `GetEnvironmentVariable`,
 `TryGetEnvironmentVariable` (distinguishes missing from an empty value),
 `GetEnvironmentVariableCount` and 1-based `GetEnvironmentString` read
-the initial Linux exec vector. It is copied before user code, shared
-read-only by all libraries, and has no `/proc` dependency. Lookup is
+the initial Linux exec vector. It is read where Linux put it and shared
+read-only by all libraries, and has no `/proc` dependency (1.1.276:
+nothing is copied before a program asks, and the map of names is built at
+the first lookup, under a `once` the pasroutines that look at the same
+time wait on, as Go's `syscall.copyenv` does at the first `Getenv`; a
+program that reads no variable does not pay for it when it starts). Lookup is
 case-sensitive, rejects empty/`=`/NUL names and selects the first
 duplicate. Raw enumeration retains malformed entries; invalid indexes
 return `''`. Returned strings are owned COW values.
 
-`TEnvironment.Current` provides a normalized immutable value;
+`TEnvironment.Current` provides a normalized immutable value, made at
+its first use as well;
 `TEnvironment.Create(entries)` validates `NAME=value` without NUL and
 selects the last explicit duplicate value. Its `Count`, 1-based
 `Entry`, `Lookup`, `ToArray`, `WithValue` and `WithoutValue` offer
@@ -712,22 +723,22 @@ begin
 end.
 ```
 
-What differs from Free Pascal's, as paslang differs ([§19](Limits-and-Differences)): `Integer` is
+What differs from Free Pascal's, as paslang differs ([§20](Limits-and-Differences)): `Integer` is
 64 bits, so `StrToInt` takes what `StrToInt64` takes; the `Ansi` words
 change the ASCII letters of UTF-8 text and leave the other bytes;
 `GetBaseException` is the object it is called on, since paslang keeps no
 list of the exceptions being handled; `StringReplace` with a count,
 `EInOutArgumentException`, `GetBaseException` and Format's `%b` and `%o`
 come from Free Pascal's sources after 3.2.2; an exception nobody catches
-prints `paslang: uncaught raise in the main routine: EConvertError: ...`
-and the program stops with status 1. A real is written with its own
+prints `paslang: uncaught raise in the main routine: EConvertError: ...`,
+then where it was raised ([§9](Errors)), and the program stops with status 1. A real is written with its own
 digits rounded once, every digit asked for, a precision of 1 as one
 digit, NaN as `NaN`; FormatFloat's empty section and a value that rounds
-to 0, and Format's letters it does not know, as [§19](Limits-and-Differences) says. The local
+to 0, and Format's letters it does not know, as [§20](Limits-and-Differences) says. The local
 clock is Go's, a date's own offset and daylight saving time at any date,
-and a year Free Pascal takes as a `Word` is an `Integer`, as [§19](Limits-and-Differences) says of
+and a year Free Pascal takes as a `Word` is an `Integer`, as [§20](Limits-and-Differences) says of
 the dates too.
 
 ---
 
-_[The manual](Manual) · Chapter 17 of 21 · ← [16. The clock, chance and order](Clock-Chance-and-Order) · [18. The runtime model](Runtime-Model) →_
+_[The manual](Manual) · Chapter 18 of 22 · ← [17. The clock, chance and order](Clock-Chance-and-Order) · [19. The runtime model](Runtime-Model) →_

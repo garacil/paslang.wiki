@@ -182,11 +182,46 @@ conservatively, word by word, and does not move what it finds that way.
 - The runtime is hand-written assembly on both machines and keeps
   pointers in callee-saved registers across calls (`rt_concat` holds
   both source strings across `rt_alloc`). It has no maps.
-- Safe points exist: the prologue and loop-head preemption checks
-  (sysmon), every park, every system call. A routine holding a runtime
-  lock is not preempted (G+184, 1.0.51). Promoted variables live in
-  registers only inside regions without calls, and the preemption stubs
-  spill them home.
+- Safe points exist: the prologue's preemption check (sysmon), every
+  park, every system call, and since P293 (1.1.147) any instruction of
+  code paslangc compiled without `asm`, outside the runtime's units and
+  past a prologue's stack check, where `SIGURG` stops a routine that
+  runs and holds no runtime lock (G+184) or parking mark (G+152 not
+  0): `rt_asyncpreempt` keeps every general register and the flags on
+  the routine's stack and the vector registers in a block of their own
+  (since P342, 1.1.194, as Go keeps them in `p.xRegs` and
+  `gp.xRegs`, runtime/preempt_xreg.go: a stop writes 144 bytes under
+  the stack pointer it stops, 368 on arm64, which
+  [`scripts/check_stack.py`](https://github.com/garacil/paslang/blob/main/scripts/check_stack.py) proves every routine of the table has above
+  its guard wherever it runs), and parks it; the collector reads that
+  stack word by word up to the frame pointer at G+56, the interrupted
+  frame included, which has no map at such a pc, and the block too, as
+  Go's `xRegScan`; the frames above go by their maps. The
+  `pasasync` table, one entry a routine from the end of its prologue's
+  stack check to its end, says where a signal may stop one: stopped
+  between its load of the guard word and its call of `rt_morestack`, a
+  routine would come back with the request cleared and still call it,
+  and `rt_morestack` would double the stack for nothing (Go marks the
+  same instructions an unsafe point, issue 35470).
+  [`scripts/check_pasasync.py`](https://github.com/garacil/paslang/blob/main/scripts/check_pasasync.py) checks no entry spans the runtime or
+  holds a call of `rt_morestack`. `PASLANG_ASYNCPREEMPTOFF=1` turns the
+  signal off, as Go's `GODEBUG=asyncpreemptoff=1` (sysmon, the stop of
+  the world and `rt_sigurg` read pasheap's HAsyncOff, H0+544).
+  Loops test nothing. Promoted variables live in registers only inside
+  regions whose calls sit on slow paths (P301): `s := s + c`'s call of
+  `rt_strappendc` has them stored home before it and loaded after it;
+  `rt_strunique`, `rt_fillbig` and arm64's `rt_fill` keep every
+  register a region holds, and the collector reads the runtime's frames
+  and the frame that called them word by word; a stopped region's
+  registers are on the stack, its vector ones in the stop's block. Since P271 (1.1.121) a long copy, clear, comparison
+  or hash of the runtime stops too, between two pieces of 256 KiB, in
+  rt_yieldpoint: every general register goes on the routine's stack, as
+  Go's asyncPreempt saves them, and the vector ones in a block of their
+  own (P342), and the collector reads that stack word by word up to the
+  caller's frame, and the block. A large block whose pages held
+  something is cleared there a piece at a time, with its type 0 until it
+  is clear (PasHeapLargeTyped), as Go's mallocgcLarge leaves largeType
+  nil: no cycle reads what the pages held.
 - The allocation sites are few and known: `GetMem`, `New`, constructors,
   `MakeChan`, a function returning a record (a heap copy per return,
   P80), and the string and dynamic-array routines (`rt_concat`,
@@ -214,14 +249,20 @@ conservatively, word by word, and does not move what it finds that way.
    allocation site: *noscan* (strings, arrays of scalars, sets);
    *typed*, with a pointer bitmap the compiler writes in `.rodata`
    (records, classes, dynamic arrays and channel buffers of pointerful
-   elements, record results, map groups from the map descriptor); and
+   elements, map groups from the map descriptor); and
    *conservative*, every word checked (`GetMem`, whose type nobody
    knows). Typed blocks up to 512 bytes keep their bits in the span,
    bigger ones a type word, as Go.
 4. **Roots.** Globals: the compiler writes, for the program and each
    unit, a table of (address, size, pointer bitmap) of its variables in
    a section `pasgcroots`, which the linker gathers
-   (`__start_pasgcroots`, `__stop_pasgcroots`). Every routine record: its
+   (`__start_pasgcroots`, `__stop_pasgcroots`). A global of the program
+   that only the main block names and whose address nobody takes, a
+   string, a dynamic array, a map, an object or a pointer, is set to nil
+   after the last statement of the main block that names it (P345), as
+   Go's liveness gives a local of main dead after its last use
+   (cmd/compile/internal/liveness/plive.go): its root keeps nothing from
+   then on. Every routine record: its
    argument and saved-register words, through a list of all records
    (Go's `allgs`). Every stack: see D1. The runtime's one heap pointer
    of its own is in the routine record, which is read whole: the object
@@ -359,14 +400,30 @@ say what they hold (no push of the compiler's own code is left unknown;
 38 frame words in it are, the registers a promoted loop keeps for its
 caller). `PASLANG_GCVERIFY=1` reads the stacks again word by word after
 the maps and poisons, without freeing, what only that keeps; it moves
-every stack after each cycle and poisons the old copy; `make check`
-runs every golden test so on both machines. The work found three older
+every stack after each cycle and poisons the old copy, which stays
+mapped for the next move at its size (P505); `make check` runs every
+golden test so on both machines. The work found three older
 faults: `PASLANG_GCSTRESS=1` never got past the refill that asked for a
 cycle; `rt_newstack` did not move the head of the try records, so a
 raise after the stack grew twice in a try read an unmapped stack
 (`trygrow`); and on arm64 it did not adjust the copy at all, so the
 first return past it went back to the old stack and every allocation
 after that went to the persistent heap, never collected (`growgc`).
+
+A frame's locals are read by the map only where they hold something
+(P284, 1.1.138). The prologue used to clear every local with a pointer
+word, since each call's map counted it from the routine's start, the
+calls before its first write too. A local, or Result, that every path
+writes before reading it (`WritesFirst`) is now left as it is, and the
+map of each call counts its pointer words only where it is written,
+by the walk `WalkW` makes for `WritesFirst` (`DaWalk`: an assignment
+writes, an if and a case keep what all branches write, a loop what
+came before it, an exit or a break ends its path). Where such a local
+is not written, no path reads it before writing it again, so its old
+value is dead there: its slot holds whatever a frame before left, and
+the collector does not read it. `lazyzero` keeps pointers and strings
+across allocation on every shape of path under `PASLANG_GCVERIFY`,
+`PASLANG_GCSTRESS=1` and `PASLANG_GCPOISON` on both machines.
 
 P95d's parallel mark is built (1.0.66). The roots are jobs (the
 globals, the Ms, the persistent heap, then one per routine) that any
@@ -403,7 +460,57 @@ The sweep stays on the cycle's M: 0.2 ms after one worker, 0.6–0.9
 after many, since the mark bits it reads were written on other cores.
 While the heap grows, waking 31 threads for small cycles costs more
 than they mark, so a cycle takes at most 16 unless `PASLANG_GCWORKERS`
-says otherwise (0 every M).
+says otherwise, never more than the Ps (0 one for each P).
+
+Until P219 every cycle woke all of them, and a worker with nothing spun
+on `pause` until the end: 2000 cycles of a heap of 64 KB took 1.4–1.6 s
+of CPU in 130–150 ms, and `store1` under `PASLANG_GCSTRESS` 858 s in
+140 s. Now a cycle wakes one worker for every 32 KB the cycle before
+scanned (the cycle's M is one of them), as Go's pacer expects the scan
+work of the last cycle (`scanWorkExpected`, `runtime/mgcpacer.go`): an
+idle M first, each on its own futex word, then a stopped one. By the
+bytes alive, `store1` under stress, 9 MB of mostly strings, which
+nobody scans, woke 15 workers for a mark that one did in 245 µs; by the
+bytes scanned it wakes 4. A worker that has scanned 128
+blocks' weight while nobody waits gives half of its stack and asks for
+one more, as Go's `putfull` and `balance` call `enlistWorker`
+(`runtime/mgcwork.go`); one that puts oblets on the shared stack asks
+for one for each, and one that ends a root job while 64 jobs for every
+worker asked for still wait asks for one. A worker with nothing spins
+256 times on `pause` and then sleeps on a futex word that every give
+moves; the last to find nothing says that the marking is done, as Go's
+last worker calls `gcMarkDone`. The mark of a cycle (`HeapStat(17)`,
+averaged over 50 or 20 cycles) and the process's CPU against the wall
+clock, the median of seven interleaved runs (five for the routines,
+three for the large heaps), on the development machine as it is used:
+
+| heap | before | after |
+|---|---|---|
+| trees, 53 KB alive | 160 µs, 12.0× | 40 µs, 2.8× |
+| trees, 101 KB | 100 µs, 11.1× | 52 µs, 4.7× |
+| trees, 196 KB | 169 µs, 12.5× | 95 µs, 6.6× |
+| trees, 388 KB | 115 µs, 12.1× | 104 µs, 10.3× |
+| trees, 772 KB | 402 µs, 12.2× | 188 µs, 9.7× |
+| trees, 3 MB | 561 µs, 12.7× | 563 µs, 11.0× |
+| 100 routines, each with a small tree | 40 µs, 10.5× | 48 µs, 1.8× |
+| 1000 routines | 404 µs, 13.1× | 328 µs, 8.6× |
+| 20 000 routines | 5.7 ms | 5.4 ms |
+| a million strings in a map, 68 MB | 10.4 ms | 9.6 ms |
+| 16 trees and 500 000 strings, 39 MB | 5.1 ms | 5.1 ms |
+| 4 million strings in an array, 122 MB | 8.4 ms | 8.4 ms |
+
+The fastest run of each, which needs the machine idle, still favours
+the old way where little is scanned: 31, 39 and 56 µs against 36, 51
+and 76 µs for the trees of 53 to 196 KB, since every worker was awake
+from the start, and 468 against 533 µs for 3 MB, where a worker that
+slept has to be woken; it spent four to twelve times the CPU for that,
+and its medians spread from 40 to 670 µs. A worker that spins without
+end gets the 3 MB back (464 µs) and loses the median (660 µs); waking
+every worker as before but letting them sleep doubled the CPU of the
+small cycles; a spin of 1024 was no faster than one of 256, and a
+worker for every 16 KB or 64 KB no better than for every 32 KB. 2000
+cycles of a list of 64 KB, which one worker marks alone, take 106–114
+ms and 1.2 times as much CPU, against 139–142 ms and 11 times before.
 
 The first version shared badly and was measured before it was kept.
 16 workers marked the trees only 5 times as fast as one: a worker gave
@@ -416,7 +523,8 @@ worker that held them gave every 16 of them, 4 ms. Each was found by
 sampling every CPU's instruction pointer (`perf_event_open`) and fixed as Go does it or better.
 `HeapStat(14)` counts the workers that marked the last cycle and
 `HeapStat(15)` how many may, 16 to 18 the last cycle's stop, mark and
-sweep. `GcCollect` runs one cycle now; `HeapCheck` counts inconsistent
+sweep. `GcCollect` runs one cycle now, its call clearing the scratch
+registers first, which are dead at any call (rt_gccollectcall, P423); `HeapCheck` counts inconsistent
 heap spans (0 is sound) and `HeapMaskOf(p)` is the pointer bitmap of
 the block holding `p` (its first 64 words, -1 off the heap): the words
 of `--help runtime` that a test uses to look at the collector. Since P91 the Ms have threads only when there is work for them,
@@ -424,7 +532,19 @@ so a cycle's winner first starts as many as it may mark with (heap
 state +536, `rt_gcms`); `parmark` checks on both machines that a graph marked so
 survives with one worker, two, the default and all, under poison,
 verify and stress, and a runtime that drops what one worker gives the
-other, or the oblets it puts on the shared stack, breaks it.
+other, or the oblets it puts on the shared stack, breaks it. Two Ms a
+wake picked reached nobody until P337, and with `PASLANG_GCWORKERS=2`
+one worker marked every cycle, with 4 three: the M that polls waits in
+`epoll_wait`, not on its own futex word, and an M with no thread yet
+(the start counts every M but M0 idle) waits nowhere. A pick of the
+polling M now breaks its wait through the poller's eventfd, as
+`rt_poke` does (Go's `netpollBreak`), and `rt_gcidle` takes it to the
+marking when it comes back; an M the cycle took before it went to poll
+does not wait there (`rt_idlepoll`); an M with no thread id is no
+pick (heap state +584 and +592 hold the addresses of `rt_pollerm` and
+`rt_evfd`, runtime bit 5). `gcwake` runs cycles over eight live trees
+until twenty have marked with every worker the cap allows, with the cap
+at 2 and at 4, on both machines: none did before.
 
 **What later versions give the collector.** Each of these is read by
 the rules above.
@@ -434,6 +554,14 @@ the rules above.
   characters is the shared mark of copy on write, and
   the value is an interior pointer, which marks the block. The empty
   string is `rt_zerobase`, outside the heap. A literal is in `.rodata`.
+  A block made for appends (P242, 1.1.107) is rounded up to its size
+  class and the byte before the characters keeps the class in bits 1
+  to 7; one past 32 KiB grows where it is: `PasHeapGrowLarge` takes the
+  pages right after its span, from the front of the free run there or
+  from the fresh pages at the cursor, under the heap lock, moves the
+  span's size, limit and pages in the table with it, and counts the
+  bytes in use and free as `CheckGc` adds them up. The new pages keep
+  what they held; the string writes every byte it shows.
 - *Channels (1.0.83, 1.0.85).* A value wider than a word travels in a
   box allocated with its type's GC word, so a box is scanned as that
   type would be. A channel without a buffer is 64 bytes with GC word 0:
@@ -499,7 +627,31 @@ the rules above.
   shared variable's field address are never the block's start. The
   value such a word is kept for must lie inside the block, not at its
   end.
+- A string view (`PasStrView`, P198) points at any byte inside a block
+  with no pointers, after a byte with the shared mark in the same
+  block. The runtime never takes `p - 1` of a string for the start of
+  its block (`PasStrBlock` asks the heap which object holds it, and in
+  a block of more than 16 bytes a string whose byte before is not the
+  block's first is never marked by it) and writes the byte before a
+  string's characters only when its bit 0 is clear; a view's is set, so a block of views is never
+  written after it is made. [`testdata/strview`](https://github.com/garacil/paslang/blob/main/testdata/strview.paslang) holds 40 views of a block
+  through 32 routines, the collector's stress, poison and verify modes
+  and `-checkptr`, and reads the block's sum unchanged.
 - Nothing parks while it holds a runtime lock (a rule since 1.0.51).
+- A routine whose result is a record, a static array or a set of 32
+  bytes writes it into its caller's buffer at its end (P153, 1.1.213):
+  the buffer's address comes in rax or x8, waits in the callee's frame
+  as a pointer (class 1), which a stack's move adjusts, and in G+120
+  (rax, amd64) or G+128 (x8, arm64) while `rt_morestack` grows or stops
+  the routine, cleared once loaded. A scratch buffer of the caller is
+  not read at its own call, where the callee's Result holds the value,
+  typed, until it copies it with no call after, and what the slot held
+  before is nobody's; from the call's return it is read by the value's
+  type. Before, every such call took a typed block from the heap. A
+  block of one to three words comes back in rax, rdx and r8 (x0, x2,
+  x3) instead (P366, 1.1.217), with no call between the return and the
+  caller's stores, so its pointers are never only in registers at a
+  safe point; a stop by a signal there reads the registers as words.
 
 ### 2.7 What it should give, and what it gave
 

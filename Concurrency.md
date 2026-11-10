@@ -1,6 +1,6 @@
 # 10. Routines that run concurrently: pas, channels, select
 
-_[The manual](Manual) · Chapter 10 of 21 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
+_[The manual](Manual) · Chapter 10 of 22 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
 
 [`examples/concurrent.paslang`](https://github.com/garacil/paslang/blob/main/examples/concurrent.paslang):
 
@@ -56,7 +56,7 @@ done
 ```
 
 `pas` starts a routine: a G, scheduled by the runtime over OS threads,
-at most one running Pascal code for each CPU the program may use ([§18](Runtime-Model)). What follows `pas` is a call as a
+at most one running Pascal code for each CPU the program may use ([§19](Runtime-Model)). What follows `pas` is a call as a
 statement writes it (1.0.135): `pas Name(a, b, c)` with any number of
 arguments of any type, `pas f` or `pas f(a)` of a routine value or a
 closure, `pas obj.M(a)` of a method (a class's or an interface's),
@@ -76,7 +76,8 @@ owns), is created with `MakeChan()`; `Send(c, v)` parks until a receiver takes t
 value and `Recv(c)` parks until one arrives, so the channel is also the
 synchronisation. `MakeChan(n)` (with `n` from 0 to 67108864, 2^26;
 a constant outside is a compile error and a value outside stops the
-program with `channel capacity N out of range`, 1.0.136) makes a
+program with `channel capacity N out of range at line 9`, 1.0.136, or
+is an `ERangeError` where a `try` stands, [§19](Runtime-Model)) makes a
 buffered channel, as Go's
 `make(chan T, n)`: it keeps up to `n` values, a send parks only when the
 buffer is full and a receive takes the oldest value first. `Close(c)`
@@ -109,8 +110,22 @@ another still runs; a program whose routines are all at `Breakpoint`s
 is dead, since only a routine can call `ContinueBreak`. `Halt(n)` ends
 the program at once, whatever the other routines are doing ([§4](Control-Flow)).
 
-Standard output is written line by line under a lock: a `WriteLn` from
-one routine never interleaves inside a `WriteLn` from another.
+Standard output and standard error each have a lock of their own: a
+`WriteLn` from one routine never interleaves inside a `WriteLn` from
+another to the same stream, and one stuck on a full standard output
+does not hold a `WriteLn(ErrOutput, ...)`. A `Write` or `WriteLn` whose
+text fits in 4096 bytes goes out in one write, so lines to both streams
+on one pipe (`2>&1`) stay whole too; a longer one goes out in order, in
+pieces.
+
+The standard streams keep the flags the program was given. Their open
+file descriptions are shared with the shell and the programs before and
+after it, so the runtime never makes them nonblocking: a `ReadLn` or a
+`WriteLn` on a blocking one waits in its system call, and on one that
+came nonblocking it parks until the descriptor is ready; either way the
+other routines and the collector go on, on one CPU too. The message of
+a runtime error waits for room on a full standard error, as it would on
+a blocking one.
 
 When an operation on a channel parks, in one line each: a `Send` on a
 channel made with `MakeChan()` parks until a receiver takes the value,
@@ -121,10 +136,19 @@ send meets a receiver already parked on the channel directly, without
 passing through the buffer, and a receive takes the oldest value of
 the buffer before it serves a parked sender, so a buffered channel
 never reorders what went through it. `Close(c)` wakes every receiver
-parked on `c`, each with the zero value; a `Send` on a closed channel,
-plain or as an arm of a `select`, stops the program with `paslang:
-send on closed channel`, and a second `Close` with `paslang: close of
-closed channel` (§18). The zero value is the only sign of a closed
+parked on `c`, each with the zero value, and every sender parked on it,
+whose send fails; what the buffer held stays to be read. A `Send` on a
+closed channel, plain or as an arm of a `select`, found closed or
+closed while it waited, is a failure of the sender (`paslang: send on
+closed channel at line 9`), and so is a second `Close` (`paslang: close
+of closed channel at line 9`): each stops the program, or is an
+`EInvalidOpException` where a `try` stands ([§19](Runtime-Model)), as Go panics on both.
+Before 1.2.389 a `Close` with a sender waiting stopped the program at
+the close. A channel that was never made is `nil`, and a `Send`, a
+`Recv`, a `Close` or an arm of a `select` on it is `paslang: nil
+channel at line 9`, an `EAccessViolation` where a `try` stands (Go
+parks for ever on a nil channel and panics on its close). The zero value
+is the only sign of a closed
 channel a receiver gets, so a stream that ends by a `Close` must not
 carry the zero value as data: `pipeline` below sends job numbers from 1.
 
@@ -369,7 +393,7 @@ channel with a buffer, `MakeChan(1)`, and ends whatever happened.
 
 [`examples/pipeline.paslang`](https://github.com/garacil/paslang/blob/main/examples/pipeline.paslang) is the shape of most concurrent work: a
 channel of jobs, a fixed number of routines taking from it, a channel
-of results and a waitgroup ([§12](Sync)) that says when the workers are done.
+of results and a waitgroup ([§13](Sync)) that says when the workers are done.
 
 ```pascal
 { A worker pool: three routines take jobs from one channel and put their
@@ -466,4 +490,4 @@ needs a routine that receives while the workers run.
 
 ---
 
-_[The manual](Manual) · Chapter 10 of 21 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_
+_[The manual](Manual) · Chapter 10 of 22 · ← [9. Errors: raise, try, finally](Errors) · [11. Maps](Maps-Trees-Heaps-and-the-Store) →_

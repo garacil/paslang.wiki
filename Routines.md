@@ -1,6 +1,6 @@
 # 5. Routines
 
-_[The manual](Manual) · Chapter 5 of 21 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
+_[The manual](Manual) · Chapter 5 of 22 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
 
 [`examples/routines.paslang`](https://github.com/garacil/paslang/blob/main/examples/routines.paslang):
 
@@ -121,10 +121,18 @@ or a constant around it (1.1.36, P159; the global variable was read in
 silence, and the other kinds were refused). Inside one routine a
 variable, a parameter, a constant, a type and a nested routine may not
 share a name, and a variable or a parameter may not take the name of a
-routine around it ([§19](Limits-and-Differences)).
+routine around it ([§20](Limits-and-Differences)).
 
 A routine takes up to 32 parameters. `var` passes the caller's variable,
 `out` the same but for results only, `const` promises not to change it.
+A `var` or `out` parameter takes a variable of its own type alone, as
+Pascal's reference says: a `Single` for a `var Double`, a `TDer`
+variable for a `var TBase`, another record or another enumeration is
+refused (`var parameter of type TBase given a TDer`), and an open
+array parameter, `var A: array of T`, takes any array of `T`, a named
+one too, and no array of another element (1.1.252, P422: they were
+taken, and the routine wrote one type's bytes into a variable of
+another).
 A parameter without them is a copy: a routine that changes its string,
 record or array parameter changes its own copy, and the caller's
 variable keeps its value (a routine that only reads it pays nothing for
@@ -142,9 +150,16 @@ caller's, so a write through that pointer is the caller's too.
 
 **Routines put in place.** A small plain routine of the same unit
 costs no call (1.1.1): the compiler copies its body where it is
-called. Plain means no nested routine, closure, method or
-constructor; parameters, locals and result of an integer, Boolean,
-enumeration, subrange or pointer type; a body of assignments, ifs,
+called. Plain means no nested routine, closure or constructor, and of
+the methods only an object's method of a class called with the
+dispatch the compiler fixes, one no override can change or one reached
+through `inherited`: its `Self` is the object the call gives, the
+caller's own variable when the body never writes `Self`, else a hidden
+one (1.1.221), and a virtual call keeps its dispatch; parameters,
+locals and result of an integer, Boolean,
+enumeration, subrange or pointer type, `var` or `out` parameters
+of a record too (1.1.126), and a result that is a record, a static
+array or a set of 32 bytes (1.1.220); a body of assignments, ifs,
 cases, `while`, `repeat` and `for` loops (a `for x in` only over a
 static array), calls, `Write`, `Inc`, `Dec`, `Halt`, `Sleep`, `Send`,
 `Close`, and `Break` or `Continue` in loops of its own, and nothing
@@ -161,17 +176,37 @@ evaluated first in an `if`, a `case`, an assignment's value or place,
 the arguments of a call or of `Write`, and the condition of a `while`
 or a `repeat`. The routine's parameters become hidden variables of
 the caller assigned from the arguments in order (a `var` parameter is
-the place given; a value parameter the routine never changes, given a
-constant or a variable of the caller's own, is that itself), its
+the place given, its fields the fields of the caller's record; a value
+parameter the routine never changes, given a constant or a variable of
+the caller's own, is that itself), its
 locals hidden variables that start at zero as in the routine, `Result`
 the variable the assignment takes; a stop inside reports the routine's
-own line, and `DumpLocals` in a routine keeps it a routine. The
+own line, and `DumpLocals` in a routine keeps it a routine. A call
+stays a call where the place given for a `var` parameter is found
+through a variable another `var` parameter is given, such as
+`Bump(b[j], j)`: the routine may change `j` before it writes the place,
+and the call reached the place by the address it took first. A
+function whose result is a block takes the variable its value goes to
+as `Result`, or a hidden one copied there, which starts at zero unless
+every path writes it, whole or field by field, before reading it; one
+whose body ends with `Result :=` a place, `Result` named nowhere else,
+gives that place: `F(x).Field` where the call was reads the field from
+where `Result` came, `G[k].Field`, one load, and `r := F(x)` copies it
+once (1.1.220). A
+function with no locals whose body is `Result :=` one expression that
+makes no call goes in as that expression wherever it is used (1.1.112),
+in a condition or an operand as well, each argument standing for its
+parameter when it is a constant or cannot fail, and a `var` parameter
+given a variable being that variable (1.1.126), and a method's object
+being its `Self` when it is a variable (1.1.221); a stop in such an
+expression, a nil object's field, names the line of the call, where at
+`-inline 0` it names the routine's. The
 output of a program is the same at every level: [`testdata/inline1`](https://github.com/garacil/paslang/blob/main/testdata/inline1.paslang)
 runs under `make check` both ways. `-inline-trace` says on the error
 output why a routine called in one of those places stays a call; a
 routine called only elsewhere stays a call without a line. To debug a routine that goes in
 place, compile with `-inline 0`: a debugger then finds the routine and
-its variables where the source has them (`-debug`, [§18](Runtime-Model), does so by
+its variables where the source has them (`-debug`, [§19](Runtime-Model), does so by
 itself).
 
 ```
@@ -179,6 +214,26 @@ $ paslangc -inline-trace prog.paslang
 inline: Count stays a call: its body has a statement that stays in its own frame (Exit, try, raise, with, pas, select, ReadLn, New, asm), or names a routine as a value, or calls itself
 inline: Big stays a call: measures 88 against -inline 40
 ```
+
+**Routines that call nothing.** A routine whose body makes no call and
+no `asm`, with a frame of 1 KiB or less, starts with no stack check
+(1.1.142; one with a loop too since 1.1.147, its loops tested since
+then by nothing): its
+caller's check left 2 KiB below the caller's frame, as Go makes such a
+function NOSPLIT. A function of that kind with no locals whose body is
+`Result :=` one expression is a leaf when the expression is made of
+constants, its parameters, and fields of an object parameter (`Self`
+too), joined by `+`, `-`, `*`, `and`, `or`, `xor`, `shl`, `shr`, `not`
+and unary `-`, its parameters and result are integers, enumerations,
+subranges, pointers or objects of a word passed by value, and they are
+at most three with `Self` on amd64 and eight on arm64: it has no frame
+either, its parameters stay in the registers they arrive in, and its
+value is worked out in registers and returned. `Twice`, `Result := K *
+2`, runs four instructions where it ran thirteen. A debugger finds a
+leaf's parameters in those registers; a nil object read in a leaf stops
+the program with the leaf's line, as anywhere; under `-debug` every
+routine keeps its frame and its check.
+
 A default value is a constant expression of the parameter's type (an
 integer one converts for a real parameter), `nil` for a pointer, an
 object, a class, a routine value, an interface or a slice, and a
@@ -197,23 +252,26 @@ unit's `Half(X: Integer)` makes `Half(3)` the program's, and declared
 same types first, then an integer that widens without losing a value
 (the nearer width first, the same sign before the other: a `Byte` goes
 to `Word` before `Int16`, an `Int8` never to `Word`), then an integer
-for a real. A constant with no type of its own is an `Integer`, so
+for a real, a `Double` before a `Single`. A constant with no type of its own is an `Integer`, so
 `Put(5)` takes `Put(x: Word)` before `Put(x: Byte)`, and `Int8` before
 `Byte`; `Put(300)` takes `Word`. A `var` parameter takes its own type
 alone. Two routines that fit equally well are an ambiguous call.
-Beyond those, an argument fits every parameter a call converts it into,
-priced as Free Pascal ranks it: a subrange for its host, a list in
-brackets for an `array of const` or for a set of its kind (the two
-tie), then for a slice, `nil` for a reference, a pointer for `Pointer`,
-an object for an ancestor (the nearest first), a class reference for
-another (they tie), a `Char` for a string, an object for an interface
-it implements or for `Pointer` (they tie). `F('x')` takes `F(C: Char)`
-before `F(const S: string)`; `F(k)` with a `TGrand` takes `F(X: TKid)`
-before `F(X: TBase)`; `F([1, 2])` takes `array of const` before `array of
-Int64`. A list of elements of more than one kind, `[n, 'x']`, is a list:
-an `array of const` takes it, a set does not (1.1.16, P141; only the
-exact types, the integers and the reals matched, so `F(c)` with a Char
-for `F(const S: string)` found no overload). `forward` declares a routine before its
+Beyond those, an argument fits every parameter a call converts it into:
+a subrange for its host, a list in brackets for a set of its kind, then
+for a slice, then for an `array of const`, `nil` for a reference, a
+pointer for `Pointer`, an object for an ancestor and a class reference
+for another (the nearest first), a `Char` for a string, an object for
+an interface it implements, then for `Pointer`. `F('x')` takes `F(C:
+Char)` before `F(const S: string)`; `F(k)` with a `TGrand` takes `F(X:
+TKid)` before `F(X: TBase)`, and `H(TGrand)` `H(K: TKidClass)` before
+`H(K: TBaseClass)`; `F([1, 2])` takes `array of Int64` before `array of
+const`, `F(5)` `F(X: Double)` before `F(X: Single)`. Where Free Pascal
+3.2.2 ties those pairs, paslang takes the more specific one (1.1.212,
+P150); a true tie, two routines that fit at the same price, stays an
+ambiguous call. A list of elements of more than one kind, `[n, 'x']`,
+is a list: an `array of const` takes it, a set does not (1.1.16, P141;
+only the exact types, the integers and the reals matched, so `F(c)`
+with a Char for `F(const S: string)` found no overload). `forward` declares a routine before its
 body; the later header must repeat the same signature.
 
 A routine is also a value. The type is written the way the header is:
@@ -240,9 +298,11 @@ closure (1.0.134): the value carries the link to its parent's
 variables. Such a
 value can be a parameter, a field of a record, an element of an array,
 and what a function gives back, and a call can be written on any of
-them, including on what another call returned. At most six arguments
-travel through one on amd64 and eight on arm64; beyond that the
-compiler refuses rather than pass them wrongly. `passort` takes one as
+them, including on what another call returned. A call through one
+passes every argument as a direct call does, past the sixth on amd64
+and the eighth on arm64 on the stack (1.1.251, P421: such a call was
+refused), as Go calls a closure with the ABI of any function.
+`passort` takes one as
 the order to sort by, which is what Go's `sort.Slice` does.
 
 `procedure(x: Integer) of object` and `function(x: Integer): T of
@@ -335,6 +395,7 @@ kind of each value and the field of that kind holds it.
 | `vtChar` | a `Char`, a one-character literal | `VChar` |
 | `vtExtended` | a `Double`, a `Single` (widened) | `VExtended: Double` |
 | `vtQuad` | a `Quad` | `VQuad` |
+| `vtJson` | a `json` (1.1.130) | `VJson: json` |
 | `vtCurrency` | a `Currency` | `VCurrency: Currency` |
 | `vtAnsiString` | a string | `VAnsiString: string` |
 | `vtPChar` | a `PChar` | `VPChar` |
@@ -485,11 +546,13 @@ prints
 What a closure keeps is the variable, not its value at the time:
 `Tally`'s `sum` is written through `add` and read through `total` after
 `Tally` has returned, and `Adder`'s `N`, a value parameter, is kept the
-same way (a `var` or `out` parameter cannot be: `X is a var parameter
+same way, and so is a `const` one, a string, a record or an array that
+arrives as an address, whose value the block takes (1.1.262: until then
+a closure over a const string read it empty) (a `var` or `out` parameter cannot be: `X is a var parameter
 of Make, which has a closure inside: a closure may outlive the variable
 it points at; copy it to a local`). The variables live as long as a
 value that keeps them does: their block is on the heap, and the
-collector takes it back when the last closure over it is gone ([§18](Runtime-Model)).
+collector takes it back when the last closure over it is gone ([§19](Runtime-Model)).
 One call, one block: the two closures one call of `Tally` makes share
 `sum`, and two calls of `Adder` keep two `N`s. An anonymous routine
 written where no routine encloses it, as `Each`'s argument is, keeps
@@ -501,4 +564,4 @@ parameters.
 
 ---
 
-_[The manual](Manual) · Chapter 5 of 21 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_
+_[The manual](Manual) · Chapter 5 of 22 · ← [4. Control flow](Control-Flow) · [6. Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices) →_

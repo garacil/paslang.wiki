@@ -1,6 +1,6 @@
-# 13. Strings and hashing
+# 14. Strings and hashing
 
-_[The manual](Manual) · Chapter 13 of 21 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
+_[The manual](Manual) · Chapter 14 of 22 · ← [13. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [15. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
 
 [`examples/strings.paslang`](https://github.com/garacil/paslang/blob/main/examples/strings.paslang):
 
@@ -52,15 +52,41 @@ abc 1
 
 A string is a pointer and a 64-bit byte length: no 255 limit, no length
 byte in front, no required trailing zero. Assignment copies the pointer
-and the length; concatenation allocates a new buffer. `'ab'#10'c'` is one
+and the length; concatenation allocates a new buffer, except that
+`s := s + x` and `s += x` grow `s` where it is when no other variable
+holds it: its block keeps room past its length, growing as Go's
+`append` grows a slice, and a block past 32 KiB takes the free pages
+right after it, so a string built a piece at a time copies itself now
+and then, not at every piece (1.1.107; Go's `s += x` copies both every
+time, and `strings.Builder` is its way to build one). A loop that adds
+a character at a time keeps its counters and its other variables in
+registers: the call that grows the block sits after the routine's
+body, with the variables stored before it and loaded after it, and a
+loop that clears with `FillChar` keeps them there too (1.1.152,
+P301). The answer is
+always the concatenation's, also when the routines `x` calls change
+`s` first. `'ab'#10'c'` is one
 string with a newline inside. `s[i]` is a byte, 1-based. `Length` counts
 bytes and `for r in s do` walks Unicode scalars. `Copy(s, from, count)`
-cuts, `SetLength(s, n)` sizes, `=` and `<>` compare bytes, 64 at a
+cuts, `SetLength(s, n)` sizes: a string no other variable holds keeps
+its block when it gets shorter or keeps its length, as Go's `s[:n]`
+does, while it fills more than half of the block, as FPC's
+`SetLength` does: shorter, it moves to a block of its own, so a string
+holds less than twice its size or 32 bytes (1.1.100). A longer one
+gets a new block whose new bytes are zero; a string another variable
+holds, a literal or a view is copied first, so the program may write
+the result through a pointer (1.1.99). A string of one character made
+from a character, by `Copy`, by `+`, by `IntToStr` of a digit or from
+JSON takes no memory: it is the runtime's own string of that
+character, shared as a literal is, so a write through it copies it first
+(1.1.140, as Go's). Strings of fewer than 15 characters share blocks of
+16 bytes, as Go's small objects do. `=` and
+`<>` compare bytes, 64 at a
 time on AVX2 or SSE2 (or NEON) as Go's `memequal` does. `<`, `<=`,
 `>` and `>=` compare them byte by byte as well: the first byte that
 differs decides, and when one string is a prefix of the other the
 shorter one comes first, so a list of names sorts the way you expect.
-`IntToStr` and `StrToInt64` of `uses paslib` convert ([§15](Core-Library-and-Network)).
+`IntToStr` and `StrToInt64` of `uses paslib` convert ([§16](Core-Library-and-Network)).
 
 Pascal's string words are there, as Free Pascal has them (1.1.10):
 `Pos(sub, s)` and `Pos(sub, s, from)` give the place from 1 of `sub`
@@ -114,7 +140,7 @@ the core unit `pashash`, and SHA-1, SHA-256, SHA-512 and the CRCs also
 have a body on the processor's own instructions (SHA-NI, SSE4.2's
 `crc32`, PCLMULQDQ on amd64; FEAT_SHA1, FEAT_SHA256, FEAT_SHA512,
 FEAT_CRC32 on arm64) that the program calls when it is compiled for a
-processor that has them (`-cpu`, [§21](Command-Reference), and [Kernels and -cpu](Kernels)).
+processor that has them (`-cpu`, [§22](Command-Reference), and [Kernels and -cpu](Kernels)).
 
 [`examples/hashes.paslang`](https://github.com/garacil/paslang/blob/main/examples/hashes.paslang):
 
@@ -186,7 +212,9 @@ as 64 characters, and `Hex('')` is `''`.
 Which body a word calls is fixed by `-cpu` through these features:
 `Sha1` and `HmacSha1` by `sha1`; `Sha224`, `Sha256`, `HmacSha224`,
 `HmacSha256` and the three Merkle words by `sha2` (on amd64 both are
-SHA-NI's `sha`); `Sha384`, `Sha512`, `HmacSha384` and `HmacSha512` by
+SHA-NI's `sha`, and the SHA-NI rounds also use SSSE3 and SSE4.1, so
+there they need `ssse3` and `sse41` too, as Go's gates say: `-cpu sha`
+alone keeps the Pascal rounds); `Sha384`, `Sha512`, `HmacSha384` and `HmacSha512` by
 `sha512`, which amd64 never has, so there the Pascal rounds serve;
 `Crc32c` by `sse42` on amd64 and `crc32` on arm64; `Crc32` by `pclmul`
 and `sse41` together on amd64 (the folding takes a message of 64 bytes
@@ -209,7 +237,8 @@ of leaves below the count, and the tree of no leaves is `Sha256('')`.
 The leaves are a slice of strings. `MerkleProof(leaves, i)` is the
 proof of leaf `i`: the hashes of the siblings from the leaf up, 32
 bytes each, in one string (the proof of the only leaf is `''`); an `i`
-outside the leaves stops the program with `paslang: merkle index`.
+outside the leaves stops the program with `paslang: merkle index at
+line 9` (an `ERangeError` where a `try` stands, §19).
 `MerkleCheck(leaf, i, n, proof, root)` walks the proof up from the leaf
 (RFC 9162, 2.1.3.2) and is `False` for an `i` outside `0..n-1`, a proof
 whose length is not a multiple of 32, or one that does not reach
@@ -231,20 +260,20 @@ in an `Integer`, so a hash with the top bit set prints negative.
 Every word here takes the bytes of a string and is written as its
 standard writes it. A digest
 comes back as a string of raw bytes, a checksum or a fast hash as an
-`Integer`. The words are reserved ([§20](Reserved-Words)): no routine or variable of a
+`Integer`. The words are reserved ([§21](Reserved-Words)): no routine or variable of a
 program takes their names.
 
 | Word | Algorithm | Gives | Takes | On the processor (`-cpu`) | Use it for |
 |---|---|---|---|---|---|
 | `Md5(s)` | MD5, RFC 1321: 64-byte blocks, 64 steps of 32-bit words | 16 bytes | a string | the Pascal rounds | fingerprints in old formats; never for security, collisions are cheap |
-| `Sha1(s)` | SHA-1, FIPS 180-4: 64-byte blocks, 80 rounds | 20 bytes | a string | SHA-NI (`sha1`); FEAT_SHA1 | identifiers in the style of git; not for signatures, collisions have been made |
-| `Sha224(s)`, `Sha256(s)` | SHA-2, FIPS 180-4: 64-byte blocks, 64 rounds | 28, 32 bytes | a string | SHA-NI (`sha2`); FEAT_SHA256 | the standard choice for integrity and signatures |
+| `Sha1(s)` | SHA-1, FIPS 180-4: 64-byte blocks, 80 rounds | 20 bytes | a string | SHA-NI with SSSE3 and SSE4.1 (`sha1 ssse3 sse41`); FEAT_SHA1 | identifiers in the style of git; not for signatures, collisions have been made |
+| `Sha224(s)`, `Sha256(s)` | SHA-2, FIPS 180-4: 64-byte blocks, 64 rounds | 28, 32 bytes | a string | SHA-NI with SSSE3 and SSE4.1 (`sha2 ssse3 sse41`); FEAT_SHA256 | the standard choice for integrity and signatures |
 | `Sha384(s)`, `Sha512(s)` | SHA-2, FIPS 180-4: 128-byte blocks, 80 rounds of 64-bit words | 48, 64 bytes | a string | FEAT_SHA512 (`sha512`, arm64); Pascal on amd64 | the same, faster on long messages in software |
 | `Sha3_224(s)` … `Sha3_512(s)` | SHA-3, FIPS 202: Keccak-f[1600], 24 rounds of a 200-byte sponge | 28 to 64 bytes | a string | the Pascal rounds | when a second family beside SHA-2 is wanted |
 | `HmacMd5(key, msg)`, `HmacSha1`, `HmacSha224`, `HmacSha256`, `HmacSha384`, `HmacSha512` | HMAC, RFC 2104, over that hash | as long as its hash | two strings | as its hash | authenticating a message with a shared secret |
 | `Crc32(s)`, `Crc32(s, sofar)` | CRC-32 of IEEE 802.3, polynomial `$EDB88320` reflected; zlib, gzip, PNG | 0 to 2³²-1 | a string, the value so far | PCLMULQDQ folding from 64 bytes (`pclmul` and `sse41`); FEAT_CRC32 | detecting errors; the formats that use it |
 | `Crc32c(s)`, `Crc32c(s, sofar)` | CRC-32C of Castagnoli, RFC 3720, polynomial `$82F63B78` reflected; iSCSI, ext4, the store's log | 0 to 2³²-1 | the same | SSE4.2 `crc32`, three chains at once (`sse42`); FEAT_CRC32 | detecting errors, fastest of the checksums (33 GB/s on a Ryzen 9 5950X) |
-| `Adler32(s)`, `Adler32(s, sofar)` | Adler-32, RFC 1950 | 0 to 2³²-1 | the same, from 1 | the Pascal loop | zlib streams |
+| `Adler32(s)`, `Adler32(s, sofar)` | Adler-32, RFC 1950 | 0 to 2³²-1 | the same, from 1 | eight bytes a step in 64-bit lanes, no instruction set (1.2.347) | zlib streams |
 | `Fnv1a32(s)`, `Fnv1a64(s)` | FNV-1a, 32 and 64 bits | an `Integer`, all its bits | a string | the Pascal loop | small tables, short keys, no seed |
 | `Murmur3(s)`, `Murmur3(s, seed)` | MurmurHash3, x86 variant, 32 bits | 0 to 2³²-1 | a string, a seed | the Pascal rounds | hashing that other systems must reproduce |
 | `SipHash(s, k0, k1)` | SipHash-2-4, a 128-bit key in two words | 64 bits in an `Integer` | a string, the key | the Pascal rounds | hash tables that an attacker must not flood |
@@ -261,7 +290,7 @@ chosen value is easy to make. SipHash sits between: fast, and safe as a
 table's hash while its key is secret. A word with a body on the
 processor's instructions and one in Pascal gives the same bytes from
 both (`make check` runs [`testdata/hash1`](https://github.com/garacil/paslang/blob/main/testdata/hash1.paslang) both ways on both machines);
-the choice is made when the program is compiled (`-cpu`, [§21](Command-Reference)).
+the choice is made when the program is compiled (`-cpu`, [§22](Command-Reference)).
 
 ## Hashing anything
 
@@ -280,10 +309,27 @@ The ways to get one:
   is one string, since a string is only bounded by memory.
 - A stream in pieces: `Crc32`, `Crc32c` and `Adler32` go on from the
   value so far (`Crc32(part, crc)`), so a file read a block at a time
-  gets the checksum of the whole. The digest words take the whole
-  message: read it whole, or hash each block and put the block digests
-  in a Merkle tree (`MerkleRoot`), which is what the large-file formats
-  do.
+  gets the checksum of the whole. A digest goes in pieces too
+  (1.1.259, P440): `Sha256Begin(st)` on a `THashState` variable,
+  `Sha256Update(st, part)` for each piece of any size, `Sha256Final(st)`
+  for the digest, which is the one `Sha256` gives the pieces joined; the
+  same words for `Md5`, `Sha1`, `Sha224`, `Sha384` and `Sha512` (`Begin`,
+  `Update`, `Final` after the name). A piece is held up to a block and
+  the whole blocks go straight to the digest's kernel, so a file read
+  4 KiB at a time is hashed in the memory of one block and costs what
+  the whole-message word costs; `Begin` again starts another digest on
+  the same variable. The state is a record of 216 bytes: copy it to
+  fork a digest. HMAC and SHA-3 go in pieces the same way (1.2.302,
+  P443): `HmacSha256Begin(st, key)` on a `THmacState` variable,
+  `HmacSha256Update(st, part)` and `HmacSha256Final(st)` for the MAC,
+  which is the one `HmacSha256(key, msg)` gives the pieces joined, and
+  the same for `HmacMd5`, `HmacSha1`, `HmacSha224`, `HmacSha384` and
+  `HmacSha512`; `Sha3_256Begin(st)` on a `TSha3State` variable,
+  `Sha3_256Update` and `Sha3_256Final`, and the same for `Sha3_224`,
+  `Sha3_384` and `Sha3_512`. `Final` leaves the state as it was, as Go's
+  `Sum` does, so more can be fed after it; `Begin` again starts another.
+  The key is read once, at `Begin`, and the state holds the key's two
+  pads, a record of 352 bytes; the SHA-3 state is 360 bytes.
 - A key: `HmacSha256(key, msg)` for authentication, `SipHash(s, k0,
   k1)` for a table; a seed: `Murmur3(s, seed)`, `XxHash3(s, seed)`.
 
@@ -332,8 +378,8 @@ begin
   for i := 1 to SizeOf(h) do
     s[i] := Char(p[i - 1]);          { a record's bytes, padding included }
   WriteLn(SizeOf(h), ' ', Hex(s), ' ', Hex(Sha256(s)));
-  WriteFile('/tmp/paslang-digest.txt', 'The quick brown fox jumps over the lazy dog');
-  if ReadFile('/tmp/paslang-digest.txt', data) then
+  WriteFile(ParamStr(0) + '.txt', 'The quick brown fox jumps over the lazy dog');
+  if ReadFile(ParamStr(0) + '.txt', data) then
     WriteLn(Length(data), ' ', Hex(Sha1(data)));   { the classic SHA-1 vector }
   crc := 0;                          { a stream in pieces: the value so far goes on }
   for i := 1 to 4 do
@@ -370,7 +416,7 @@ HMAC-SHA256 under `key` of RFC 2104's examples.
 
 The algorithms live in the core unit `pashash` (the xxHash words are
 the runtime's own, in assembly, since the map hashes with XXH3), which
-every program links without `uses` ([§15](Core-Library-and-Network)). [`scripts/hashgen.py`](https://github.com/garacil/paslang/blob/main/scripts/hashgen.py) writes that unit from
+every program links without `uses` ([§16](Core-Library-and-Network)). [`scripts/hashgen.py`](https://github.com/garacil/paslang/blob/main/scripts/hashgen.py) writes that unit from
 one template: each algorithm in Pascal with its rounds written out (the
 only loop is over the blocks), and for SHA-1, SHA-256, SHA-512 and the
 CRCs a second body in `asm amd64` and `asm arm64` after Go's assembly
@@ -387,4 +433,4 @@ Adding an algorithm is the recipe in [Kernels and -cpu](Kernels).
 
 ---
 
-_[The manual](Manual) · Chapter 13 of 21 · ← [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [14. Reals and the calculation set](Reals-and-the-Calculation-Set) →_
+_[The manual](Manual) · Chapter 14 of 22 · ← [13. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) · [15. Reals and the calculation set](Reals-and-the-Calculation-Set) →_

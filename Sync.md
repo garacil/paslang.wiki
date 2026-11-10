@@ -1,6 +1,6 @@
-# 12. Sync: mutex, rwmutex, waitgroup, cond, once
+# 13. Sync: mutex, rwmutex, waitgroup, cond, once
 
-_[The manual](Manual) · Chapter 12 of 21 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_
+_[The manual](Manual) · Chapter 13 of 22 · ← [12. JSON](JSON) · [14. Strings and hashing](Strings-and-Hashing) →_
 
 [`examples/sync.paslang`](https://github.com/garacil/paslang/blob/main/examples/sync.paslang):
 
@@ -122,8 +122,9 @@ routines. `rwmutex` lets any number of readers in together and one
 writer alone, and a waiting writer stops new readers. `waitgroup`
 counts routines: `Add` before starting them, `Done` in each, `Wait`
 parks until the count is zero. A `Done` that takes the count below
-zero, or an `Unlock` of a mutex nobody holds, stops the program with a
-`paslang:` message and exit status 1. `cond.Wait(mu)` releases the mutex,
+zero stops the program with a `paslang:` message and exit status 1, or
+is an `ERangeError` where a `try` stands ([§19](Runtime-Model)); an `Unlock` of a mutex
+nobody holds always stops it, as in Go. `cond.Wait(mu)` releases the mutex,
 parks until `Signal` wakes one waiter or `Broadcast` wakes all, and
 takes the mutex again before returning, so always test the condition in
 a loop. `once o do stmt` runs the statement the first time and never
@@ -136,10 +137,14 @@ started (an `Add` inside the routine could run after the `Wait`);
 `Done` is `Add(-1)`; `Wait` returns at once when the count is zero and
 parks otherwise. The call that brings the count to zero wakes every
 routine parked in `Wait`, so several may wait on one waitgroup, and a
-waitgroup whose count came back to zero is reused with a new `Add`.
+waitgroup whose count came back to zero is reused with a new `Add`,
+once every `Wait` of the use before has come back, as Go's. Before
+1.2.388 a `Wait` of the new use could come back early, woken by the
+last `Done` of the use before (P585).
 The count going below zero, one `Done` too many, stops the program
-with `paslang: negative waitgroup counter`; the same for a mutex is
-`paslang: unlock of an unlocked mutex`. A `mutex` is not reentrant:
+with `paslang: negative waitgroup counter at line 9` (an `ERangeError`
+where a `try` stands); the same for a mutex is `paslang: unlock of an
+unlocked mutex at line 9`, which no `try` takes. A `mutex` is not reentrant:
 `lock mu do` inside `lock mu do` parks the routine on itself, and with
 nothing else to run the program stops with the deadlock message
 ([§10](Concurrency)). `TryLock` never parks: it takes the mutex when it is free and
@@ -320,8 +325,8 @@ seven eighths of it hold the hint; a larger one makes as many tables of
 1024 slots as hold it at half load. There is no way to fix a size in
 the declaration, as in Go; `New` is the only place, and the map never
 shrinks. `Less` in this example compares the bytes by hand; since
-strings take `<` ([§13](Strings-and-Hashing)), `A < B` gives the same order.
+strings take `<` ([§14](Strings-and-Hashing)), `A < B` gives the same order.
 
 ---
 
-_[The manual](Manual) · Chapter 12 of 21 · ← [11. Maps](Maps-Trees-Heaps-and-the-Store) · [13. Strings and hashing](Strings-and-Hashing) →_
+_[The manual](Manual) · Chapter 13 of 22 · ← [12. JSON](JSON) · [14. Strings and hashing](Strings-and-Hashing) →_

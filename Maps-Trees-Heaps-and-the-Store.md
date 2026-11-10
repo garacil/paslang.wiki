@@ -1,6 +1,6 @@
 # 11. Maps
 
-_[The manual](Manual) · Chapter 11 of 21 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_
+_[The manual](Manual) · Chapter 11 of 22 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. JSON](JSON) →_
 
 [`examples/maps.paslang`](https://github.com/garacil/paslang/blob/main/examples/maps.paslang):
 
@@ -82,12 +82,12 @@ bo is here
 ```
 
 `map[K] of V` is one pointer, `nil` until `New(m)` or `New(m, hint)`
-creates the table; the hint is the number of entries to make room for.
+creates the map; the hint is the number of entries to make room for.
 The key is an ordinal, a string, a pointer or a class, and the value is
 any type, records included. A read of a missing key, or of a `nil` map,
-gives the zero value; a write to a `nil` map stops the program with
-`paslang: nil map` on standard error and exit status 1, as every
-runtime error does. `k in m` tests, `TryGet(m, k, v)` reads with a
+gives the zero value; a write to a `nil` map is a failure of the
+runtime, `paslang: nil map at line 12` on standard error and exit status
+1, or an `EAccessViolation` where a `try` stands ([§19](Runtime-Model)). `k in m` tests, `TryGet(m, k, v)` reads with a
 Boolean into a `v` of type `V`, `Delete(m, k)` removes, `Clear(m)`
 empties, `Length(m)` counts. `for k in m do` and `for k, v in m do` walk
 the entries in no particular order; deleting the current key or
@@ -125,14 +125,20 @@ in another unit too; a `nil` goes into any map.
 
 The map is the Swiss table of Go's runtime: groups of eight slots with
 a control byte per slot, quadratic probing and a load of 7/8, in a
-directory of tables of at most 1024 slots each (1.0.59). A table doubles
+directory of tables of at most 1024 slots each (1.0.59). A map of up to
+eight keys is one group and nothing else, as Go's small map (1.1.139):
+its group comes with its first key, its eight control bytes are read at
+once with no probe, and its ninth key moves it into a table of sixteen
+slots; a `map[string] of Integer` takes 32 bytes empty and 240 with one
+to eight keys, where Go takes 48 and 256. A table doubles
 until it has 1024 slots and then splits in two, so a growing map never
 holds an old and a new copy of all of itself at once. Keys hash with
 XXH3 (1.0.64): a string's bytes as `XxHash3` hashes them, an eight-byte
 key through XXH3's path for 4 to 8 bytes, in line. Every map has a seed
-of its own, drawn from one `getrandom` per process, so the order differs
-between runs and between two maps. A map is not safe for two routines
-writing at once; the runtime stops the program with
+of its own, mixed from one `getrandom` key per process and a count taken
+atomically, so the order differs between runs and between two maps, even
+two that two routines make at the same moment. A map is not safe for
+two routines writing at once; the runtime stops the program with
 `paslang: concurrent map writes` when it catches that. Use a mutex.
 
 ## Trees: the ordered map and set
@@ -203,7 +209,7 @@ begin
   WriteLn(Hex(Md5('abc')), ' ', Crc32('abc'), ' ', Crc32c('abc'));
   WriteLn(Hex(HmacSha256('key', 'The quick brown fox jumps over the lazy dog')));
 
-  db := StoreOpen('/tmp/paslang-trees-example');
+  db := StoreOpen(ParamStr(0) + '.store');   { beside the program }
   StorePut(db, 'greeting', 'hello');
   StorePut(db, 'count', '3');
   StoreDelete(db, 'count');
@@ -238,7 +244,8 @@ The order words: `Low(t)` and `High(t)` are the first and the last
 key; `Succ(t, k)` and `Pred(t, k)` the key after and before `k`
 (`k` need not be in the tree); `Floor(t, k)` the greatest key not above
 `k` and `Ceil(t, k)` the least not below. When there is none the
-program stops (`paslang: empty tree`, `paslang: tree succ`, …), so ask
+program stops (`paslang: empty tree at line 9`, `paslang: tree succ at
+line 9`, …) or, where a `try` stands, takes an `ERangeError` (§19); ask
 `Length`, `in` or `Rank` first. `Rank(t, k)` is how many keys lie
 below `k`, `KeyAt(t, i)` the key of rank `i` (from 0), both counted
 from the nodes, not walked. `PopLow(t, k, v)` and `PopHigh(t, k, v)`
@@ -262,21 +269,23 @@ writing at once, or a walk during a write, stop it too.
 `heap of T` is a binary min-heap (Go's `container/heap` on an array):
 `New(h)`, `Push(h, x)`, `Pop(h, x)` takes the least element into `x`
 and says whether there was one, `Pop(h)` gives it and `Low(h)` shows it
-(an empty heap stops the program with `paslang: empty heap`), and
+(an empty heap stops the program with `paslang: empty heap at line 9`,
+an `ERangeError` where a `try` stands, [§19](Runtime-Model)), and
 `Length(h)` counts. `T` is an ordinal, a `string`, a `Double` or a
 `Single` (a `Quad` is refused).
 
 The order of the heap is the `<` of `T`: an ordinal as a signed number,
-a `string` byte by byte as [§13](Strings-and-Hashing) has it, so `''` comes first and `'B'`
+a `string` byte by byte as [§14](Strings-and-Hashing) has it, so `''` comes first and `'B'`
 before `'a'`, and a real by value, `-0.0` and `0.0` being equal. A
 push or a pop moves one element up or down the tree of the array,
 about `Log2(n)` compares; the array starts with room for 16 elements
 and doubles when it is full. `Length(h)` of a `nil` heap is 0 and
 `Pop(h, x)` of one is `False`, but `Push` on a `nil` heap stops the
-program with `paslang: nil heap`: `New(h)` first. A heap kept at `k`
+program with `paslang: nil heap at line 9` (an `EAccessViolation` where
+a `try` stands): `New(h)` first. A heap kept at `k`
 elements, one `Pop` after every `Push` past `k`, holds the `k` largest
 seen so far, the least of them at `Low(h)`; [`examples/sorting.paslang`](https://github.com/garacil/paslang/blob/main/examples/sorting.paslang)
-([§16](Clock-Chance-and-Order)) uses one as a priority queue of strings and one as a top three.
+([§17](Clock-Chance-and-Order)) uses one as a priority queue of strings and one as a top three.
 
 ## The store
 
@@ -301,15 +310,16 @@ first.
 ```pascal
 { The store: a key-value database in two files, the table and its log.
   A put or a delete goes to the log first; StoreAbandon closes the files
-  as a crash would leave them, and the next open replays the log. }
+  as a crash would leave them, and the next open replays the log. A
+  json document is stored as its text, and the SHA-256 of its canonical
+  form names it, whatever its spaces and the order of its members. }
 program kvstore;
 
-const
-  Path = '/tmp/paslang-kvstore-example';
-
 var
+  Path: string;
   db: store;
   i: Integer;
+  doc: json;
 
 { unlink(2) is 87 on amd64; arm64 has only unlinkat(2), 35. }
 procedure Remove(const Name: string);
@@ -324,6 +334,7 @@ begin
 end;
 
 begin
+  Path := ParamStr(0) + '.kv';           { beside the program: two runs apart }
   Remove(Path);                          { start clean }
   Remove(Path + '.wal');
   db := StoreOpen(Path);                 { makes the table and the log }
@@ -346,6 +357,16 @@ begin
   StoreClose(db);
   db := StoreOpen(Path);
   WriteLn('key1' in db, ' ', StoreGet(db, 'key4'));   { 0 value 4 }
+  StorePut(db, 'doc1', '{"b": [1, 2.50], "a": "x", "c": {"z": null, "y": true}}');
+  StorePut(db, 'doc2', JsonEncode(JsonParse('{"a":"x","c":{"y":true,"z":null},"b":[1,2.5]}')));
+  StoreClose(db);
+  db := StoreOpen(Path);
+  for i := 1 to 2 do
+  begin
+    doc := JsonParse(StoreGet(db, 'doc' + Chr(Ord('0') + i)));   { the text read back, a document again }
+    WriteLn(Hex(Sha256(JsonEncode(doc, JsonCanonical))));      { RFC 8785: the same for both }
+  end;
+  WriteLn(JsonEncode(doc, JsonCanonical));   { its members in order, 2.50 as 2.5 }
   StoreClose(db);
   Remove(Path);                          { so the next run starts clean too }
   Remove(Path + '.wal');
@@ -360,6 +381,9 @@ three 1 0
 value 1 three 0
 value 6 1 0
 0 value 4
+27cb2199c3cb261001e8560a8d7b4c4d25daf66481fd0271c60c618aadd57bc4
+27cb2199c3cb261001e8560a8d7b4c4d25daf66481fd0271c60c618aadd57bc4
+{"a":"x","b":[1,2.5],"c":{"y":true,"z":null}}
 ```
 
 The two files: `path` is the table, which begins with a header page of
@@ -392,8 +416,9 @@ is a `tree[string] of string` and holds copies of the strings given.
 An empty value is a value: `'empty' in db` is `True` while `StoreGet`
 gives `''` for it and for a missing key alike. The store takes no lock
 of its own; two routines that use one at once must hold a mutex
-([§12](Sync)). `StorePut` and `StoreDelete` on a `store` that was never
-opened stop the program with `paslang: nil store` (a `StoreGet` gives
+([§13](Sync)). `StorePut` and `StoreDelete` on a `store` that was never
+opened stop the program with `paslang: nil store at line 9`, an
+`EAccessViolation` where a `try` stands (a `StoreGet` gives
 `''` and `k in db` `False`); a path that cannot be made stops it with
 `paslang: store open <path>`, and a file that is not a table with
 `paslang: store magic <path>`, leaving it as it was (an empty file is
@@ -403,4 +428,4 @@ closes it.
 
 ---
 
-_[The manual](Manual) · Chapter 11 of 21 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. Sync: mutex, rwmutex, waitgroup, cond, once](Sync) →_
+_[The manual](Manual) · Chapter 11 of 22 · ← [10. Routines that run concurrently: pas, channels, select](Concurrency) · [12. JSON](JSON) →_

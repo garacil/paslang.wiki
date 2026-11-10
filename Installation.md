@@ -3,36 +3,24 @@
 _[Home](Home) · [Getting started](Getting-Started) · [Command reference](Command-Reference)_
 
 paslang runs on GNU/Linux, kernel 6.13 or newer, on amd64 (x86-64) or arm64
-(AArch64). A program it compiles is a static executable that needs no libc and
-nothing else at run time.
+(AArch64). It produces statically linked Linux executables with direct system
+calls.
 
 ## From a binary package
 
-The [release 1.1.90](https://github.com/garacil/paslang/releases/tag/v1.1.90) has, for amd64 and arm64, a package for each family of
-distributions and a relocatable archive:
+The release carries a baseline compiler and debugger for each architecture.
+[Release 1.2.394](https://github.com/garacil/paslang/releases/tag/v1.2.394)
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | `paslang_1.1.90-1_amd64.deb` (2.0 MB) | `paslang_1.1.90-1_arm64.deb` (1.5 MB) |
-| Fedora, RHEL, openSUSE | `paslang-1.1.90-1.x86_64.rpm` (2.2 MB) | `paslang-1.1.90-1.aarch64.rpm` (1.8 MB) |
-| Arch | `paslang-1.1.90-1-x86_64.pkg.tar.zst` (4.2 MB) | `paslang-1.1.90-1-aarch64.pkg.tar.zst` (3.0 MB) |
-| Slackware | `paslang-1.1.90-x86_64-1.tgz` (4.6 MB) | `paslang-1.1.90-aarch64-1.tgz` (3.2 MB) |
-| Any, unpacked anywhere | `paslang-1.1.90-linux-amd64.tar.gz` (4.6 MB) | `paslang-1.1.90-linux-arm64.tar.gz` (3.3 MB) |
+| Debian, Ubuntu | [`paslang_1.2.394-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang_1.2.394-1_amd64.deb) (14.3 MB) | [`paslang_1.2.394-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang_1.2.394-1_arm64.deb) (7.7 MB) |
+| Fedora, RHEL, openSUSE | [`paslang-1.2.394-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-1.x86_64.rpm) (16.3 MB) | [`paslang-1.2.394-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-1.aarch64.rpm) (9.0 MB) |
+| Arch | [`paslang-1.2.394-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-1-x86_64.pkg.tar.zst) (21.3 MB) | [`paslang-1.2.394-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-1-aarch64.pkg.tar.zst) (11.9 MB) |
+| Slackware | [`paslang-1.2.394-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-x86_64-1.tgz) (23.9 MB) | [`paslang-1.2.394-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-aarch64-1.tgz) (13.3 MB) |
+| Any, unpacked anywhere | [`paslang-1.2.394-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-linux-amd64.tar.gz) (24.2 MB) | [`paslang-1.2.394-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.394/paslang-1.2.394-linux-arm64.tar.gz) (13.5 MB) |
 
-Check what you downloaded against `SHA256SUMS`, published with them:
-
-```
-be2c6865a0cb71297b4aa900364c42563d7e55f978b7b82a85b0b0f3efab2798  paslang-1.1.90-1-aarch64.pkg.tar.zst
-8fba7314ad5cad7b0afd3d6ac4d0c340ddfd2219cb22440282c1a5d9141fe0c5  paslang-1.1.90-1-x86_64.pkg.tar.zst
-66235e0c66b36a808763738c185976e48e6d9b204360fe613aa6da5162b1413f  paslang-1.1.90-1.aarch64.rpm
-5e1cc983786c81a6c9341f9806d32f8d64b47aff9f1a0647bb2e041900adaedd  paslang-1.1.90-1.x86_64.rpm
-bd7e684f450c8470e204b2464254e2a6c2dc35e74a53e38e4055722f59e18331  paslang-1.1.90-aarch64-1.tgz
-33a38abf1b5deed74be24288777e1ea491714b65303e666bdcc86ac477b70dae  paslang-1.1.90-linux-amd64.tar.gz
-bf8a4bd6446ff48d12aa417989571bfcae6b0a6db654d7a4587f5dbfc14bfa12  paslang-1.1.90-linux-arm64.tar.gz
-7041ad37d4836e0b1f6284ea0f33a700dd44b962118b2dfca230b8b2dd3be2ca  paslang-1.1.90-x86_64-1.tgz
-89eaed87a67c41a19b0605875394ecf441c7e605cecd893d70e578a269626531  paslang_1.1.90-1_amd64.deb
-4bca84e7a967e640e875fc1936450bd10e7d5e6e8a7a647f9df928c1e745f078  paslang_1.1.90-1_arm64.deb
-```
+Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.2.394/SHA256SUMS) into the same directory as the
+packages to verify.
 
 ```
 sha256sum -c SHA256SUMS --ignore-missing
@@ -41,16 +29,17 @@ sha256sum -c SHA256SUMS --ignore-missing
 ### Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch, Slackware
 
 ```
-sudo apt install ./paslang_1.1.90-1_amd64.deb              # Debian, Ubuntu
-sudo dnf install ./paslang-1.1.90-1.x86_64.rpm             # Fedora, RHEL
-sudo zypper install ./paslang-1.1.90-1.x86_64.rpm          # openSUSE
-sudo pacman -U paslang-1.1.90-1-x86_64.pkg.tar.zst         # Arch
-sudo installpkg paslang-1.1.90-x86_64-1.tgz                # Slackware
+sudo apt install ./paslang_1.2.394-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.2.394-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.2.394-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.2.394-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.2.394-x86_64-1.tgz                # Slackware
 paslangc -v
 ```
 
-On arm64, take the `arm64`, `aarch64` file of the same row. Each package pulls in
-GNU binutils (`as` and `ld`, which the compiler needs) and installs:
+On arm64, take the `arm64` or `aarch64` file of the same row. The
+compiler needs GNU binutils for `as` and `ld`. On Slackware, install
+binutils separately if needed.
 
 | Path | What |
 |---|---|
@@ -61,14 +50,14 @@ GNU binutils (`as` and `ld`, which the compiler needs) and installs:
 | `/usr/share/doc/paslang/` | the README, AUTHORS, the licenses, the manual, the design chapters and the manual as one HTML page |
 | `/usr/share/paslang/examples/` | the example programs with their expected output |
 
-The package managers remove it the usual way: `sudo apt remove paslang`,
+To uninstall, use `sudo apt remove paslang`,
 `sudo dnf remove paslang`, `sudo pacman -R paslang`, `sudo removepkg paslang`.
 
 ### The archive, anywhere
 
 ```
-tar xzf paslang-1.1.90-linux-amd64.tar.gz
-export PATH=$PWD/paslang-1.1.90-linux-amd64/bin:$PATH
+tar xzf paslang-1.2.394-linux-amd64.tar.gz
+export PATH=$PWD/paslang-1.2.394-linux-amd64/bin:$PATH
 paslangc -v
 ```
 
@@ -79,8 +68,8 @@ It needs GNU `as` and `ld` on the machine (`binutils`).
 
 ### Compiling for arm64 on amd64
 
-`paslangc -target arm64` uses `aarch64-linux-gnu-as` and `aarch64-linux-gnu-ld`:
-install `binutils-aarch64-linux-gnu` (Debian, Ubuntu, Fedora) or
+`paslangc -target arm64` uses `aarch64-linux-gnu-as` and `aarch64-linux-gnu-ld`.
+Install `binutils-aarch64-linux-gnu` (Debian, Ubuntu) or
 `aarch64-linux-gnu-binutils` (Arch). On an arm64 machine the compiler uses the
 machine's own binutils.
 
@@ -98,7 +87,7 @@ paslangc -o hello hello.paslang
 ./hello
 ```
 
-To debug it, compile with `-debug` and run it into the debugger's console:
+Compile with `-debug` to use the debugger's console.
 
 ```
 paslangc -debug -o hello hello.paslang
@@ -109,43 +98,67 @@ paslangc -debug -o hello hello.paslang
 
 ## From the sources
 
-Building paslang from source needs:
-
-- the Free Pascal compiler (`fpc`), which builds the first compiler once; paslang
-  then compiles itself,
-- GNU binutils (`as`, `ld`) and, on an amd64 machine, `aarch64-linux-gnu-as` and
-  `aarch64-linux-gnu-ld` (`make` builds the arm64 units too),
-- Python 3,
-- for `make check`: `gdb`, and `qemu-aarch64-static` 11.1 in `/usr/bin` (the arm64
-  tests run under a copy that `scripts/patch-qemu-madv102.py` patches so
-  `MADV_GUARD_INSTALL` succeeds), and `Xvfb` if present for the X11 tests,
-- for the benchmarks, Go.
-
-```
+```sh
 git clone https://github.com/garacil/paslang.git
 cd paslang
-./configure            # --prefix=/usr/local by default
-make
-make check
-sudo make install
 ```
+
+paslang runs on GNU/Linux, kernel 6.13 or newer, on amd64 or arm64.
+Build with GNU Make and GNU binutils (`/usr/bin/as` and `/usr/bin/ld`).
+`make` starts with a compatible paslangc in the configured `bindir` or
+`bin/`. The Makefile's `BOOT_MIN` currently requires 1.1.156 or later.
+On a fresh machine, Python 3 unpacks the assembly seed for that
+architecture from `bootstrap/`. GNU `as` and `ld` turn it into a
+bootstrap compiler. That compiler builds the current sources, then the
+result rebuilds itself.
+
+`./configure` selects the host's units. On amd64,
+`./configure --enable-arm64` adds the arm64 units for
+`paslangc -target arm64`. Cross-compilation needs
+`aarch64-linux-gnu-as` and `aarch64-linux-gnu-ld` in `/usr/bin`
+(`binutils-aarch64-linux-gnu` on Debian, `aarch64-linux-gnu-binutils` on
+Arch).
+
+```sh
+./configure
+make all
+sudo make -o all install
+make installcheck
+```
+
+`make all` builds `bin/paslangc`, `bin/pasdbg` and the selected units.
+After that build, `-o all` lets the install step reuse its outputs.
+The default prefix is `/usr/local`. Use `./configure --prefix=...`
+to choose another prefix. A prefix you can write to needs no `sudo`.
+
+For the full two-target checks on amd64, install the cross binutils,
+Python 3, `gdb`, `cc` and Go for the test helpers and oracles.
+QEMU's build also uses `meson`, `ninja` and GLib development headers.
+`make check` fetches the pinned QEMU source archive, verifies its
+SHA-256 and applies the patches in [`scripts/qemu/`](https://github.com/garacil/paslang/tree/main/scripts/qemu). It uses `Xvfb`
+for X11 tests when available.
+
+```sh
+./configure --enable-arm64
+make all
+make check
+```
+
+`make check` runs the golden programs, manual examples, server self-tests,
+compiler self-reproduction and arm64 checks under QEMU.
 
 | Target | What it does |
 |---|---|
-| `make` | builds `bin/paslangc`, `bin/pasdbg`, and the core and library units for both machines |
-| `make check` | every test program, every example of the manual, the servers' self-tests, the compiler rebuilding itself, and the arm64 build under qemu |
-| `make install` | puts `paslangc` and `pasdbg` in `$(prefix)/bin` and the units in `$(prefix)/lib/paslang` |
-| `make installcheck` | compiles and runs programs with the installed compiler |
+| `make self` | compares assembly from successive self-hosted compilers |
 | `make uninstall` | removes them |
 | `make package` | writes the two release archives under `build/pkg` |
 | `make distpkg` | writes the Debian, RPM, Arch and Slackware packages for both machines under `build/pkg/dist` (needs `dpkg-deb`, `rpmbuild` and `makepkg`) |
-| `make release-assets` | gathers the archives and the packages, with `SHA256SUMS`, in `build/pkg/release`: what a release uploads |
-| `make check-release` | builds the assets, checks all ten package formats and exact compiler/debugger/manual contents, then runs the examples and actual debugger protocol with both relocated baseline tools, including Cortex-A53 without LSE (needs `bsdtar` and `rpm2cpio` as well as the packaging tools) |
-| `make manual` | writes `docs/manual/index.html`, the manual and the design chapters as one page |
+| `make check-release` | builds and checks all ten assets and `SHA256SUMS` in `build/pkg/release`, using the patched QEMU from `make check` |
+| `make manual` | writes the manual, SQLite guide and design chapters as one HTML page |
 | `make bench`, `make bench-rounds`, `make bench-servers` | the [benchmarks against Go](Benchmarks) |
 | `make hello` | builds and runs the first program |
 | `make clean`, `make distclean` | removes what the build made |
 
-`paslangc` is written in paslang: the first build compiles it with Free Pascal from
-the same sources, then paslang compiles itself, and the compiler that is installed
-is the one paslang built.
+Run the packaging targets on amd64 with `--enable-arm64`. See the
+[README](https://github.com/garacil/paslang/blob/main/README.md#binary-packages)
+for the packaging tools and validation details.

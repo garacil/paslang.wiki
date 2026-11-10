@@ -1,10 +1,10 @@
 # paslang
 
-**A new Pascal on a Go-shaped engine.** The syntax and the essence stay Pascal;
-underneath, thousands of lightweight routines run on a few operating-system threads,
-stacks grow on demand, and I/O parks a routine instead of blocking a thread. The
-compiler, the runtime and the library are written in paslang itself and emit native
-code for GNU/Linux on amd64 and arm64, with no libc and no C runtime.
+**A new Pascal on a Go-shaped engine.** Lightweight pasroutines share OS threads,
+grow their stacks on demand and park while waiting for pollable I/O. Blocking
+kernel calls release scheduler capacity so other pasroutines can run. The
+self-hosted compiler emits native Linux executables for amd64 and arm64,
+with a garbage collector and direct system calls.
 
 ```paslang
 program hello;
@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.1.90](https://github.com/garacil/paslang/releases/tag/v1.1.90)** · **[Installation](Installation)** ·
+**[Download release 1.2.394](https://github.com/garacil/paslang/releases/tag/v1.2.394)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -29,9 +29,12 @@ end.
 - **Strings and hashing.** Unbounded UTF-8 strings, and `Sha256`, `Sha1`, `Sha512`,
   `Sha3_256`, `Md5`, the HMACs, `Crc32`, `Crc32c`, `XxHash3` and more, each on the
   processor's own instructions where it has them. ([Strings and hashing](Strings-and-Hashing))
-- **The network.** TCP and UDP over both address families, Unix-domain sockets, a
-  resolver and DNS messages, all on parked routines: a server of tens of thousands of
-  connections is that many small stacks. ([Core library and network](Core-Library-and-Network))
+- **JSON.** Immutable documents, typed encoding and decoding, checked constants,
+  patching and streaming. [JSON](JSON)
+- **Networking and mail.** TCP, UDP, Unix-domain sockets, DNS, HTTP, TLS clients,
+  SMTP, IMAP and MIME. [Core library and network](Core-Library-and-Network)
+- **SQLite and document formats.** SQLite database files, rollback journals and WAL,
+  XML, ZIP, XLSX and PDF. [SQLite guide](SQLite)
 - **The processor chosen at compile time.** `-cpu` picks the instructions; a word with
   a kernel has a body for the processor's extensions and a plain one, and nothing is
   tested at run time. ([Kernels](Kernels))
@@ -61,16 +64,11 @@ end.
 The examples include HTTP, DNS, FTP, NTP, WebSocket, chat, terminal and proxy servers,
 each with a self-test of thousands of clients in one process. ([Examples](Examples))
 
-## Speed
+## Benchmarks
 
-paslang's time over Go's for the same program on the same machine, the median of
-forty alternating rounds ([details](Benchmarks)):
-
-| Channels | Hash map | Narrow integers | Pointers | Routines | String map | Strings | Ordered tree | Loop | Rotations | SHA and CRC |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 0.31 | 0.79 | 0.80 | 0.89 | 0.90 | 0.92 | 0.94 | 0.95 | 1.00 | 1.01 | 1.01 |
-
-HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
+The goal is to beat Go and Rust on equal workloads while preserving correctness
+and safety. The benchmark page records September 2026 comparisons with Go and
+how to measure a current checkout. [Benchmarks](Benchmarks)
 
 ## The manual
 
@@ -85,19 +83,21 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 9. [Errors: raise, try, finally](Errors)
 10. [Routines that run concurrently: pas, channels, select](Concurrency)
 11. [Maps](Maps-Trees-Heaps-and-the-Store)
-12. [Sync: mutex, rwmutex, waitgroup, cond, once](Sync)
-13. [Strings and hashing](Strings-and-Hashing)
-14. [Reals and the calculation set](Reals-and-the-Calculation-Set)
-15. [The core library and pasnet](Core-Library-and-Network)
-16. [The clock, chance and order](Clock-Chance-and-Order)
-17. [SysUtils](SysUtils)
-18. [The runtime model](Runtime-Model)
-19. [Limits and differences from other Pascals](Limits-and-Differences)
-20. [Reserved words](Reserved-Words)
-21. [Command reference](Command-Reference)
+12. [JSON](JSON)
+13. [Sync: mutex, rwmutex, waitgroup, cond, once](Sync)
+14. [Strings and hashing](Strings-and-Hashing)
+15. [Reals and the calculation set](Reals-and-the-Calculation-Set)
+16. [The core library and pasnet](Core-Library-and-Network)
+17. [The clock, chance and order](Clock-Chance-and-Order)
+18. [SysUtils](SysUtils)
+19. [The runtime model](Runtime-Model)
+20. [Limits and differences from other Pascals](Limits-and-Differences)
+21. [Reserved words](Reserved-Words)
+22. [Command reference](Command-Reference)
 
 ## Design and reference
 
+- [SQLite in paslang](SQLite)
 - [Types and the ABI](Types-and-the-ABI)
 - [The heap and the collector](The-Heap-and-the-Collector)
 - [Quad: IEEE binary128](Quad)
@@ -106,7 +106,7 @@ HTTP and terminal servers with 10,000 clients take 0.57 and 0.55 of Go's time.
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.1.90](Release-1.1.90)
+- [Release 1.2.394](Release-1.2.394)
 - [License](License)
 
 ## Author

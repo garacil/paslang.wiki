@@ -1,6 +1,6 @@
 # 6. Records, pointers, arrays and slices
 
-_[The manual](Manual) · Chapter 6 of 21 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
+_[The manual](Manual) · Chapter 6 of 22 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
 
 [`examples/records.paslang`](https://github.com/garacil/paslang/blob/main/examples/records.paslang):
 
@@ -81,17 +81,41 @@ pointed-to type and `GetMem(p, n)` allocates `n` bytes (`GetMem(p, n, 0)`
 for bytes that hold no pointer). As a function, `GetMem(n)` and
 `GetMem(n, 0)` give the new block as a `^Integer`, to be seen through
 any view: `q := PByte(GetMem(64, 0))`. `FreeMem(p)` does nothing, the
-collector gives back what nothing reaches. `Move(a, b, n)` copies `n` bytes
+collector gives back what nothing reaches. `safe` code refuses `GetMem`
+and `FreeMem`: use typed `New`, whose size and pointer map come from the
+pointed-to type. `Move(a, b, n)` copies `n` bytes
 between two variables; to copy through pointers write `Move(p^, q^, n)`.
 `FillChar(x, n, v)` writes the byte (or `Char`) `v` `n` times from `x`
-on. `CompareByte(a, b, n)` is the difference of the first bytes of `a`
+on, by `rep stosb` on amd64 and 32 bytes a store on arm64 (1.1.122,
+P272), zeros by DC ZVA when `-cpu` names an Arm core (1.1.123, P273).
+A constant `n` up to 128 is stores in line, and so is `Move` of a
+constant count up to 128, which reads every byte before it writes one,
+so an overlap still copies right (1.1.155, P304); with AVX (`-cpu v3`,
+or a processor that has it) up to 256, in 32-byte words and a
+`vzeroupper` after a copy, and on arm64 two 16-byte words side by side
+are one `ldp` or `stp` of Q registers (1.1.224). A record, a static
+array or a set of 32 bytes assigned, `a := b`, is that `Move` of its
+size, the strings it holds marked shared after it, and `x :=
+Default(T)` is that `FillChar` of zeros, in line up to 256 bytes into a
+variable, into any place with AVX (1.1.219, P370; 1.1.224): `b := a` of 40 bytes is six moves
+(four and a `vzeroupper` with AVX), where it
+tested the source's address for a zero value and called `rt_memcpy`. A
+block read or written through `nil` stops with `nil pointer
+dereference` and its line, as a word does (it gave zeros). `CompareByte(a, b, n)` is the difference of the first bytes of `a`
 and `b` that differ, 0 when their `n` bytes are equal, and `IndexByte(x,
 n, v)` the place from 0 of the byte `v` among the first `n` of `x`, -1
 when it is not there: Free Pascal's System words, on the processor's
-vectors (AVX2, SSE2, NEON; [Kernels and -cpu](Kernels)). A count not above 0
-reads nothing, where Free Pascal reads without an end (1.1.22, P147).
+vectors (AVX2, SSE2, NEON; [Kernels and -cpu](Kernels)), at most 64 KiB a call to
+the kernel, so a routine comparing or searching a long run can be
+stopped between two (1.1.120, P270). A count not above 0 reads nothing,
+where Free Pascal reads without an end (1.1.22, P147).
 `Low`, `High` and `Length` work on static arrays, slices and
-strings: a string's `Low` is 1, its first index, and its `High` its
+strings (of a variable, a field or an element, the length's word is
+read alone, and `(i < 0) or (i > High(a))`, its kin with `>=
+Length(a)` and their negations, for a slice `a` and an `Integer` `i`,
+are one compare without sign and one branch, 1.1.226; an element of
+such a slice is worked out from its pointer and length alone, its
+capacity not read, 1.1.279): a string's `Low` is 1, its first index, and its `High` its
 length (1.0.136; `Low` gave 0). `Length` also counts the entries of a
 map, a tree or a heap and is 1 for a `Char`, and `Low(h)` of a heap is
 its least element ([§11](Maps-Trees-Heaps-and-the-Store)). `High(x)` and `Low(x)` of an ordinal value are its
@@ -153,7 +177,7 @@ end;
 `v.LengthSquared` is 25. `v.Create(6, 8)` instead runs the constructor
 on `v` itself, keeping any field it does not assign. Calling another
 constructor from a constructor also uses that same `Self`, including
-its string fields ([§19](Limits-and-Differences)). A method on a function result works on that
+its string fields ([§20](Limits-and-Differences)). A method on a function result works on that
 value; on a variable it changes the variable. A `class` method in a
 record must be `static`, has no `Self`, and can be called as
 `TVector.Zero` or `v.Zero`. A property reads or writes a field, or goes
@@ -194,6 +218,19 @@ a leaf. Reassigning `m` does not change the saved container. A missing
 entry reads as a zero record without inserting it; writing a member
 inserts it. A closure keeps the saved container, key and indexes
 ([`testdata/withmap.paslang`](https://github.com/garacil/paslang/blob/main/testdata/withmap.paslang)).
+
+`with o do`, `o` an object, reaches what `o.Name` reaches: its fields,
+properties and methods, its class's and its ancestors', its class
+variables and class methods, `ClassName` and `Free`. A method with
+parameters named without `(` is its method value, and `@Get` is a
+function's. The reference is worked out once, into a hidden variable:
+changing `o` inside does not change the object reached, and `with
+TBox.Create do try ... finally Free end` frees the object it made. The
+object's names hide a local's, a global's and, in a method, `Self`'s; a
+member the code there may not use (strict private, or private to
+another unit) is refused, not passed over. `with` takes a record or an
+object, and on another type it is refused where the reference starts
+([`testdata/withobj.paslang`](https://github.com/garacil/paslang/blob/main/testdata/withobj.paslang)).
 
 Every concrete method declared here needs an implementation in the
 program or the unit's implementation section, even if never called.
@@ -251,7 +288,15 @@ concurrent callers would need an atomic counter or a mutex.
 
 `Append(s, a, b)` is `s` with `a` and `b` after its elements, a slice of
 `s`'s type, as Go's `append` (1.0.132); `Append(s, u)` with `u` of `s`'s
-type adds `u`'s elements, `s`'s own too. `Cap(s)` is its capacity. A
+type adds `u`'s elements, `s`'s own too. `Cap(s)` is its capacity: a
+`SetLength` to a new length takes exactly that many, a grow with room to
+spare as many as the block it takes holds, as Go's, and a shrink leaves
+the capacity at the new length (1.1.141). `SetLength(s, 0)` leaves `s`
+`nil` and lets its block go, as Pascal's `SetLength` and Go's `s = nil`
+do (1.1.249: the slice kept its data pointer, so the whole block lived
+until the variable died); `[]` and an `Append` of nothing to an empty
+slice are `nil` too, and an `Append` of nothing gives the slice as it
+was, as Go's `append(s)`. A
 list in brackets where a slice goes is a new slice of it: `u := [10,
 20, 30]`, `Total([1, 2, 3])`, `g := Append(g, [1, 2])`; `[]` is empty.
 So `Append(s, [a, b])` adds `a` and `b` (1.0.136; the list went in as
@@ -389,7 +434,13 @@ itself uses its own.
   result only (`q := PDWord(p) + 1`) or for good (`Inc(PDWord(p))`,
   `Inc(PWord(p), 3)`, `p := PByte(p) + 1`). `q - r` of two pointers of
   one type is the elements between them (two types need one view);
-  `=`, `<>`, `<` and `>` compare addresses.
+  `=`, `<>`, `<` and `>` compare addresses. `@p[i]` is that element's
+  address, one instruction from the registers that hold `p` and `i`
+  in a loop, a `lea` on amd64 and an `add` of the shifted register on
+  arm64, and a load or a store through it, `PInt64(@p[i])^`, takes
+  them itself (1.1.242, P385); the value stored goes from the register
+  it was worked out in, with no push while the place is named
+  (1.1.243, P386).
 
 [`examples/pointers.paslang`](https://github.com/garacil/paslang/blob/main/examples/pointers.paslang):
 
@@ -463,6 +514,32 @@ string is a copy, `Copy(s, i, j - i + 1)`. `MemBase(p)`, `MemSize(p)`
 and `MemEnd(p)` are the object an address is in (a heap block, the
 routine's stack, the globals; 0 when none), to check by hand.
 
+`PasStrView(p, n)` is the `n` bytes at `p` as a string, with no copy,
+Go's `unsafe.String`: a view, for text that lies in a block the program
+has filled and never writes again (a file read whole, a parsed
+document). The byte before `p` must be in the same block and have bit 0
+set, the mark of characters another string shares: no store writes it,
+any number of routines read the view at once, a write through the view
+copies the characters first, and the view keeps its whole block alive.
+`n = 0` gives `''`; a length below 0, a nil `p` with a length, a range
+past the end of the address space, and a byte before `p` without the mark
+stop the program
+(`paslang: string view over bytes not marked shared`). A range whose
+last byte is the address space's last address passes the range check; the
+bytes and their preceding shared mark must still lie in the promised
+block. Nothing checks
+that the bytes are not changed later through a pointer; that is the
+program's promise, as in Go.
+
+```pascal
+b := PByte(GetMem(6, 0));
+b[0] := 1;                                   { the shared mark }
+b[1] := Byte('h'); b[2] := Byte('e'); b[3] := Byte('l'); b[4] := Byte('l'); b[5] := Byte('o');
+s := PasStrView(b + 1, 5);                   { 'hello', no copy }
+t := s;                                      { shared, the mark already set }
+s[1] := 'j';                                 { s is 'jello', t 'hello', b unchanged }
+```
+
 A pointer one past the end of a heap block is allowed (a walk may end
 there), but it points where the next block starts, so it does not keep
 its own block alive: while such a pointer is in use, keep a pointer to
@@ -501,9 +578,9 @@ does. The option is chosen per unit (its `.pi` says `CHECKPTR`). The
 last object found is kept in the routine's record, so a loop that only
 walks a pointer takes about 11 times its time, a list walk about 5 and
 code without pointers the same (`make bench` measures it on `b8ptr`);
-without the option no check is emitted at all. `safe` code ([§20](Reserved-Words)) has no
+without the option no check is emitted at all. `safe` code ([§21](Reserved-Words)) has no
 raw pointer work to check.
 
 ---
 
-_[The manual](Manual) · Chapter 6 of 21 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_
+_[The manual](Manual) · Chapter 6 of 22 · ← [5. Routines](Routines) · [7. Classes and interfaces](Classes-and-Interfaces) →_

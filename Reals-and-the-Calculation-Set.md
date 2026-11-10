@@ -1,6 +1,6 @@
-# 14. Reals and the calculation set
+# 15. Reals and the calculation set
 
-_[The manual](Manual) · Chapter 14 of 21 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_
+_[The manual](Manual) · Chapter 15 of 22 · ← [14. Strings and hashing](Strings-and-Hashing) · [16. The core library and pasnet](Core-Library-and-Network) →_
 
 [`examples/maths.paslang`](https://github.com/garacil/paslang/blob/main/examples/maths.paslang):
 
@@ -49,7 +49,34 @@ A value outside a routine's domain stops the program with a message and
 its line, `paslang: sqrt domain at line 4`, rather than returning NaN;
 the last column names the message. A result too big for a `Double` is
 an infinity (`Exp(1000)` is `+Inf`), not a stop. There is no `Random`;
-`pasrand` has random numbers ([§16](Clock-Chance-and-Order)).
+`pasrand` has random numbers ([§17](Clock-Chance-and-Order)).
+
+`Sin`, `Cos`, `Exp`, `Ln` and `ArcTan` are computed as Go's `math` package
+computes them (the core unit `pasmath`, P538): `Exp`, `Ln` and `ArcTan`
+come within one unit in the last place of the correctly rounded value on
+every argument tried (50,000 to 60,000 of each, against Python's `math`),
+and so do `Sin` and `Cos` for an argument of magnitude below 2^29, about
+5.4e8 (90,000 sines and 70,000 cosines tried below it). Past 2^29 the
+reduction is
+Go's Payne and Hanek, and a result near a zero of the function can be some
+hundreds of units off (the worst seen is 1813). The series these
+replaced were off by sixteen units or more for half of the sines and
+cosines tried, by 701 units for `Exp(-689)`, by fifteen million for
+`Ln(0.99994)`, and `Ln` of a number below 2.2e-308 stopped with
+`ln domain`.
+
+`Tan`, `Sinh`, `Cosh`, `Tanh`, `ArcSinh`, `ArcCosh`, `ArcTanh`, `LnXP1` and `Power` are Go's
+algorithms too (P539: `tan.go`, `sinh.go`, `tanh.go`, `asinh.go`, `acosh.go`, `atanh.go`,
+`log1p.go` and `pow.go`). `Tan`, `ArcSinh`, `ArcCosh`, `ArcTanh` and `LnXP1` give Go's bits; `Sinh`,
+`Cosh`, `Tanh` and `Power` call `Exp`, and Go's `Exp` on amd64 is assembly, so they are within
+a unit in the last place of Go's, and the bits of Go's on arm64. Each is within one unit of the
+correctly rounded value on every argument tried (`Power`: within seven, as Go's is; `Tan` near
+a pole of the tangent is off by what Go's is). What they replaced lost the digits of a small
+argument: `Sinh(1e-10)` and `LnXP1(1e-10)` had eight digits right, `ArcTanh(1e-5)` ten, and
+`Power(2, 0.5)` and its kin were off by up to 149 units. The arguments for which these stop
+(`ArcCosh` below 1, `ArcTanh` of magnitude 1 or more, `LnXP1` of -1 or less, `Power` of a
+base not above zero with an exponent that is not an integer) are the same, and
+`Power(-0.0, 3)` is `-0.0`, as in Go.
 
 | Routine | Gives | Stops on (message) |
 |---|---|---|
@@ -72,6 +99,7 @@ an infinity (`Exp(1000)` is `+Inf`), not a stop. There is no `Random`;
 | `Exp(x)` | e to the `x` | |
 | `Power(base, e)` | `base` to the `e`; `Power(x, 0)` is 1, `Power(0, -1)` +Inf, and a negative base with a whole exponent works (`Power(-2, 3)` is -8) | a negative base with an exponent that is not whole (`power domain`) |
 | `Hypot(x, y)` | √(x² + y²) | |
+| `Fma(a, b, c)` | `a * b + c` rounded once (IEEE 754-2008's fusedMultiplyAdd), where `a * b + c` rounds the product and then the sum: `Fma(0.1, 10, -1)` is 2⁻⁵⁴ and `0.1 * 10 - 1` is 0. Three `Single`s give a `Single`, anything else a `Double` (an integer converts). One instruction (`VFMADD213SD`, `FMADD`) where the processor has it, which is every arm64 and `-cpu v3` or more; under `-cpu base` the processor is tested at each call and Go's `math.FMA` arithmetic on integers stands in where it has no such instruction: the same bits | |
 | `Ldexp(x, p)` | x × 2^p; `p` is an `Integer`, a real is a compile error | |
 | `Poly(x, a)` | a[0] + a[1]·x + a[2]·x² + …, by Horner; `a` is an `array of Real` | |
 | `Int(x)`, `Frac(x)` | the whole part toward zero, and the rest with x's sign: `Int(-2.75)` is -2.0, `Frac(-2.75)` -0.75 | |
@@ -199,4 +227,4 @@ prints
 
 ---
 
-_[The manual](Manual) · Chapter 14 of 21 · ← [13. Strings and hashing](Strings-and-Hashing) · [15. The core library and pasnet](Core-Library-and-Network) →_
+_[The manual](Manual) · Chapter 15 of 22 · ← [14. Strings and hashing](Strings-and-Hashing) · [16. The core library and pasnet](Core-Library-and-Network) →_

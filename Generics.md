@@ -1,6 +1,6 @@
 # 8. Generics
 
-_[The manual](Manual) · Chapter 8 of 21 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
+_[The manual](Manual) · Chapter 8 of 22 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
 
 [`examples/generics.paslang`](https://github.com/garacil/paslang/blob/main/examples/generics.paslang):
 
@@ -56,4 +56,4 @@ field.
 
 ---
 
-_[The manual](Manual) · Chapter 8 of 21 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_
+_[The manual](Manual) · Chapter 8 of 22 · ← [7. Classes and interfaces](Classes-and-Interfaces) · [9. Errors: raise, try, finally](Errors) →_

@@ -1,6 +1,6 @@
-# 19. Limits and differences from other Pascals
+# 20. Limits and differences from other Pascals
 
-_[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime-Model) · [20. Reserved words](Reserved-Words) →_
+_[The manual](Manual) · Chapter 20 of 22 · ← [19. The runtime model](Runtime-Model) · [21. Reserved words](Reserved-Words) →_
 
 - `Byte`, `Word`, `Int32` and the rest keep their width in their values
   and in memory, and a record's fields lie at their natural alignment:
@@ -10,12 +10,43 @@ _[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime
 - A comparison binds before `and`, `or` and `xor`, as in C and Go:
   `(j > 3) and (s <> '')` needs no parentheses, and `x and 4 = 4`, which
   would mix a Boolean with an integer, is a compile error ([§3](Values-and-Types)).
+- `{$if}` reads numbers, `defined(NAME)` and the numeric names
+  (`PASLANG_FULLVERSION` and its parts); a name that is not a number is
+  an error, where Free Pascal reads an expression it cannot take as
+  numbers as strings and goes on. `PASLANG_FULLVERSION` gives the
+  release and the patch three digits each (1.1.108 is 1001108), where
+  `FPC_FULLVERSION` gives them two: paslang's patch is past 100 ([§2](Programs-and-Units)).
 - A routine's `var`, `const` and `type` sections and its nested routines
   come in any order, as in FPC; a nested routine sees what is declared
   before it. So do the sections and the routines of a unit's
   implementation: a `const` after a routine is seen by the routines
   below it.
 - No `Text`, no `file`, no `file of`. No C foreign function interface.
+- JSON ([§12](JSON)) is a word of the language, not a library of objects to
+  build and free (Free Pascal's fcl-json, `TJSONData`): a `json` is one
+  word of a document that never changes, and the parse is strict I-JSON
+  (RFC 7493) as Go's `encoding/json/v2`, where fcl-json takes comments,
+  a comma before a closing bracket and a name twice. paslang refuses a
+  noncharacter (U+FDD0 to U+FDEF and the last two of every plane), in
+  the text or escaped (`\uFFFE`), which Go takes: RFC 7493 2.1 says an
+  I-JSON message must not hold one. `AsInteger` takes an integer literal
+  that fits and nothing else (`1.0` is no integer); `AsFloat` refuses
+  a number past the largest `Double` instead of giving an infinity.
+  `JsonDecode` (1.1.133) changes its variable only when the whole text
+  reads, where Go's `v2` leaves what it wrote before the error; without
+  `Merge` it replaces the variable, a member that is not there zero,
+  where Go's `v2` always merges into what is there. An empty array or
+  `""` for bytes reads as `nil`, since an empty dynamic array is `nil`
+  in paslang, so `omitzero` then leaves it out where Go keeps a slice
+  that is not `nil`; an integer key of a map is read only from the
+  digits JsonEncode writes for it (no `-0`, which Go takes as 0).
+  A stream's reader (1.1.237) reads NDJSON a line at a time and an RFC
+  7464 sequence a record at a time, an error costing that line or
+  record, where Go's `Decoder` reads values only and keeps its first
+  error, as paslang's does in a plain stream; a writer can hold its
+  values for `Flush` (`Buffered`) where Go writes each at once. A json
+  constant (1.1.238) is parsed when compiling, which neither Go nor
+  Free Pascal does: a constant text that is no JSON is no program.
 - SysUtils file buffers are typed, bounded `TBytes`, not untyped memory
   whose extent cannot be checked. Whole-file reads require a byte budget;
   excess is an explicit error, never silent truncation. DOS file-sharing
@@ -164,8 +195,13 @@ _[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime
   1970-01-01 00:00:01), a moment past 2038 is itself (3.2.2 wraps it to
   1902), `UniversalTimeToLocal` and `LocalTimeToUniversal` of one
   argument add the zone's offset to the second (Kolkata's +5:21:10
-  before 1942; Free Pascal counts whole minutes), and `GetUniversalTime`
-  fills the day of the week too, where 3.2.2 leaves it as it was.
+  before 1942; Free Pascal counts whole minutes), `LocalTimeToUniversal`
+  of a time the clock showed twice (the hour a change of summer time
+  repeats) is the later moment and of a time it skipped the moment Go's
+  `time.Date` gives, 02:30 of the night the clock goes from 02:00 to
+  03:00 being the moment the clock then shows 03:30 (1.1.275; it was the
+  moment 01:30 showed, an hour earlier), and `GetUniversalTime` fills the
+  day of the week too, where 3.2.2 leaves it as it was.
 - An exception object is not freed when its handler ends, as Free
   Pascal frees it: the collector takes it back when nothing points to
   it, so a handler may keep it or raise it again with `raise E`.
@@ -228,7 +264,10 @@ _[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime
   in silence, and a record of the unit's name was refused).
 - A map key cannot be a record, a real, a slice, a map or a method value.
 - A map is not safe for concurrent writers; the runtime stops the
-  program when it catches that.
+  program when it catches that (`concurrent map writes`, `concurrent
+  map read and map write`, `concurrent map iteration and map write`).
+  Any number of routines may read, walk and test a map at once while
+  none writes it, as in Go: a read changes nothing in the map (1.1.257).
 - A bare `Syscall(...)` statement makes the call and drops its answer
   (1.0.136; it ran whatever call a register happened to hold).
 - A routine takes at most 32 parameters. `pas` passes values, so it
@@ -244,4 +283,4 @@ _[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime
 
 ---
 
-_[The manual](Manual) · Chapter 19 of 21 · ← [18. The runtime model](Runtime-Model) · [20. Reserved words](Reserved-Words) →_
+_[The manual](Manual) · Chapter 20 of 22 · ← [19. The runtime model](Runtime-Model) · [21. Reserved words](Reserved-Words) →_

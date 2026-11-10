@@ -53,24 +53,38 @@ text that follows is the exact output.
    - [Trees: the ordered map and set](Maps-Trees-Heaps-and-the-Store#trees-the-ordered-map-and-set)
    - [Heaps](Maps-Trees-Heaps-and-the-Store#heaps)
    - [The store](Maps-Trees-Heaps-and-the-Store#the-store)
-12. **[Sync: mutex, rwmutex, waitgroup, cond, once](Sync)**
+12. **[JSON](JSON)**
+   - [Reading](JSON#reading)
+   - [What a parse takes](JSON#what-a-parse-takes)
+   - [Errors](JSON#errors)
+   - [Writing](JSON#writing)
+   - [Sharing](JSON#sharing)
+   - [With the rest of the language](JSON#with-the-rest-of-the-language)
+   - [Records, classes and any value: JsonEncode](JSON#records-classes-and-any-value-jsonencode)
+   - [Reading records, classes and any value: JsonDecode](JSON#reading-records-classes-and-any-value-jsondecode)
+   - [Building and transforming](JSON#building-and-transforming)
+   - [Streams](JSON#streams)
+   - [A JSON-RPC service](JSON#a-json-rpc-service)
+   - [Constants](JSON#constants)
+   - [Speed](JSON#speed)
+13. **[Sync: mutex, rwmutex, waitgroup, cond, once](Sync)**
    - [A map and routines together](Sync#a-map-and-routines-together)
-13. **[Strings and hashing](Strings-and-Hashing)**
+14. **[Strings and hashing](Strings-and-Hashing)**
    - [The algorithms](Strings-and-Hashing#the-algorithms)
    - [Hashing anything](Strings-and-Hashing#hashing-anything)
    - [How the words are made](Strings-and-Hashing#how-the-words-are-made)
-14. **[Reals and the calculation set](Reals-and-the-Calculation-Set)**
-15. **[The core library and pasnet](Core-Library-and-Network)**
-16. **[The clock, chance and order](Clock-Chance-and-Order)**
-17. **[SysUtils](SysUtils)**
+15. **[Reals and the calculation set](Reals-and-the-Calculation-Set)**
+16. **[The core library and pasnet](Core-Library-and-Network)**
+17. **[The clock, chance and order](Clock-Chance-and-Order)**
+18. **[SysUtils](SysUtils)**
    - [API design inventory](SysUtils#api-design-inventory)
    - [Exact decimal Currency](SysUtils#exact-decimal-currency)
-18. **[The runtime model](Runtime-Model)**
+19. **[The runtime model](Runtime-Model)**
    - [Runtime words](Runtime-Model#runtime-words)
    - [The debugger inside the executable](Runtime-Model#the-debugger-inside-the-executable)
    - [The console](Runtime-Model#the-console)
-19. **[Limits and differences from other Pascals](Limits-and-Differences)**
-20. **[Reserved words](Reserved-Words)**
-21. **[Command reference](Command-Reference)**
+20. **[Limits and differences from other Pascals](Limits-and-Differences)**
+21. **[Reserved words](Reserved-Words)**
+22. **[Command reference](Command-Reference)**
 
-The same manual, with the design chapters, is one HTML page in the repository: [`docs/manual/index.html`](https://github.com/garacil/paslang/blob/main/docs/manual/index.html) (download it and open it in a browser; `make manual` writes it).
+[SQLite in paslang](SQLite) covers the database API with executable examples. The manual, SQLite guide and design chapters are also available as one HTML page. [`docs/manual/index.html`](https://github.com/garacil/paslang/blob/main/docs/manual/index.html)

@@ -144,8 +144,8 @@ not a binary floating-point alias. Its range is
 −922337203685477.5808..922337203685477.5807; alignment is 8 and zero is the
 default. It is a scalar with no GC pointer words, including inside records,
 arrays, channels, maps and interfaces of separately compiled units.
-`PASLANGI25` distinguishes it from ordinary integers and records its type
-in constants, defaults, fields, parameters and results.
+The interface format records its distinct type in constants, defaults,
+fields, parameters and results. Currency was introduced in `PASLANGI25`.
 
 The exact decimal input and wide multiplication/division kernels round once,
 nearest with ties to even. All arithmetic and whole-integer conversions
@@ -246,7 +246,8 @@ machines ([`testdata/realint.paslang`](https://github.com/garacil/paslang/blob/m
 `Cos` take radians. `Int` truncates toward zero and returns a real.
 `Frac` is the signed remainder. `ArcTan`, `ArcSin`, and `ArcCos` return radians. `ArcSin` and
 `ArcCos` stop outside `-1..1`. `Power(base, exponent)` returns a real. `Log10` and `Log2` are the
-base-10 and base-2 logarithms. `Hypot(x, y)` is the hypotenuse.
+base-10 and base-2 logarithms. `Hypot(x, y)` is the hypotenuse. `Fma(a, b, c)` is
+`a * b + c` rounded once.
 The Math family completes the calculation set: `Tan`, `Cot`, `Sec`, `Csc`,
 `ArcTan2(y, x)` (four quadrants, `ArcTan2(0,0)` is 0), `ArcCot` (`Pi/2 - ArcTan`),
 `ArcSec`/`ArcCsc` (stop outside `|x| >= 1`), `Sinh`, `Cosh`, `Tanh` (saturates at
@@ -335,7 +336,38 @@ characters. That is **not** our default.
   them in their block says whether another string shares them (bit 0),
   so an assignment, a parameter or a field shares them for nothing, and
   the first write through any holder copies them for that holder alone
-  (`rt_strunique`; a literal's characters are always shared).
+  (`rt_strunique`; a literal's characters are always shared). Bits 1
+  to 7 of that byte are the size class of a block the runtime made
+  for appends (P242, 1.1.107: `rt_class2size` up to 67, `rt_strbig`
+  past 32 KiB), 0 when it is not known: `s := s + x` and `s += x`
+  write `x` after `s`'s characters in their own block when the mark is
+  clear and the class has room, and store only the length; a full block
+  grows as Go's `append` does (`nextslicecap`), past 32 KiB where it is
+  when the pages after it are free (`PasHeapGrowLarge`). Every byte
+  written so lies past the string's length, so no holder of the block
+  sees one change. The byte belongs to the runtime: a string made from
+  raw memory (a view, a pointer cast) follows the rule of a view below,
+  its mark set, so nothing ever writes it.
+- A view (P198, 1.1.93): `PasStrView(p, n)` (core unit `passtr`) is a
+  string whose characters are the `n` bytes at `p`, with no copy, Go's
+  `unsafe.String`. The contract: the bytes from `p - 1` to `p + n - 1`
+  lie in one heap block that nothing writes while a view of it lives,
+  and the byte at `p - 1` has bit 0 set, the shared mark. No store ever
+  writes that byte (`ShareStr`, `rt_strshare` and `rt_setpropstr` write
+  the mark only when it is clear, `rt_strappend` writes in place and
+  `rt_strextend` the class only when it is clear, and every other path
+  that changes a string makes a new one: `rt_strunique`, `SetLength`,
+  `Insert`, `Delete`, `Copy`, concatenation), so any number of routines read a
+  view at once with no lock, and a write through a view copies the
+  characters first. `p` lies inside the block, so the view keeps the
+  whole block alive. `n = 0` gives the empty string, never a view; a
+  length below 0 or past the end of the address space, a nil `p` with
+  `n` above 0 and a byte before `p` without the mark stop the program.
+  A range ending at the address space's last byte is within that range
+  check; a range beyond it is not. This does not establish that those
+  addresses are mapped or that the required shared mark exists.
+  `s as T` is the other direction: a view of the characters of `s`,
+  which it first makes its own.
 - Length: `Length(s)` is the byte count; **no 255 cap**. Limited by
   address space / allocation.
 - Assignment and argument passing **copy the fat pointer**, not the
@@ -390,7 +422,12 @@ breaks C-shaped layout.
   buffer never changes under it, as with FPC's `SetLength`, while a
   slice grown one element at a time stays in place (1.0.88; before, a
   grow within the capacity showed what a shrink or another slice had
-  left there).
+  left there). The frontier costs no size class (1.1.141): a grow to
+  exactly its capacity has none, since nothing grows in place from it;
+  a grow with room to spare puts it in the block its elements take,
+  the capacity as many as fit before it; and a shrink leaves the
+  capacity at the new length, so a block without a frontier is never
+  read past its capacity.
 - Indexing is **0-based** (`a[0]` is the first element). Strings stay
   1-based. Every index is checked against the length (P87):
   `paslang: index I out of range [0..N-1]`, before a write writes.
@@ -506,7 +543,7 @@ is seen through ([`examples/pointers.paslang`](https://github.com/garacil/paslan
   need one view. `=`, `<>`, `<`, `>` compare addresses.
 - **`safe`** before `program`, `unit` or a routine refuses arithmetic,
   views, conversions between pointer types, `Pointer(n)`, `p[i]`,
-  `View` and an untyped `p^`; `New`, a typed `p^`, `@x`, `nil`, arrays,
+  `View`, an untyped `p^`, `GetMem` and `FreeMem`; `New`, a typed `p^`, `@x`, `nil`, arrays,
   strings, classes and slices stay. Free at run time; the `.pi` says
   `SAFE`.
 - **`MemBase(p)`, `MemSize(p)`, `MemEnd(p)`** (1.0.109): the object `p`
@@ -569,12 +606,14 @@ and a delete leaves a tombstone only in a full group. `New(m, hint)`
 makes one table while the hint fits one (up to 896 entries), else 2^k
 tables of 1024 slots at half load. Keys hash with XXH3 (1.0.64): a
 string key as `XxHash3` of its bytes, an eight-byte key through XXH3's
-path for 4 to 8 bytes, in line; every map has its own seed, drawn from
-one `getrandom` per process, so the order differs between runs. A
+path for 4 to 8 bytes, in line; every map has its own seed: a bijective
+mix of one `getrandom` key per process (set once by `AtomicCas`) and a
+count `AtomicAdd` makes unique (1.1.92), so the order differs between
+runs and two maps made at once by two routines never share a seed. A
 `Writing` flag catches two routines writing at once (`paslang:
 concurrent map writes`). The compiler passes a descriptor
 (`.LdescMap_<type>`: key kind, key size, value size, whether a slot
-holds a pointer) to `PasMapNew`, `PasMapGet`, `PasMapPut`,
+holds a pointer) to `PasMapNew`, `PasMapGet`,
 `PasMapNext`, `PasMapDelete` and `PasMapClear` (the last two zero the
 slots they empty, 1.0.140, so what a dropped entry held is freed); an
 eight-byte key goes
@@ -642,6 +681,97 @@ The compiler passes `.LdescTree_<type>` and `.LdescHeap_<type>` (key
 kind, key size, value size, whether a slot holds a pointer) to the
 unit's routines, and calls them by the map's convention.
 
+## json (P203)
+
+`json` is a keyword: **one word, the address of a value inside a
+document that never changes**, `nil` for `null` (the zero value prints
+`null`). `JsonParse` and `TryJsonParse` make the document, strict I-JSON
+as Go's `encoding/json/v2` (MANUAL [§12](JSON)); the core unit `pasjson` is the
+runtime, linked into every program with its words visible.
+
+A document is **one block that holds no pointer**: a header of 32
+bytes (a mark, the nodes, the end of the arena), then a node of 16
+bytes for every value and every member's name, in the order of the
+text, then the arena. A node's first word is its kind in bits 0 to 2
+(null, false, true, number, string, array, object), flags in bits 3 to
+7 and in the rest a length, a count or an offset; its second a value,
+an offset or a size:
+
+- a string: the length of its characters, unescaped, and the offset
+  from the node to them; the byte before them is `01h`, the mark of a
+  string another shares, so `AsString` is a view with no copy (P198),
+  and a flag says whether the text had no escape (written back as it
+  is);
+- a number: the offset to its text in the arena (its length, `01h`,
+  the text as written) and its value: an `Int64` for an integer literal
+  that fits, else its bits as a `QWord` or its `Double`, rounded once,
+  with flags for which and whether the text was an integer literal;
+- an array or an object: the count of its elements or members (an
+  object's children are name, value, name, value) and the number of
+  nodes it spans, itself included, so the value after it is that many
+  nodes on; a flag says no child is a container, and then `j[i]` is one
+  step.
+
+The block is reserved once, at the size the structural scan counts
+(P202: the nodes, the bytes of the strings and the other scalars), so
+nothing grows while the parse runs; a text holds at most 4 GiB less a
+byte, the scan's places being 32 bits, as simdjson's. A `json` in a
+variable keeps the whole document alive through its interior pointer
+(the collector finds the block from any address in it, GC.md 2.3). A
+json goes only where a json goes: no conversion either way, `=` and
+`<>` compare JSON values, and `j as T` sees its bytes. It is no key of a
+map or a tree and no element of a heap.
+
+Reading is `j['k']` (a walk of the object's names, the length first),
+`j[i]`, `j.At(pointer)`, `for`, `TryGet`, `in` and `Length`, and the
+members of `TJsonHelper` (`Kind`, `AsString`, ...), a type helper for
+`json` in `pasjson`: a program's own helper for json hides it unless it
+descends from it. `TJsonIndex` reads an object's members in O(1) through
+a table seeded per index. A document is read by any number of routines
+at once; nothing in it is written after the parse.
+
+Any value with a JSON form is written by `JsonEncode(x)` and made a
+json by `JsonOf(x)` (P205): the compiler writes an encoder for its type,
+Pascal it parses at the end of the unit in a mode of its own (names
+`$j...` no source can write, types by number, every member visible),
+over pasjson's `TJsonOut`. A field or a property takes a `json`
+directive after its type, its name and options (`omitzero`, `omitempty`,
+`quoted`, `required`, `ignore`, `unknown`, `embed`, `rfc3339`), kept in
+`TField` and `TPropInfo` (`JName`, `JFlags`) and in the `.pi`
+(PASLANGI27: two more parts on `FLD` and `PROP`).
+
+`JsonDecode(src, x)` and `TryJsonDecode` (P206) read text or a json
+into a variable of any type with a JSON form through a decoder the
+compiler writes the same way (`$jdec`), over pasjson's `TJsonIn` and its
+`PasJsonIn` words, which read the next value of a cursor into the type
+or raise `EJsonError` with its pointer and its place in the text. The
+cursor reads a json's nodes, or the text itself a token at a time with
+no document (P280): the parser's record in a stream mode, a scratch
+node for the scalar just read, the names of the open objects back to
+back in its arena for the twin check, the parser's own routines and
+errors. The
+entry reads into a hidden variable and assigns it once, so a decode
+that fails changes nothing; with `Merge` a check (`$jchk`) reads the
+whole document first, writing nothing and running no code of the
+program, and the decoder then merges into the variable itself. A
+member is found through a constant of the type's names (`$jn`), the
+one after the last found first. A `json` member takes a copy of its
+subtree, its own document; a string is copied. A typed `for` over a
+json and a typed `TryGet` call the same entries.
+
+A json constant (P209) is a variable of the unit, `<unit>.<name>` as
+any typed constant, its image zero; `JsonParse` of a constant text is a
+hidden one, `<unit>.json.k<n>`, one for each text. The unit's
+initialization (a program's main block) makes each by `JsonParse` of
+its text before the class constructors run, so a document of a
+constant lives as long as the program. `TJsonReader` (P208) keeps the
+bytes of a stream in a buffer it owns, `FBuf` (a text reader reads the
+string itself), every place in it an offset from the stream's first
+byte, and a parse state it reuses for typed reads; `TJsonWriter` writes
+into a `TJsonOut`, the buffer the encoders the compiler writes use.
+Neither holds a pointer into another routine's memory, and each is one
+routine's at a time.
+
 ## Sync types
 
 `mutex` (32 bytes), `rwmutex` (48), `waitgroup` (24), `cond` (16), and
@@ -658,7 +788,9 @@ methods `Lock`, `Unlock`, `TryLock`, `BeginRead`, `EndRead`, `Add`,
 procedures. `GetMem(p, n)` gives n bytes the collector will scan
 word by word; `GetMem(p, n, 0)` gives n bytes that hold no pointer;
 `GetMem(n)` and `GetMem(n, 0)` are the same as functions, giving the
-block as a `^Integer`.
+block as a `^Integer`. These raw allocation forms and the no-op `FreeMem`
+are refused in `safe` code; typed `New` chooses the size and pointer map
+from its type, and the collector owns its lifetime.
 A waiter parks the G, so the M stays free: the mutex is
 Go's `sync.Mutex` and parks without a lock (`WaitPush`, `WaitTake`,
 `WaitFront`, `ParkMarked`); the others park on the record's queue under
@@ -743,7 +875,19 @@ slot compares uninitialized high bits (`SameId` on `WriteLn` failed).
 on amd64 and on arm64. `paslinux` `Sys0`…`Sys4` are Pascal wrappers
 around it. A wrapper whose body is only `Result := Syscall(...)` skips
 the `morestack` prologue and the 2 KiB scratch frame, so `fork` and
-`wait4` do not grow or preempt mid-call. `Amd64` is 1 on GNU/Linux amd64
+`wait4` do not grow or preempt mid-call. A routine whose body calls
+nothing and holds no loop skips the `morestack` test too (1.1.142): its
+frame, 1 KiB at most, fits the 2 KiB its caller's test left; a leaf of
+one `Result :=` expression has no frame at all, its parameters in the
+argument registers (rdi, rsi, rdx; x0 to x7), its value in rax or x0.
+A loop tests nothing at its passes (1.1.147): `SIGURG`, sent by sysmon
+and by a cycle of the collector to an M's thread (its id at M+80),
+stops a routine at any instruction of compiled code without `asm`
+past its prologue's `morestack` test (a stop between its load of the
+guard and its call would double the stack for a request already
+cleared, Go's issue 35470), as Go's asynchronous preemption does; on
+arm64 the routine comes back by
+`x18`, which compiled code never holds a value in. `Amd64` is 1 on GNU/Linux amd64
 and 0 on arm64, so one source can pick the syscall number.
 The numeric constants in `paslinux` are the amd64 numbers. There is
 no assembler in that unit.
