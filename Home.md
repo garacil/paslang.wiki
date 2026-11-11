@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.2.394](https://github.com/garacil/paslang/releases/tag/v1.2.394)** · **[Installation](Installation)** ·
+**[Download release 1.2.397](https://github.com/garacil/paslang/releases/tag/v1.2.397)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -33,6 +33,9 @@ end.
   patching and streaming. [JSON](JSON)
 - **Networking and mail.** TCP, UDP, Unix-domain sockets, DNS, HTTP, TLS clients,
   SMTP, IMAP and MIME. [Core library and network](Core-Library-and-Network)
+- **Public-key cryptography.** P-256/P-384 ECDH, ECDSA verification and RFC 6979
+  signing with fixed-width raw ES256/ES384 components, plus private-key
+  generation from the kernel CSPRNG. [Cryptography](Core-Library-and-Network)
 - **SQLite and document formats.** SQLite database files, rollback journals and WAL,
   XML, ZIP, XLSX and PDF. [SQLite guide](SQLite)
 - **The processor chosen at compile time.** `-cpu` picks the instructions; a word with
@@ -106,7 +109,7 @@ how to measure a current checkout. [Benchmarks](Benchmarks)
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.2.394](Release-1.2.394)
+- [Release 1.2.397](Release-1.2.397)
 - [License](License)
 
 ## Author
