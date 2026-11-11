@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.2.397](https://github.com/garacil/paslang/releases/tag/v1.2.397)** · **[Installation](Installation)** ·
+**[Download release 1.2.398](https://github.com/garacil/paslang/releases/tag/v1.2.398)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -109,7 +109,7 @@ how to measure a current checkout. [Benchmarks](Benchmarks)
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.2.397](Release-1.2.397)
+- [Release 1.2.398](Release-1.2.398)
 - [License](License)
 
 ## Author
