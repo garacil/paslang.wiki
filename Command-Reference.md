@@ -10,6 +10,7 @@ paslangc [options] file.paslang
 |--------|---------|
 | `-o <path>` | output file; a program defaults to `a.out`, a unit to `build/<name>` (`build/a64/<name>` with `-target arm64`) |
 | `-c` | compile and assemble only, no link |
+| `-warn-import-shadow` | warn when an unqualified routine call selects an indirect import over a name from a directly imported unit; names declaration ownership and qualification. Default and explicitly qualified compilation stay quiet; warnings go to standard error with successful exit status |
 | `-checkptr` | check every pointer step and access against its object while the program runs ([§6](Records-Pointers-Arrays-and-Slices)) |
 | `-inline <n>` | inline by measure ([§5](Routines)): a plain routine of the unit whose body counts `n` statements and expression nodes or fewer goes in place where it is called; a routine declared `inline` goes in whatever its size; `-inline 0` keeps one copy of every routine and every loop; 40 by default |
 | `-inline-trace` | say on the error output why each routine of the unit stays a call |
