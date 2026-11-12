@@ -106,7 +106,7 @@ unit, type, helper and method names with underscores. Case remains
 insignificant within a Pascal scope, so `Same` and `sAME` cannot declare
 two routines with the same parameters there.
 
-The compiled interface format is `PASLANGI35`. Its symbol identities keep
+The compiled interface format is `PASLANGI36`. Its symbol identities keep
 length-framed scope components and separate namespaces for ordinary,
 member, nested, anonymous and operator routines. These names are resolved
 when compiling and linking; programs need no name registry or decoder.
@@ -119,6 +119,21 @@ including the matching CPU variants. The loader rejects older interfaces
 and names the unit to compile again; dependency checksums also reject a
 unit built against another interface. Rebuilding an unchanged interface
 with different implementation code keeps its interface checksum stable.
+
+A cycle between units is permitted when at least one dependency is in an
+`implementation uses` clause. A cycle consisting entirely of interface imports
+is a compile error. Interfaces record public `USE` edges and private `LINK`
+edges separately. The loader completes public bindings before following private
+links, which contribute objects and initialization without importing names.
+Every unit initializer runs once; finalizers retain reverse completion order.
+The emitted public type graph omits private imports and body types that
+exported declarations do not reference. Private dependency changes preserve
+the public interface checksum when the exported types stay unchanged.
+Dependency checksums record direct source imports and implicit core units,
+excluding the compiling unit itself. Each imported unit checks its own
+dependencies, including private and transitive ones used by the body.
+Mutually dependent sources need existing compatible compiled interfaces;
+the loader reads `.pi` files and never includes another unit's source.
 
 Units may use units that use others, to any depth, and a program may
 name them in any order: a record of a unit, `TSysError` of `SysUtils`

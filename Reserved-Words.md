@@ -126,7 +126,7 @@ method, a property or an enumeration member of one of these names is a
 compile error that names it, at the name: `Length is a reserved word,
 not a name at 5:3`. A unit's `.pi` is not checked for these names when
 it loads. The compiler loads only a `.pi` of the format it writes,
-`PASLANGI35`, and refuses an older one with the minimum compiler needed to
+`PASLANGI36`, and refuses an older one with the minimum compiler needed to
 rebuild it. A type is once in a compilation and in the `.pi` it writes,
 however many units' `.pi` bring it in: a type another unit made says that
 unit and its number there (1.1.274; a unit's `.pi` held a copy of every
