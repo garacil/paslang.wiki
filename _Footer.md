@@ -1,3 +1,3 @@
-paslang, by Germán Luis Aracil Boned · [Source code](https://github.com/garacil/paslang) · [Release 1.2.400](https://github.com/garacil/paslang/releases/tag/v1.2.400) · [License](License)
+paslang, by Germán Luis Aracil Boned · [Source code](https://github.com/garacil/paslang) · [Release 1.2.401](https://github.com/garacil/paslang/releases/tag/v1.2.401) · [License](License)
 
 Copyright (C) 2026 Germán Luis Aracil Boned. Permission is granted to copy, distribute and/or modify this documentation under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license is in [COPYING.DOC](https://github.com/garacil/paslang/blob/main/COPYING.DOC).
