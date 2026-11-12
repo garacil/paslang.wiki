@@ -9,17 +9,17 @@ calls.
 ## From a binary package
 
 The release carries a baseline compiler and debugger for each architecture.
-[Release 1.2.399](https://github.com/garacil/paslang/releases/tag/v1.2.399)
+[Release 1.2.400](https://github.com/garacil/paslang/releases/tag/v1.2.400)
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | [`paslang_1.2.399-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang_1.2.399-1_amd64.deb) (14.3 MB) | [`paslang_1.2.399-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang_1.2.399-1_arm64.deb) (7.7 MB) |
-| Fedora, RHEL, openSUSE | [`paslang-1.2.399-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-1.x86_64.rpm) (16.3 MB) | [`paslang-1.2.399-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-1.aarch64.rpm) (9.0 MB) |
-| Arch | [`paslang-1.2.399-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-1-x86_64.pkg.tar.zst) (21.3 MB) | [`paslang-1.2.399-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-1-aarch64.pkg.tar.zst) (11.9 MB) |
-| Slackware | [`paslang-1.2.399-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-x86_64-1.tgz) (24.0 MB) | [`paslang-1.2.399-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-aarch64-1.tgz) (13.4 MB) |
-| Any, unpacked anywhere | [`paslang-1.2.399-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-linux-amd64.tar.gz) (24.3 MB) | [`paslang-1.2.399-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.399/paslang-1.2.399-linux-arm64.tar.gz) (13.6 MB) |
+| Debian, Ubuntu | [`paslang_1.2.400-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang_1.2.400-1_amd64.deb) (14.4 MB) | [`paslang_1.2.400-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang_1.2.400-1_arm64.deb) (7.8 MB) |
+| Fedora, RHEL, openSUSE | [`paslang-1.2.400-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-1.x86_64.rpm) (16.4 MB) | [`paslang-1.2.400-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-1.aarch64.rpm) (9.1 MB) |
+| Arch | [`paslang-1.2.400-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-1-x86_64.pkg.tar.zst) (21.5 MB) | [`paslang-1.2.400-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-1-aarch64.pkg.tar.zst) (12.1 MB) |
+| Slackware | [`paslang-1.2.400-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-x86_64-1.tgz) (24.2 MB) | [`paslang-1.2.400-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-aarch64-1.tgz) (13.5 MB) |
+| Any, unpacked anywhere | [`paslang-1.2.400-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-linux-amd64.tar.gz) (24.5 MB) | [`paslang-1.2.400-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.400/paslang-1.2.400-linux-arm64.tar.gz) (13.7 MB) |
 
-Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.2.399/SHA256SUMS) into the same directory as the
+Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.2.400/SHA256SUMS) into the same directory as the
 packages to verify.
 
 ```
@@ -29,11 +29,11 @@ sha256sum -c SHA256SUMS --ignore-missing
 ### Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch, Slackware
 
 ```
-sudo apt install ./paslang_1.2.399-1_amd64.deb              # Debian, Ubuntu
-sudo dnf install ./paslang-1.2.399-1.x86_64.rpm             # Fedora, RHEL
-sudo zypper install ./paslang-1.2.399-1.x86_64.rpm          # openSUSE
-sudo pacman -U paslang-1.2.399-1-x86_64.pkg.tar.zst         # Arch
-sudo installpkg paslang-1.2.399-x86_64-1.tgz                # Slackware
+sudo apt install ./paslang_1.2.400-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.2.400-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.2.400-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.2.400-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.2.400-x86_64-1.tgz                # Slackware
 paslangc -v
 ```
 
@@ -56,8 +56,8 @@ To uninstall, use `sudo apt remove paslang`,
 ### The archive, anywhere
 
 ```
-tar xzf paslang-1.2.399-linux-amd64.tar.gz
-export PATH=$PWD/paslang-1.2.399-linux-amd64/bin:$PATH
+tar xzf paslang-1.2.400-linux-amd64.tar.gz
+export PATH=$PWD/paslang-1.2.400-linux-amd64/bin:$PATH
 paslangc -v
 ```
 
@@ -157,6 +157,12 @@ installing the compiler does not require it.
 
 `make check` runs the golden programs, manual examples, server self-tests,
 compiler self-reproduction and arm64 checks under QEMU.
+
+Compiled units use `PASLANGI35`. Rebuild application and library `.pi`/`.o`
+files made with an earlier format; the compiler names the unit to rebuild.
+Update direct inline-assembly references to generated linker names as well.
+Scoped routine, class and helper names remain distinct even where their
+underscores would otherwise join, with no additional runtime dependency.
 
 | Target | What it does |
 |---|---|

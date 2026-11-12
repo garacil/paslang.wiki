@@ -72,3 +72,10 @@ the ones the compiler implements. A form that is not listed under
 The [core and library chapter](Core-Library-and-Network#16-the-core-library-and-pasnet)
 covers additional libraries, and the [SQLite guide](SQLite)
 walks through the database API.
+
+Compiled interfaces currently use `PASLANGI35`, as `--help lang` reports.
+Rebuild older `.pi` and `.o` files together, including library CPU variants.
+The loader rejects an older format or a changed dependency checksum and
+names the unit to compile again. Scope components keep underscored unit,
+routine, class and helper names distinct; Pascal lookup remains insensitive
+to letter case. See [units](Programs-and-Units#2-programs-and-units).
