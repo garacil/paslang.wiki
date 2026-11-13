@@ -210,7 +210,11 @@ Go preserves 45 programs/218 sections; this matched comparison subset covers ele
 
 ## Baseline scope
 
-P612 tracks a separate core-profile issue: full checks can leave a native `paslinux` object whose environment-name validation can reach AVX2 for names longer than 32 bytes in a base SDK client. This is established from source and relocations; no illegal-instruction failure was executed. Section garbage collection removes the affected functions from all eleven measured base programs and the retained generated probes. These records do not certify every SDK API for the base processor.
+At the P525 freeze, source and relocation analysis identified a separate SDK profile issue: full checks could replace the baseline `paslinux` object with host-native calls. Section garbage collection removes the affected functions from all eleven measured base programs and the retained generated probes, so these frozen measurements remain valid.
+
+The P612 follow-up on 2026-11-13 reproduced SIGILL with a private polluted SDK for both 32-byte and 33-byte names on a calibrated CPU model without AVX. The 32-byte case reaches the compiler's documented common `VZEROUPPER` cleanup; longer inputs also enter the AVX2 search body. The corrected baseline SDK passes 32-, 33-, 64- and 65-byte names, including malformed names, on amd64 and ARM. The [SDK checks](https://github.com/garacil/paslang/blob/371b18500850fcadf7a1a8c374ec63a038bb84cb/scripts/check_environment_names.py) verify actual default-library resolution as well as the selected call targets.
+
+Full checks now preserve the prepared SDK files and usable CPU-level variants. Full-suite, self-reproduction, actual installed-prefix and relocated-package checks passed. All 2,430 SDK artifacts across fifteen profiles in the ten package formats match the prepared build. The three compiler binaries remain byte-identical to 1.2.406, and its published release archives remain unchanged. These records do not certify every SDK API for the base processor.
 
 ## Compiler probe limits
 

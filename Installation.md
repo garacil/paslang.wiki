@@ -170,7 +170,14 @@ before replacing a partial reference directory. These files are test
 inputs; building and installing the compiler does not require them.
 
 `make check` runs the golden programs, manual examples, server self-tests,
-compiler self-reproduction and arm64 checks under QEMU.
+compiler self-reproduction and arm64 checks under QEMU. The check targets
+preserve the prepared SDK's base objects and optimized CPU-level variants;
+they verify their contents and variant freshness before returning.
+
+`make installcheck` also compiles a base-target client outside the source
+tree and checks long environment-variable names through the installed SDK.
+It clears inherited `PASLANG_LIB` overrides and verifies the linked unit
+paths. Release checks apply the same test to every packaged SDK.
 
 Compiled units use `PASLANGI36`. Rebuild application and library `.pi`/`.o`
 files made with an earlier format; the compiler names the unit to rebuild.
