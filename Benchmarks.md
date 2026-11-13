@@ -1,6 +1,10 @@
-# Benchmarks against Go
+# Benchmark comparisons
 
-_[Home](Home) · [Installation](Installation)_
+_[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
+
+The current harness preserves all 45 Go programs/218 sections and adds 11 audited Rust programs/28 sections. See [configuration, CPU/provider evidence and tests](Benchmark-Harness) for reproducible commands. Missing Rust twins and failed comparisons are not wins.
+
+## Historical Go measurements
 
 These are September 2026 results for pairs that did the same work and printed the same result. The run records list paslangc 1.0.147 and Go 1.27.1 on an AMD Ryzen 9 5950X (16 cores, 32 threads, 32 GB), Arch Linux with kernel 7.2.6. They describe that toolchain and machine.
 
@@ -48,9 +52,9 @@ With 10,000 clients at once the kernel's SYN backlog (2048 by default) fills; a 
 ## Running them
 
 ```
-make bench           # checks output, time and memory
-make bench-rounds    # the pairs again in forty alternating rounds
+make bench BENCH_GO_NATIVE_LEVEL=v3        # after host/OS ISA review
+make bench-rounds BENCH_GO_NATIVE_LEVEL=v3 # forty alternating rounds
 make bench-servers   # the server pairs
 ```
 
-Go must be installed. The results go to `build/bench/` as JSON.
+Use the highest reviewed Go level for your host instead of assuming v3. Rust uses make bench-rust and make bench-rust-rounds with the explicit target/sysroot/provider configuration in [the harness instructions](Benchmark-Harness). Results go to `build/bench/` as JSON.

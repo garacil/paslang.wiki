@@ -4,10 +4,13 @@
 - [Installation](Installation)
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
+- [Benchmark harness](Benchmark-Harness)
+- [Frozen 1.2.405 results](Benchmark-Results-P525-405)
 - [Release 1.2.406](Release-1.2.406)
 - [License](License)
 
 **[The manual](Manual)**
+
 1. [Getting started](Getting-Started)
 2. [Programs and units](Programs-and-Units)
 3. [Values and types](Values-and-Types)
@@ -16,11 +19,11 @@
 6. [Records, pointers, arrays and slices](Records-Pointers-Arrays-and-Slices)
 7. [Classes and interfaces](Classes-and-Interfaces)
 8. [Generics](Generics)
-9. [Errors](Errors)
-10. [Routines that run concurrently](Concurrency)
+9. [Errors: raise, try, finally](Errors)
+10. [Routines that run concurrently: pas, channels, select](Concurrency)
 11. [Maps](Maps-Trees-Heaps-and-the-Store)
 12. [JSON](JSON)
-13. [Sync](Sync)
+13. [Sync: mutex, rwmutex, waitgroup, cond, once](Sync)
 14. [Strings and hashing](Strings-and-Hashing)
 15. [Reals and the calculation set](Reals-and-the-Calculation-Set)
 16. [The core library and pasnet](Core-Library-and-Network)

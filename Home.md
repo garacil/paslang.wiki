@@ -76,9 +76,7 @@ each with a self-test of thousands of clients in one process. ([Examples](Exampl
 
 ## Benchmarks
 
-The goal is to beat Go and Rust on equal workloads while preserving correctness
-and safety. The benchmark page records September 2026 comparisons with Go and
-how to measure a current checkout. [Benchmarks](Benchmarks)
+The goal is to beat Go and Rust on equal workloads while preserving correctness and safety. The current [harness](Benchmark-Harness) records complete comparisons with explicit CPU and provider evidence. [Benchmarks](Benchmarks) keeps historical measurements labeled by their toolchain.
 
 ## The manual
 

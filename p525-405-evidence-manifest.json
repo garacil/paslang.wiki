@@ -1,0 +1,108 @@
+{
+  "records": [
+    {
+      "file": "p525-405-runtime-go-native-base-v3.json",
+      "bytes": 2099182,
+      "sha256": "6b2385151b00ad8502217d34cb4cc498d4cf16b666fdbf3d482b75d3acac2352",
+      "kind": "runtime",
+      "reference": "go",
+      "provider": "go",
+      "cpus": [
+        "native",
+        "base"
+      ],
+      "started_utc": "2026-11-13T02:39:16.022267+00:00",
+      "finished_utc": "2026-11-13T03:13:09.353268+00:00",
+      "comparisons": 56,
+      "pass": 19,
+      "fail": 37
+    },
+    {
+      "file": "p525-405-runtime-rust-gnu-native.json",
+      "bytes": 926458,
+      "sha256": "a67a1968d8029fa333daeeafca781ba3ad61bd0515d3c0f5bf307d737615ac1e",
+      "kind": "runtime",
+      "reference": "rust",
+      "provider": "gnu",
+      "cpus": [
+        "native"
+      ],
+      "started_utc": "2026-11-13T04:39:05.762532+00:00",
+      "finished_utc": "2026-11-13T04:54:17.741739+00:00",
+      "comparisons": 28,
+      "pass": 11,
+      "fail": 17
+    },
+    {
+      "file": "p525-405-runtime-rust-musl-native-base.json",
+      "bytes": 2245805,
+      "sha256": "f04ab2c4d7f6803921f224f640df0ce834bce96d1398fff853ddcd24bf078876",
+      "kind": "runtime",
+      "reference": "rust",
+      "provider": "musl",
+      "cpus": [
+        "native",
+        "base"
+      ],
+      "started_utc": "2026-11-13T05:40:59.851052+00:00",
+      "finished_utc": "2026-11-13T06:12:22.171670+00:00",
+      "comparisons": 56,
+      "pass": 20,
+      "fail": 36
+    },
+    {
+      "file": "p525-405-compiler-go-native-base-v3.json",
+      "bytes": 1513532,
+      "sha256": "43705f39afbd53aa161ca727105c28054d75e08e88e3d9a60e7aa18dcca924a8",
+      "kind": "compiler",
+      "reference": "go",
+      "provider": "go",
+      "cpus": [
+        "native",
+        "base"
+      ],
+      "started_utc": "2026-11-13T03:13:20.199310+00:00",
+      "finished_utc": "2026-11-13T04:37:39.526099+00:00",
+      "comparisons": 2,
+      "pass": 0,
+      "fail": 2
+    },
+    {
+      "file": "p525-405-compiler-rust-gnu-native.json",
+      "bytes": 1043639,
+      "sha256": "d73dacd816f3500756ccf950d5204d44a64675e9eadf855079f55d9f24ed5b51",
+      "kind": "compiler",
+      "reference": "rust",
+      "provider": "gnu",
+      "cpus": [
+        "native"
+      ],
+      "started_utc": "2026-11-13T04:54:28.670448+00:00",
+      "finished_utc": "2026-11-13T05:38:25.813992+00:00",
+      "comparisons": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    {
+      "file": "p525-405-compiler-rust-musl-native-base.json",
+      "bytes": 2355606,
+      "sha256": "c8fcb6f5524c3e839759b5d1c967afa4cc1a47861d64ced886a7ba7b24fbb3f4",
+      "kind": "compiler",
+      "reference": "rust",
+      "provider": "musl",
+      "cpus": [
+        "native",
+        "base"
+      ],
+      "started_utc": "2026-11-13T15:07:53.116423+00:00",
+      "finished_utc": "2026-11-13T16:35:32.648502+00:00",
+      "comparisons": 2,
+      "pass": 0,
+      "fail": 2
+    }
+  ],
+  "owner_map_original_sha256": "df7b842061a1f22e1d42df44cc934e62e287464d556fbc62b23c84a71712d685",
+  "frozen_inputs_sha256": "b56dccc63ba37c1d093cc5d0b1d84405846da998c31eb5734161a5708a94fd2a",
+  "tooling_commit": "5ab31d8e8222746f93c3c2fb5485fbbd9b838fee",
+  "raw_records_preserved_verbatim": true
+}
