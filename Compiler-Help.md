@@ -12,13 +12,13 @@ paslangc -v
 paslangc --version
 ```
 
-With no arguments, `paslangc` prints concise usage and exits 0. The same
-summary is available with `-h`, `--help index` or `--help short`.
+With no arguments, `paslangc` prints its full release identifier and
+concise usage, then exits 0. The same summary is available with `-h`, `--help index` or `--help short`.
 The output is plain text with stable headings and no terminal-dependent
 framing or escape sequences. On an amd64 compiler it reads:
 
 ```text
-paslangc - modern Pascal compiler
+paslangc x.y.z - modern Pascal compiler
 Compile .paslang source into native Linux programs and units.
 Default target: linux/amd64
 
@@ -48,8 +48,9 @@ Documentation:
   https://github.com/garacil/paslang/wiki
 ```
 
-The ARM compiler reports `linux/arm64` as its default target. The example
-uses an explicit output name; without `-o`, a program is written to
+The `x.y.z` placeholder is the actual compiler release from the same
+`PaslangVersion` used by `-v`. The ARM compiler reports `linux/arm64` as
+its default target. The example uses an explicit output name; without `-o`, a program is written to
 `a.out`. Unit output defaults to `build/<name>.pi` and
 `build/<name>.o` (`build/a64/` for ARM).
 
@@ -69,7 +70,7 @@ report an error and exit 1.
 Use `-warn-import-shadow` while reviewing an upgrade to see unqualified
 routine calls that select an indirect import over a directly imported name.
 Warnings name both declarations and use standard error; qualifying the call
-makes the choice explicit. See [import migration and call ownership](Manual#import-migration-and-call-ownership).
+makes the choice explicit. See [import migration and call ownership](Programs-and-Units#import-migration-and-call-ownership).
 
 The built-in reference comes from [`src/compiler/pashelp.paslang`](https://github.com/garacil/paslang/blob/main/src/compiler/pashelp.paslang).
 Spellings, sizes and examples describe the compiler's implemented contract.

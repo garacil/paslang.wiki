@@ -14,9 +14,16 @@ begin
 end.
 ```
 
-**[Download release 1.2.405](https://github.com/garacil/paslang/releases/tag/v1.2.405)** · **[Installation](Installation)** ·
+**[Download release 1.2.406](https://github.com/garacil/paslang/releases/tag/v1.2.406)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
+
+Run `paslangc` or `paslangc -h` to see the compiler release, concise
+usage summary and build example. Use `paslangc --help <topic>` for a
+focused reference and `paslangc -v` for version, target and processor
+metadata. Help is plain
+text; errors go to standard error with a failing exit status.
+[Compiler help](Compiler-Help)
 
 ## What the language has
 
@@ -109,7 +116,7 @@ how to measure a current checkout. [Benchmarks](Benchmarks)
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
 - [Benchmarks against Go](Benchmarks)
-- [Release 1.2.405](Release-1.2.405)
+- [Release 1.2.406](Release-1.2.406)
 - [License](License)
 
 ## Author

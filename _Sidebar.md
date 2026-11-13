@@ -4,7 +4,7 @@
 - [Installation](Installation)
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
-- [Release 1.2.405](Release-1.2.405)
+- [Release 1.2.406](Release-1.2.406)
 - [License](License)
 
 **[The manual](Manual)**

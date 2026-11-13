@@ -9,17 +9,17 @@ calls.
 ## From a binary package
 
 The release carries a baseline compiler and debugger for each architecture.
-[Release 1.2.405](https://github.com/garacil/paslang/releases/tag/v1.2.405)
+[Release 1.2.406](https://github.com/garacil/paslang/releases/tag/v1.2.406)
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | [`paslang_1.2.405-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang_1.2.405-1_amd64.deb) (15.2 MB) | [`paslang_1.2.405-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang_1.2.405-1_arm64.deb) (8.2 MB) |
-| Fedora, RHEL, openSUSE | [`paslang-1.2.405-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-1.x86_64.rpm) (17.3 MB) | [`paslang-1.2.405-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-1.aarch64.rpm) (9.5 MB) |
-| Arch | [`paslang-1.2.405-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-1-x86_64.pkg.tar.zst) (22.3 MB) | [`paslang-1.2.405-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-1-aarch64.pkg.tar.zst) (12.4 MB) |
-| Slackware | [`paslang-1.2.405-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-x86_64-1.tgz) (24.8 MB) | [`paslang-1.2.405-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-aarch64-1.tgz) (13.8 MB) |
-| Any, unpacked anywhere | [`paslang-1.2.405-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-linux-amd64.tar.gz) (25.1 MB) | [`paslang-1.2.405-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.405/paslang-1.2.405-linux-arm64.tar.gz) (14.0 MB) |
+| Debian, Ubuntu | [`paslang_1.2.406-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang_1.2.406-1_amd64.deb) (15.2 MB) | [`paslang_1.2.406-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang_1.2.406-1_arm64.deb) (8.2 MB) |
+| Fedora, RHEL, openSUSE | [`paslang-1.2.406-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-1.x86_64.rpm) (17.3 MB) | [`paslang-1.2.406-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-1.aarch64.rpm) (9.5 MB) |
+| Arch | [`paslang-1.2.406-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-1-x86_64.pkg.tar.zst) (22.3 MB) | [`paslang-1.2.406-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-1-aarch64.pkg.tar.zst) (12.4 MB) |
+| Slackware | [`paslang-1.2.406-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-x86_64-1.tgz) (24.8 MB) | [`paslang-1.2.406-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-aarch64-1.tgz) (13.8 MB) |
+| Any, unpacked anywhere | [`paslang-1.2.406-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-linux-amd64.tar.gz) (25.1 MB) | [`paslang-1.2.406-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.2.406/paslang-1.2.406-linux-arm64.tar.gz) (14.0 MB) |
 
-Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.2.405/SHA256SUMS) into the same directory as the
+Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.2.406/SHA256SUMS) into the same directory as the
 packages to verify.
 
 ```
@@ -29,11 +29,11 @@ sha256sum -c SHA256SUMS --ignore-missing
 ### Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch, Slackware
 
 ```
-sudo apt install ./paslang_1.2.405-1_amd64.deb              # Debian, Ubuntu
-sudo dnf install ./paslang-1.2.405-1.x86_64.rpm             # Fedora, RHEL
-sudo zypper install ./paslang-1.2.405-1.x86_64.rpm          # openSUSE
-sudo pacman -U paslang-1.2.405-1-x86_64.pkg.tar.zst         # Arch
-sudo installpkg paslang-1.2.405-x86_64-1.tgz                # Slackware
+sudo apt install ./paslang_1.2.406-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.2.406-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.2.406-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.2.406-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.2.406-x86_64-1.tgz                # Slackware
 paslangc -v
 ```
 
@@ -56,8 +56,8 @@ To uninstall, use `sudo apt remove paslang`,
 ### The archive, anywhere
 
 ```
-tar xzf paslang-1.2.405-linux-amd64.tar.gz
-export PATH=$PWD/paslang-1.2.405-linux-amd64/bin:$PATH
+tar xzf paslang-1.2.406-linux-amd64.tar.gz
+export PATH=$PWD/paslang-1.2.406-linux-amd64/bin:$PATH
 paslangc -v
 ```
 
@@ -176,7 +176,7 @@ When upgrading, `unknown identifier NowUnix` means the affected source needs
 `sysutils.FileExists` and `sysutils.IntToStr` to select their contracts
 explicitly. `-warn-import-shadow` can reveal routine calls bound through an
 indirect public import; default successful compilation stays quiet.
-[Import migration and call ownership](Manual#import-migration-and-call-ownership)
+[Import migration and call ownership](Programs-and-Units#import-migration-and-call-ownership)
 
 | Target | What it does |
 |---|---|
