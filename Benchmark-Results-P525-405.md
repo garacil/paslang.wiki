@@ -216,6 +216,12 @@ The P612 follow-up on 2026-11-13 reproduced SIGILL with a private polluted SDK f
 
 Full checks now preserve the prepared SDK files and usable CPU-level variants. Full-suite, self-reproduction, actual installed-prefix and relocated-package checks passed. All 2,430 SDK artifacts across fifteen profiles in the ten package formats match the prepared build. The three compiler binaries remain byte-identical to 1.2.406, and its published release archives remain unchanged. These records do not certify every SDK API for the base processor.
 
+## Integer-append Go acceptance follow-up (P254)
+
+The 2026-11-14 acceptance review confirms P254's original Go-only target using the retained frozen 1.2.405 measurements above. Twenty million individual integer appends and the complete sum take time ratios 0.712876721 native and 0.681668122 base, with Q3 0.750115560 and 0.702999683; peak-RSS ratios are 0.574234323 and 0.574464581. Both time and memory budgets remain 0.99. Each profile retains forty alternating rounds and five traced memory samples per side, with exact output and clean statuses and diagnostics.
+
+The existing P287 allocation-class/frontier fix is unchanged in current 1.2.406. Its both-target slice/GC tests, full checks, self-reproduction, packaging and actual installed SDK evidence pass; a fresh installation check also passes. The [source update](https://github.com/garacil/paslang/commit/1de4c76e7a16cb6d48c8d593370260a873827278) records the evidence and preserves the benchmark budgets. This is a documentation and acceptance reconciliation, not a new compiler release or timing campaign. All original records and result tables remain unchanged. Rust integer-append losses remain open under P608.
+
 ## Compiler probe limits
 
 This is a generated 3,000-function compile-and-link workload with warm installed libraries and a fresh independently checked nonce every round. Compiler processes retain ordinary host CPU capabilities; target CPU controls apply to generated programs. Build time is separate from program runtime. File sizes are default linked executables: no stripped/equal-provider size acceptance target or compiler RSS measurement is claimed. A byte count is not a peak-memory measurement.
