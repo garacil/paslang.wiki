@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.2.406](https://github.com/garacil/paslang/releases/tag/v1.2.406)** · **[Installation](Installation)** ·
+**[Download release 1.2.407](https://github.com/garacil/paslang/releases/tag/v1.2.407)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -76,7 +76,16 @@ each with a self-test of thousands of clients in one process. ([Examples](Exampl
 
 ## Benchmarks
 
-The goal is to beat Go and Rust on equal workloads while preserving correctness and safety. The current [harness](Benchmark-Harness) records complete comparisons with explicit CPU and provider evidence. [Benchmarks](Benchmarks) keeps historical measurements labeled by their toolchain.
+The goal is to beat Go and Rust on equal workloads while preserving correctness
+and safety. The [harness instructions](Benchmark-Harness) describe current Go/Rust
+coverage, CPU/provider evidence and tests. [Benchmarks](Benchmarks) keeps historical
+measurements labeled by their toolchain.
+
+<!-- P548407 results navigation -->
+[UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).
+Forty alternating pairs and five RSS samples per side; strict Go verdict: 3 PASS / 7 FAIL.
+Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
+<!-- End P548407 results navigation -->
 
 ## The manual
 
@@ -113,8 +122,9 @@ The goal is to beat Go and Rust on equal workloads while preserving correctness 
 - [Vision](Vision)
 - [Constraints](Constraints)
 - [paslangc --help](Compiler-Help)
-- [Benchmarks against Go](Benchmarks)
-- [Release 1.2.406](Release-1.2.406)
+- [Benchmark comparisons](Benchmarks)
+- [Benchmark harness](Benchmark-Harness)
+- [Release 1.2.407](Release-1.2.407)
 - [License](License)
 
 ## Author

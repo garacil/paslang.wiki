@@ -4,6 +4,12 @@ _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) ·
 
 The current harness preserves all 45 Go programs/218 sections and adds 11 audited Rust programs/28 sections. See [configuration, CPU/provider evidence and tests](Benchmark-Harness) for reproducible commands. Missing Rust twins and failed comparisons are not wins.
 
+<!-- P548407 results navigation -->
+[UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).
+Forty alternating pairs and five RSS samples per side; strict Go verdict: 3 PASS / 7 FAIL.
+Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
+<!-- End P548407 results navigation -->
+
 ## Historical Go measurements
 
 These are September 2026 results for pairs that did the same work and printed the same result. The run records list paslangc 1.0.147 and Go 1.27.1 on an AMD Ryzen 9 5950X (16 cores, 32 threads, 32 GB), Arch Linux with kernel 7.2.6. They describe that toolchain and machine.

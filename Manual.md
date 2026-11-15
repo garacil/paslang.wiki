@@ -1,5 +1,7 @@
 # The paslang programmer's manual
 
+Compiler reference: 1.2.407.
+
 paslang is Pascal with the good parts of Go underneath: 64-bit integers,
 UTF-8 strings, routines that park instead of blocking a thread, channels,
 a hash map in the language, and the sync types of a modern runtime. The
@@ -11,6 +13,12 @@ Every program in this manual lives in [`examples/`](https://github.com/garacil/p
 print beside it. `make check` compiles and runs them all, so what you read
 here is what the compiler does today. Where a section says "prints", the
 text that follows is the exact output.
+
+<!-- P548407 results navigation -->
+[UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).
+Forty alternating pairs and five RSS samples per side; strict Go verdict: 3 PASS / 7 FAIL.
+Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
+<!-- End P548407 results navigation -->
 
 ## Chapters
 
