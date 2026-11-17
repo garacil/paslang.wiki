@@ -15,17 +15,17 @@ Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
 ## From a binary package
 
 The release carries a baseline compiler and debugger for each architecture.
-[Release 1.3.0](https://github.com/garacil/paslang/releases/tag/v1.3.0)
+[Release 1.3.3](https://github.com/garacil/paslang/releases/tag/v1.3.3)
 
 | Distribution | amd64 (x86-64) | arm64 (AArch64) |
 |---|---|---|
-| Debian, Ubuntu | [`paslang_1.3.0-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang_1.3.0-1_amd64.deb) (15.3 MB) | [`paslang_1.3.0-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang_1.3.0-1_arm64.deb) (8.2 MB) |
-| Fedora, RHEL, openSUSE | [`paslang-1.3.0-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-1.x86_64.rpm) (17.3 MB) | [`paslang-1.3.0-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-1.aarch64.rpm) (9.5 MB) |
-| Arch | [`paslang-1.3.0-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-1-x86_64.pkg.tar.zst) (22.4 MB) | [`paslang-1.3.0-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-1-aarch64.pkg.tar.zst) (12.5 MB) |
-| Slackware | [`paslang-1.3.0-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-x86_64-1.tgz) (24.9 MB) | [`paslang-1.3.0-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-aarch64-1.tgz) (13.9 MB) |
-| Any, unpacked anywhere | [`paslang-1.3.0-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-linux-amd64.tar.gz) (25.2 MB) | [`paslang-1.3.0-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.3.0/paslang-1.3.0-linux-arm64.tar.gz) (14.0 MB) |
+| Debian, Ubuntu | [`paslang_1.3.3-1_amd64.deb`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang_1.3.3-1_amd64.deb) (15.5 MB) | [`paslang_1.3.3-1_arm64.deb`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang_1.3.3-1_arm64.deb) (8.4 MB) |
+| Fedora, RHEL, openSUSE | [`paslang-1.3.3-1.x86_64.rpm`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-1.x86_64.rpm) (17.6 MB) | [`paslang-1.3.3-1.aarch64.rpm`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-1.aarch64.rpm) (9.7 MB) |
+| Arch | [`paslang-1.3.3-1-x86_64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-1-x86_64.pkg.tar.zst) (22.8 MB) | [`paslang-1.3.3-1-aarch64.pkg.tar.zst`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-1-aarch64.pkg.tar.zst) (12.7 MB) |
+| Slackware | [`paslang-1.3.3-x86_64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-x86_64-1.tgz) (25.3 MB) | [`paslang-1.3.3-aarch64-1.tgz`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-aarch64-1.tgz) (14.1 MB) |
+| Any, unpacked anywhere | [`paslang-1.3.3-linux-amd64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-linux-amd64.tar.gz) (25.7 MB) | [`paslang-1.3.3-linux-arm64.tar.gz`](https://github.com/garacil/paslang/releases/download/v1.3.3/paslang-1.3.3-linux-arm64.tar.gz) (14.3 MB) |
 
-Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.3.0/SHA256SUMS) into the same directory as the
+Download [SHA256SUMS](https://github.com/garacil/paslang/releases/download/v1.3.3/SHA256SUMS) into the same directory as the
 packages to verify.
 
 ```
@@ -35,11 +35,11 @@ sha256sum -c SHA256SUMS --ignore-missing
 ### Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch, Slackware
 
 ```
-sudo apt install ./paslang_1.3.0-1_amd64.deb              # Debian, Ubuntu
-sudo dnf install ./paslang-1.3.0-1.x86_64.rpm             # Fedora, RHEL
-sudo zypper install ./paslang-1.3.0-1.x86_64.rpm          # openSUSE
-sudo pacman -U paslang-1.3.0-1-x86_64.pkg.tar.zst         # Arch
-sudo installpkg paslang-1.3.0-x86_64-1.tgz                # Slackware
+sudo apt install ./paslang_1.3.3-1_amd64.deb              # Debian, Ubuntu
+sudo dnf install ./paslang-1.3.3-1.x86_64.rpm             # Fedora, RHEL
+sudo zypper install ./paslang-1.3.3-1.x86_64.rpm          # openSUSE
+sudo pacman -U paslang-1.3.3-1-x86_64.pkg.tar.zst         # Arch
+sudo installpkg paslang-1.3.3-x86_64-1.tgz                # Slackware
 paslangc -v
 ```
 
@@ -62,8 +62,8 @@ To uninstall, use `sudo apt remove paslang`,
 ### The archive, anywhere
 
 ```
-tar xzf paslang-1.3.0-linux-amd64.tar.gz
-export PATH=$PWD/paslang-1.3.0-linux-amd64/bin:$PATH
+tar xzf paslang-1.3.3-linux-amd64.tar.gz
+export PATH=$PWD/paslang-1.3.3-linux-amd64/bin:$PATH
 paslangc -v
 ```
 

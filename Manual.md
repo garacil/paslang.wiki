@@ -1,6 +1,6 @@
 # The paslang programmer's manual
 
-Compiler reference: 1.3.0.
+Compiler reference: 1.3.3.
 
 paslang is Pascal with the good parts of Go underneath: 64-bit integers,
 UTF-8 strings, routines that park instead of blocking a thread, channels,

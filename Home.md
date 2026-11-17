@@ -14,7 +14,7 @@ begin
 end.
 ```
 
-**[Download release 1.3.0](https://github.com/garacil/paslang/releases/tag/v1.3.0)** · **[Installation](Installation)** ·
+**[Download release 1.3.3](https://github.com/garacil/paslang/releases/tag/v1.3.3)** · **[Installation](Installation)** ·
 **[The manual](Manual)** · **[Examples](Examples)** · **[Benchmarks](Benchmarks)** ·
 [Source code](https://github.com/garacil/paslang)
 
@@ -124,7 +124,7 @@ Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
 - [paslangc --help](Compiler-Help)
 - [Benchmark comparisons](Benchmarks)
 - [Benchmark harness](Benchmark-Harness)
-- [Release 1.3.0](Release-1.3.0)
+- [Release 1.3.3](Release-1.3.3)
 - [License](License)
 
 ## Author

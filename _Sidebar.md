@@ -7,7 +7,7 @@
 - [Benchmark harness](Benchmark-Harness)
 - [UInt32 hash results 1.2.407](Benchmark-Results-P548-407)
 - [Frozen 1.2.405 results](Benchmark-Results-P525-405)
-- [Release 1.3.0](Release-1.3.0)
+- [Release 1.3.3](Release-1.3.3)
 - [License](License)
 
 **[The manual](Manual)**
