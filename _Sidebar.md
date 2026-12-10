@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
+- [Performance grid](Performance-grid)
 - [Benchmark harness](Benchmark-Harness)
 - [UInt32 hash results 1.2.407](Benchmark-Results-P548-407)
 - [Frozen 1.2.405 results](Benchmark-Results-P525-405)

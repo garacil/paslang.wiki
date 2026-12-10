@@ -1,0 +1,188 @@
+# Where paslang is faster
+
+[Benchmark index](Benchmarks) · [Full harness](Benchmark-Harness) · [Coverage by program](#coverage-by-program)
+
+Paslang recorded the lowest median for ready channel receives, sustained socket echoes, small request batches and short owned strings. For long strings the result depends on ownership. Copying 4,096 long strings into 64 reusable buffers fell from 8.787 to 3.303 ms in paslang. Rust took 3.336 ms, a difference of 1% with overlapping middle halves. When every copy needed fresh storage, Rust was fastest.
+
+| Workload (median ms, lower is faster) | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Process startup and one numeric pass (P777) | **0.413** | 1.566 | 1.149 |
+| 33,554,432 integer-to-Double conversions and additions (P777) | **24.628** | 26.301 | 25.101 |
+| 250,000 selected integers written into record fields (P759) | **8.456** | 22.922 | 11.440 |
+| 128,000 socket echoes, 4 processors (P777) | **278.924** | 320.792 | 376.623 |
+| About 400,000 requests to 16 parked handlers, 4 processors (P765) | **330.6** | 729.7 | 5,565.3 |
+| 64 request lines read into record fields (P779) | **0.439** | 1.496 | 0.782 |
+| 4,096 fresh 69-byte strings (P779) | **0.698** | 1.879 | 0.931 |
+| 4,096 long strings copied into reusable buffers (P779) | **3.303** | 3.517 | 3.336 |
+| 4,096 long strings retained by reference (P779) | **1.351** | 2.085 | 1.628 |
+| 4,096 long lines read from a regular file (P779) | 32.861 | 45.893 | **19.346** |
+| 4,096 fresh long strings (P779) | 28.090 | 15.400 | **3.773** |
+
+These December 7–10, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+
+## Strings and line input
+
+On December 10, all three x86-64-v3 executables ran on one logical CPU. The driver checked every process’s output against the same reference checksum. Short strings are 69 bytes. Long strings cycle through eight lengths from 17 to 65,539 bytes. Each batch fills and then scores 64 slots. Fresh copies allocate an independent string, reuse copies every byte into an owned buffer, and alias retains the immutable template.
+
+| Strings (30 runs, median ms) | Previous paslang | P779 | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Short, 256, fresh | 0.452 | **0.458** | 1.568 | 0.828 |
+| Short, 256, reuse | 0.438 | **0.445** | 1.616 | 0.79 |
+| Short, 256, alias | 0.441 | **0.449** | 1.62 | 0.792 |
+| Short, 4,096, fresh | 0.664 | **0.698** | 1.879 | 0.931 |
+| Short, 4,096, reuse | 0.496 | **0.479** | 1.63 | 0.8 |
+| Short, 4,096, alias | 0.457 | **0.468** | 1.652 | 0.828 |
+| Long, 256, fresh | 7.005 | 4.498 | 3.702 | **2.48** |
+| Long, 256, reuse | 2.36 | **2.092** | 2.633 | 2.264 |
+| Long, 256, alias | 1.337 | **1.436** | 2.174 | 1.632 |
+| Long, 4,096, fresh | 35.994 | 28.09 | 15.4 | **3.773** |
+| Long, 4,096, reuse | 8.787 | **3.303** | 3.517 | 3.336 |
+| Long, 4,096, alias | 1.387 | **1.351** | 2.085 | 1.628 |
+
+For 4,096 fresh long strings, P779 reduced median peak RSS from 19,548 to 15,976 KiB. Go used 10,302 KiB and Rust 4,664 KiB. Paslang copied the same 54,637,568 payload bytes and reduced allocator clearing from 43,753,144 to 4,469,833 bytes. In a separate test that reread all surviving strings, Rust took 5.328 ms when 64 copies stayed live and 37.375 ms when all 4,096 stayed live. Paslang took 26.792 and 43.297 ms respectively. [Copy programs, commands and measurements](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/readplace/copies/README.md)
+
+Bold compares P779, Go and Rust. The previous paslang column shows the cost before P779.
+
+The reader consumes identical newline-delimited inputs. Each executable ran 50 times on the first six rows and 25 times on each 4,096-line replay. Timings include receiver startup and exit. The pipe producer ran on a separate CPU. The sustained input contains 54,641,664 bytes.
+
+| Reader (median ms) | Previous paslang | P779 | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 64 requests, fields | 0.435 | **0.439** | 1.496 | 0.782 |
+| 32,768 requests, fields | 4.438 | 4.379 | 5.049 | **3.805** |
+| 32,768 requests, closures | 6.276 | 6.393 | 5.738 | **4.826** |
+| 256 long lines, fields | 3.951 | 3.906 | 6.527 | **2.852** |
+| One oversized line and 63 short lines, fields | 2.203 | 2.154 | 3.225 | **1.853** |
+| 32,768 requests over a pipe, fields | 4.529 | 4.572 | 6.016 | **3.812** |
+| 4,096 long lines, regular file | 38.998 | 32.861 | 45.893 | **19.346** |
+| 4,096 long lines, pipe | 39.622 | 34.072 | 45.908 | **19.018** |
+
+Paslang led both peers on the 64-request batch and beat Go on the sustained field reads. Rust led the longer replays. The 32,768-request pipe and regular-file results overlap the previous SDK’s distributions. Capturing each request in a closure costs more in paslang than either reference at that size. [Inputs, commands and reader results](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/readplace/README.md)
+
+## Startup, arithmetic, channels and sockets
+
+December 9, P777. One pass exposes process-entry overhead. A full sweep does 8,192 passes over 4,096 signed integers with an ordered binary64 sum. The two reply times are measured inside the process. Echo-service times include process entry and exit. The sample counts per executable were 120 for one pass, 48 for the full sweep, 80 per processor count for replies and eight per processor count for the service.
+
+| Workload and unit | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| One-pass computation, process ms | **0.413** | 1.566 | 1.149 |
+| Full computation, process ms | **24.628** | 26.301 | 25.101 |
+| First reply, 1 processor, µs | **104.971** | 121.314 | 222.689 |
+| Second reply, 1 processor, µs | **16.692** | 27.517 | 79.933 |
+| First reply, 4 processors, µs | 136.993 | **122.502** | 172.787 |
+| Second reply, 4 processors, µs | **35.550** | 50.704 | 87.826 |
+| 128,000 echoes, 1 processor, ms | **874.201** | 944.544 | 1251.306 |
+| 128,000 echoes, 4 processors, ms | **278.924** | 320.792 | 376.623 |
+
+Lazy poller initialization reduced one-pass process time from 0.485 to 0.413 ms. The first socket reply now includes initialization. Go recorded the lowest first-reply median at four processors, with overlapping middle halves. Rust uses two native threads per exchange in the first-reply example. [Socket and process benchmarks](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/firstpoll/README.md) · [Ordered sum and startup controls](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/inttodouble/README.md)
+
+| Ready buffered channels (median ms) | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| 1,000,000 selected integers converted to Double (P773) | **34.648** | 82.470 | 42.189 |
+| 250,000 selected integers written into record fields (P759) | **8.456** | 22.922 | 11.440 |
+
+Exactly one of two capacity-one channels is ready at each selection. Rust uses crossbeam-channel 0.5.15. The first row uses 24 runs on December 8, the field row 60 runs on December 10. [Numeric receive and conversion](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/inttodouble/README.md) · [Record-field destination](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/readplace/README.md#receiving-into-the-selected-record-field)
+
+## Scheduler, collector and memory
+
+P765 timed about 400,000 sequential requests to 16 handlers parked 30,000 frames deep. Each request wakes one handler. Seven rounds per configuration ran on December 7. Rust parks native threads in this example.
+
+| Parked handlers (median ms) | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| 4 processors | **330.6** | 729.7 | 5,565.3 |
+| 16 processors | **371.4** | 790.1 | 6,599.9 |
+
+Paslang finished the 16-processor run first. Its longest batch took 10.1 ms, compared with 7.0 ms in Go and 7.6 ms in Rust. Total elapsed time and tail latency favor different implementations. [Parked handlers and collector pauses](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/gc/README.md#handlers-that-sleep-where-they-ran-p765)
+
+| Runtime workload and metric (lower is better) | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Spawn calls with captured arguments, 4 cores (P747, ms) | **7.90** | 12.70 | 162.35 |
+| Sparse survivors, peak increase in anonymous memory (P709, KiB) | **2,224** | 2,860 | 2,656 |
+| 2,097,152 object replacements (P726, ms) | 29.56 | 51.31 | **21.18** |
+| Fill and drop a 48 MiB cache on 4 processors (P767, ms) | 1,210 | 1,088 | **638** |
+| Same cache, peak RSS (MiB) | 223 | 103 | **50** |
+| Create 8 million closures in 64 slots (P746, ms) | 672.93 | 183.28 | **91.75** |
+
+The spawn test creates one scoped OS thread per Rust call. The sparse-memory test retains one in 64 records after each wave and samples anonymous memory above each process’s starting footprint. The cache row measures whole-process peak RSS. Rust uses ownership and drop for these workloads. [GC, spawn and memory workloads](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/gc/README.md)
+
+## Compiler, data structures, checksums and servers
+
+These comparisons come from different campaigns. Each number below is paslang elapsed time divided by the named reference time, except where the row gives milliseconds or connections per second. A time ratio of 0.70 means paslang used 30% less time. An em dash means this row has no matching published measurement.
+
+| Workload and profile | Against Go | Against Rust | Finding |
+| --- | --- | --- | --- |
+| Empty counted loop, P753, Dec 5 (ms) | 0.002 vs 474.108 (Go v3) | 0.002 vs 470.764 (inclusive range) | Paslang eliminates the loop. Its measured interval is essentially the clock reads. |
+| 32 MiB pointer walk, P231, plain native / base | 0.8550 / 0.7168 | 0.5810 / 0.5807 (musl) | Both CPU profiles favor paslang. Pointer checking cost 5.18× / 5.38× its own plain time. |
+| 100 million xoshiro256 outputs, P230, native | 0.9374 | 0.9742 (GNU), 0.9862 (musl) | Paslang led on time. Musl Rust used 380 KiB peak RSS against 396 KiB for paslang. |
+| 20 million integer appends, P254, native / base | 0.712877 / 0.681668 | Rust time target open | Paslang used about 43% less peak memory than Go. |
+| SHA-1 (base), Adler-32 (native / base), P548 | 0.753 / 0.716 / 0.718 | — | These three rows passed the strict Go gates. Seven other hash rows missed a budget. |
+| String-key map, native, November 13 | 0.787 | 0.725 (GNU), 0.657 (musl) | Paslang passed both time and memory gates across all five recorded profiles. |
+| Fused multiply-add, historical development build, native / base | 0.988 / 0.915 | 2.668 (GNU native), 2.693 / 1.379 (musl) | Both Go profiles passed. Rust led in every measured profile. |
+| Build strings from decimal integers, P229, native / base | 0.675 / 0.701 | — | 40 alternating rounds on Ryzen 7 4800H. |
+| Parse JSON corpus, P203, native / base | 0.560 / 0.613 (Go v2) | — | Seven alternating rounds. P211 also recorded per-operation results across seven corpus files. |
+| Typed JSON encode / decode, native | 0.79 / 0.77 (Go v2) | — | Decoded records peaked at 55 MB versus 40 MB for Go in P280. |
+| Case conversion and comparison, P223, native / base | Uppercase 0.040 / 0.048, lowercase 0.032 / 0.039, case-insensitive equality 0.058 / 0.114 | — | Same inputs, 40 alternating rounds. |
+| File I/O, P223, native / base | Small writes 0.935 / 0.939, small reads 0.941 / 0.942 | — | Small-block I/O on the recorded host. |
+| Concurrency and synchronization, P223, native / base | Pipeline 0.574 / 0.710, fan-in 0.436 / 0.426, mutex 0.666 / 0.618, condition 0.497 / 0.472 | — | Each operation was timed separately. |
+| Exceptions, P223, native / base | 0.069 / 0.071 | — | Repeated raise and recovery. |
+| HTTP/1.1 request parsing, P479, native / base | 0.69 / 0.66 | — | 200,000 requests, nine alternating rounds. |
+| HTTP/2 client, P617, concurrent streams, native / base | 0.26 / 0.27 | — | Scripted socket pair, three rounds while a release build ran. |
+| HTTP/1.1 / terminal server, 10,000 in-process clients | 0.57 / 0.55 | — | September 2026, Ryzen 9 5950X. |
+| TLS 1.3, native, loopback connection rate | 1,689 vs 1,817 connections/s | — | Go led on connection rate and on transfer rate (643 vs 282 MiB/s). |
+
+The historical server tests used in-process clients. TLS measures a separate service with a verified client. For stack scanning, a full collection with wide frames took 3.27 ms in paslang and 6.15 ms in Go with one processor. With 16 processors Go took 1.33 ms and paslang 3.06 ms. Rust has no tracing stack-scan phase. [Compiler, pointer, rotation, hash and TLS studies](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/README.md) · [Recorded string, JSON and HTTP comparisons](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/run.py) · [Deep stack measurements](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/gc/README.md#the-walk-of-a-deep-stack-p734) · [Historical server grid](Benchmarks#the-servers)
+
+## Coverage by program
+
+The current harness defines 47 Go programs (224 sections) and Rust twins for 12 programs (29 sections). The inventory lists every program. The three right-hand columns show strict passes / recorded comparisons in the **November 13 frozen campaign**. That campaign recorded 50 passes in 140 runtime comparisons. Its gates include time, upper quartile and memory. A separate 3,000-function compile-and-link probe missed its timing target in all five profiles. A dash means the archive contains no comparison for that program and reference. The dated studies above give later results for individual workloads.
+
+| Harness program | Workload | Go sections | Rust sections | Go passes / runs¹ | Rust GNU¹ | Rust musl¹ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [b1loop](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b1loop.paslang) | Arithmetic loop | 1 | 1 | 0/2 | 0/1 | 0/2 |
+| [b2str](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b2str.paslang) | String construction | 1 | 1 | 2/2 | 0/1 | 0/2 |
+| [b3spawn](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b3spawn.paslang) | Spawn and join | 1 | 0 | — | — | — |
+| [b4chan](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b4chan.paslang) | Channel round trips | 1 | 0 | — | — | — |
+| [b5map](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b5map.paslang) | Integer maps | 1 | 1 | 0/2 | 0/1 | 0/2 |
+| [b6smap](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b6smap.paslang) | String maps | 1 | 1 | 2/2 | 1/1 | 2/2 |
+| [b7narrow](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b7narrow.paslang) | Narrow integers | 1 | 1 | 1/2 | 0/1 | 0/2 |
+| [b8ptr](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b8ptr.paslang) | Pointer walks | 1 | 1 | 0/2 | 1/1 | 2/2 |
+| [b9hash](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b9hash.paslang) | SHA-256 and CRC-32C | 1 | 0 | — | — | — |
+| [b10rot](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b10rot.paslang) | Rotations and PRNG | 1 | 1 | 2/2 | 1/1 | 2/2 |
+| [b11tree](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b11tree.paslang) | Ordered tree | 1 | 0 | — | — | — |
+| [b12num](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b12num.paslang) | Numeric text conversion | 5 | 0 | — | — | — |
+| [b13strw](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b13strw.paslang) | String operations | 8 | 0 | — | — | — |
+| [b14sort](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b14sort.paslang) | Sorting | 3 | 3 | 4/6 | 1/3 | 2/6 |
+| [b15io](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b15io.paslang) | File I/O | 2 | 0 | — | — | — |
+| [b16net](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b16net.paslang) | Sockets | 2 | 0 | — | — | — |
+| [b17conc](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b17conc.paslang) | Concurrent pipelines | 4 | 0 | — | — | — |
+| [b18sync](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b18sync.paslang) | Synchronization | 6 | 0 | — | — | — |
+| [b19heap](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b19heap.paslang) | Binary heaps | 2 | 0 | — | — | — |
+| [b20hash](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b20hash.paslang) | Hashes and checksums | 10 | 0 | — | — | — |
+| [b21text](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b21text.paslang) | Hex and Unicode text | 2 | 0 | — | — | — |
+| [b22rand](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b22rand.paslang) | Random numbers | 5 | 0 | — | — | — |
+| [b23date](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b23date.paslang) | Dates | 3 | 0 | — | — | — |
+| [b24math](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b24math.paslang) | Math functions | 11 | 11 | 4/22 | 3/11 | 4/22 |
+| [b25exec](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b25exec.paslang) | Processes | 2 | 0 | — | — | — |
+| [b26slice](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b26slice.paslang) | Slice append | 2 | 2 | 4/4 | 1/2 | 2/4 |
+| [b27call](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b27call.paslang) | Indirect calls | 3 | 0 | — | — | — |
+| [b28stack](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b28stack.paslang) | Stack growth | 2 | 0 | — | — | — |
+| [b29exc](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b29exc.paslang) | Exceptions | 1 | 0 | — | — | — |
+| [b30gc](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b30gc.paslang) | Garbage collection | 1 | 0 | — | — | — |
+| [b31map](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b31map.paslang) | Map operations | 5 | 5 | 0/10 | 3/5 | 6/10 |
+| [b32fs](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b32fs.paslang) | Filesystem | 2 | 0 | — | — | — |
+| [b33utf8](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b33utf8.paslang) | UTF-8 validation | 2 | 0 | — | — | — |
+| [b34json](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b34json.paslang) | JSON documents | 7 | 0 | — | — | — |
+| [b35bind](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b35bind.paslang) | Typed JSON encoding | 4 | 0 | — | — | — |
+| [b36unbind](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b36unbind.paslang) | Typed JSON decoding | 2 | 0 | — | — | — |
+| [b37json](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b37json.paslang) | JSON corpus | 98 | 0 | — | — | — |
+| [b38xml](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b38xml.paslang) | XML | 1 | 0 | — | — | — |
+| [b39flate](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b39flate.paslang) | DEFLATE and gzip | 3 | 0 | — | — | — |
+| [b40mail](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b40mail.paslang) | Mail | 4 | 0 | — | — | — |
+| [b41base64](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b41base64.paslang) | Base64 | 1 | 0 | — | — | — |
+| [b42http](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b42http.paslang) | HTTP/1.1 request parsing | 1 | 0 | — | — | — |
+| [b43real](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b43real.paslang) | Real arithmetic | 1 | 0 | — | — | — |
+| [b44fma](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b44fma.paslang) | Fused multiply-add | 1 | 1 | — | — | — |
+| [b45nist](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b45nist.paslang) | NIST curves | 2 | 0 | — | — | — |
+| [b46http2](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b46http2.paslang) | HTTP/2 client | 3 | 0 | — | — | — |
+| [b47streams](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/b47streams.paslang) | HTTP/1.1 and line streams | 2 | 0 | — | — | — |
+
+¹ Each denominator counts section/profile comparisons. Each comparison used 40 alternating pairs for timing and five separate peak-memory samples per executable. The archive identifies each section, CPU profile, exact ratio and verdict. [Frozen result grids and raw records](Benchmark-Results-P525-405) · [Current Go programs](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/run.py) · [Rust twins](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/run_refs.py)

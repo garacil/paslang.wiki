@@ -6,10 +6,11 @@ The goal is lower time and peak memory than each reference on equal work.
 A failing comparison exits nonzero. Matching output, a single fast sample
 or an old result does not establish an overall advantage.
 
-The ordinary Go suite has 45 programs and 218 sections. Rust has 11 audited standard-library
-twins covering 28 sections:
+The ordinary Go suite has 47 programs and 224 sections. Rust has 12 audited standard-library
+twins covering 29 sections:
 b1loop, b2str, b5map, b6smap, b7narrow, b8ptr, b10rot, b14sort, b24math,
-b26slice and b31map. An explicitly requested unsupported Rust section is
+b26slice, b31map and b44fma. The other 35 programs and 195 sections still
+need audited Rust twins. An explicitly requested unsupported Rust section is
 refused before building. It is never counted as a win.
 
 ## Recorded integer-append comparison
@@ -219,7 +220,7 @@ and preserves legacy records without inventing missing Rust observations.
 Normal make check runs deterministic compiler-free harness, tracer, Go
 policy/process-scope, Rust capability and compiler-report checks. Their stubs use synthetic timing values only to
 test verdicts and failure accounting; they are never performance evidence.
-Real correctness comparisons run all 28 sections on amd64 native/base and
+Real correctness comparisons run all 29 sections on amd64 native/base and
 arm64 under QEMU. QEMU results establish correctness, not native ARM speed.
 
 Equal output does not prove equal memory-safety or HashDoS guarantees.

@@ -76,10 +76,7 @@ each with a self-test of thousands of clients in one process. ([Examples](Exampl
 
 ## Benchmarks
 
-The goal is to beat Go and Rust on equal workloads while preserving correctness
-and safety. The [harness instructions](Benchmark-Harness) describe current Go/Rust
-coverage, CPU/provider evidence and tests. [Benchmarks](Benchmarks) keeps historical
-measurements labeled by their toolchain.
+[Where paslang is faster](Performance-grid) gives timings for strings, channels, sockets and computation, plus a grid of all 47 benchmark programs. [Earlier Go comparisons](Benchmarks) · [How to reproduce the results](Benchmark-Harness)
 
 <!-- P548407 results navigation -->
 [UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).

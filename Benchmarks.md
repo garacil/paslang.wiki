@@ -2,7 +2,7 @@
 
 _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
 
-The current harness preserves all 45 Go programs/218 sections and adds 11 audited Rust programs/28 sections. See [configuration, CPU/provider evidence and tests](Benchmark-Harness) for reproducible commands. Missing Rust twins and failed comparisons are not wins.
+[Where paslang is faster](Performance-grid) compares paslang, Go and Rust by workload, CPU count and ownership mode. The grid includes the December 2026 measurements and a coverage table for all 47 benchmark programs. [Harness and reproduction instructions](Benchmark-Harness)
 
 <!-- P548407 results navigation -->
 [UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).
