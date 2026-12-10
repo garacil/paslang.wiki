@@ -2,7 +2,7 @@
 
 [Benchmark index](Benchmarks) · [Full harness](Benchmark-Harness) · [Coverage by program](#coverage-by-program)
 
-Paslang recorded the lowest median for ready channel receives, sustained socket echoes, small request batches and short owned strings. For long strings the result depends on ownership. Copying 4,096 long strings into 64 reusable buffers fell from 8.787 to 3.303 ms in paslang. Rust took 3.336 ms, a difference of 1% with overlapping middle halves. In a separate test that retained the last 64 of 4,096 owned strings, paslang fell from 26.203 to 5.226 ms, close to Rust at 5.462 ms. Rust was fastest when all 4,096 strings remained live. [Ownership benchmark and checksums](https://github.com/garacil/paslang/blob/6af424c0d757f4c51ac89b0cb8bc09ba555697d6/scripts/bench/readplace/lifetime/README.md)
+Paslang recorded the lowest median for ready channel receives, sustained socket echoes, small request batches and short owned strings. For long strings the result depends on ownership. Copying 4,096 long strings into 64 reusable buffers fell from 8.787 to 3.303 ms in paslang. Rust took 3.336 ms, a difference of 1% with overlapping middle halves. In a separate test that retained the last 64 of 4,096 owned strings, paslang fell from 26.203 to 5.226 ms, close to Rust at 5.462 ms. When one pointer to an older string also stayed live, the bounded test improved from 26.535 to 5.432 ms. Rust measured 5.328 ms, with overlapping middle halves. Rust was fastest when all 4,096 strings remained live. [Ownership benchmark and checksums](https://github.com/garacil/paslang/blob/8c7df372762149263c26c2d7d29a59c7801e3ad7/scripts/bench/readplace/lifetime/README.md)
 
 | Workload (median ms, lower is faster) | paslang | Go | Rust |
 | --- | ---: | ---: | ---: |
@@ -19,6 +19,8 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 4,096 fresh long strings (P779) | 28.090 | 15.400 | **3.773** |
 | 4,096 long copies, last 64 held (P780) | **5.226** | 19.136 | 5.462 |
 | 4,096 long copies, all held (P780) | 43.991 | 38.558 | **37.206** |
+| 4,096 long copies, last 64 and one older character pointer held (P781) | 5.432 | 22.263 | **5.328** |
+| 4,096 long copies, all copies and one character pointer held (P781) | 44.309 | 45.893 | **37.780** |
 
 These December 7–10, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
 
@@ -26,7 +28,13 @@ These December 7–10, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go
 
 For 128 replacements of an 8,191-byte local string, paslang's loop time fell from 527.265 to 10.057 µs. Go and Rust each measured 10.127 µs. The optimized interquartile ranges overlapped. Both tested paslang targets charged zero bytes during this loop.
 
-With 4,096 long copies in the public 64-slot ring, paslang's peak resident memory fell from 16,462 to 3,504 KiB. When one interior pointer outlived all replacements in the three-mode control, paslang preserved the old byte and took 26.579 ms, Go took 19.483 ms and Rust took 5.396 ms. [Retention policies, checksums and reproduction](https://github.com/garacil/paslang/blob/6af424c0d757f4c51ac89b0cb8bc09ba555697d6/scripts/bench/readplace/lifetime/README.md)
+In P780, with 4,096 long copies in the public 64-slot ring, paslang's peak resident memory fell from 16,462 to 3,504 KiB. When one interior pointer outlived all replacements in the three-mode control, paslang preserved the old byte and took 26.579 ms, Go took 19.483 ms and Rust took 5.396 ms. [Retention policies, checksums and reproduction](https://github.com/garacil/paslang/blob/6af424c0d757f4c51ac89b0cb8bc09ba555697d6/scripts/bench/readplace/lifetime/README.md)
+
+## Keeping one pointer across string replacements
+
+P781 lets other rows reuse their buffers when one character pointer outlives all 4,096 replacements. With the last 64 strings held, peak resident memory fell from 16,576 to 3,504 KiB and median minor page faults fell from 4,967 to 928. In a separate run, collections fell from 13 to zero. Paslang's middle half of elapsed times was 5.173–5.844 ms and Rust's was 4.903–6.107 ms.
+
+With all 4,096 copies live, the strings contained 54,637,568 bytes of payload in 60,936,192 bytes of paslang heap slots. Median times were 44.309 ms for paslang, 45.893 ms for Go and 37.780 ms for Rust. [Programs, checksums and allocation controls](https://github.com/garacil/paslang/blob/8c7df372762149263c26c2d7d29a59c7801e3ad7/scripts/bench/readplace/lifetime/README.md)
 
 ## Strings and line input
 
