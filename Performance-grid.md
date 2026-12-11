@@ -27,8 +27,14 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 65,536 arrays of 64 integers, pointer held globally (P783) | 23.714 | 17.562 | **3.621** |
 | 4,096 string copies, pointer to local rows, last 64 copies held (P783) | 27.454 | 19.667 | **4.991** |
 | 4,096 string copies, pointer to local rows, all copies held (P783) | 43.072 | **25.882** | 38.304 |
+| 4,096 string copies, pointer to local rows, last 64 copies held (P785) | 7.410 | 28.399 | **5.650** |
+| 4,096 string copies, pointer to local rows, all copies held (P785) | 49.357 | 53.966 | **44.915** |
 
 These December 7–11, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+
+## String buffers when the array address is observed
+
+With only an identity check on the published array, the 64-slot ring of 4,096 string copies took 7.410 ms in paslang, against 33.493 before, 5.650 in Rust and 28.399 in Go. Paslang charged 1,744,096 bytes in the measured loops, down from 54,989,000. Keeping all 4,096 strings took 49.357 ms, against 47.850 before, 44.915 in Rust and 53.966 in Go. [Sources and measurements](https://github.com/garacil/paslang/blob/016b0827c35661b7afc926784f9948d3b3607610/scripts/bench/aggregateidentity/README.md)
 
 ## References to local arrays across stack growth
 
