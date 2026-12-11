@@ -23,8 +23,16 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 4,096 long copies, all copies and one character pointer held (P781) | 44.309 | 45.893 | **37.780** |
 | 4,096 long copies, all held (P782) | 41.789 | **28.642** | 36.740 |
 | 4,096 long copies, last 64 and one older character pointer held (P782) | **5.207** | 19.445 | 5.211 |
+| 65,536 arrays of 64 integers, pointer held locally (P783) | 9.880 | 10.057 | **3.631** |
+| 65,536 arrays of 64 integers, pointer held globally (P783) | 23.714 | 17.562 | **3.621** |
+| 4,096 string copies, pointer to local rows, last 64 copies held (P783) | 27.454 | 19.667 | **4.991** |
+| 4,096 string copies, pointer to local rows, all copies held (P783) | 43.072 | **25.882** | 38.304 |
 
 These December 7–11, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+
+## References to local arrays across stack growth
+
+Typed references held in records now keep the identity of a live local array, record or selected member across stack growth and collection. A borrowed array stays in the frame, including across unit boundaries. In 24 native amd64 samples, checking a local pointer across 65,536 activations with 64 integers took 9.880 ms, against 9.869 before, 10.057 in Go and 3.631 in Rust. Publishing the pointer took 23.714 ms, against 15.606 before the correction, 17.562 in Go and 3.621 in Rust. Paslang and Go charged 512 bytes per publication. Rust kept the array in a fixed stack frame. The 4,096-copy string ring with its array address published took 27.454 ms, against 27.223 before, 19.667 in Go and 4.991 in Rust. The decimal and JSON control reproduced the previous release's complete loaded executable and 27,024,256 charged bytes. [Programs and measurement conditions](https://github.com/garacil/paslang/blob/8144101fab4b0389c8d547d4316643edaf770bb7/scripts/bench/aggregateidentity/README.md)
 
 ## Retaining strings near a page boundary
 
