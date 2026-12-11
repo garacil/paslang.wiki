@@ -30,6 +30,12 @@ These December 7–11, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go
 
 P782 packs independent fresh string copies near 4 KiB boundaries into slots sized for the payload and its ownership byte. A size class starts with space for one copy and grows with demand. The 4,096-copy input retained 54,637,568 useful bytes. Occupied slots fell from 60,936,192 to 54,968,320 bytes. On a Ryzen 7 4800H, median process time across 24 runs fell from 43.660 to 41.789 ms, peak RSS from 61,360 to 58,160 KiB, and minor faults from 15,546 to 14,736. Go took 28.642 ms and Rust 36.740 ms. The 64-slot ring with one older character pointer took 5.207 ms against Rust's 5.211 ms, with overlapping middle halves. A separate process-level experiment traced much of Go's all-live advantage to the timing of Linux huge-page advice. [Programs and measurement conditions](https://github.com/garacil/paslang/blob/c7dd9edaa36828f087e3ed5618f651d7c41513ce/scripts/bench/readplace/lifetime/README.md)
 
+## Replacing owned strings
+
+For 128 replacements of an 8,191-byte local string, paslang's loop time fell from 527.265 to 10.057 µs. Go and Rust each measured 10.127 µs. The optimized interquartile ranges overlapped. Both tested paslang targets charged zero bytes during this loop.
+
+In P780, with 4,096 long copies in the public 64-slot ring, paslang's peak resident memory fell from 16,462 to 3,504 KiB. When one interior pointer outlived all replacements in the three-mode control, paslang preserved the old byte and took 26.579 ms, Go took 19.483 ms and Rust took 5.396 ms. [Retention policies, checksums and reproduction](https://github.com/garacil/paslang/blob/6af424c0d757f4c51ac89b0cb8bc09ba555697d6/scripts/bench/readplace/lifetime/README.md)
+
 ## Keeping one pointer across string replacements
 
 P781 lets other rows reuse their buffers when one character pointer outlives all 4,096 replacements. With the last 64 strings held, peak resident memory fell from 16,576 to 3,504 KiB and median minor page faults fell from 4,967 to 928. In a separate run, collections fell from 13 to zero. Paslang's middle half of elapsed times was 5.173–5.844 ms and Rust's was 4.903–6.107 ms.
