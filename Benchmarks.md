@@ -4,7 +4,7 @@ _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) ·
 
 [Where paslang is faster](Performance-grid) compares paslang, Go and Rust by workload, CPU count and ownership mode. The grid includes the December 2026 measurements and a coverage table for all 47 benchmark programs. [Harness and reproduction instructions](Benchmark-Harness)
 
-[Integer reductions](Performance-grid#integer-reductions) compares the same XOR loops and array sums in all three languages. It includes a separate hand-written Rust formula and the commands for reproducing the measurements.
+[Integer reductions](Performance-grid#integer-reductions) compares XOR loops and array sums in paslang, Go and Rust. A separate Rust formula shows what changes when the programmer calculates XOR directly from the endpoints. [20 rounds in CSV](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/samples.csv) · [Verify the medians and quartiles](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/README.md#check-the-published-numbers)
 
 <!-- P548407 results navigation -->
 [UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).

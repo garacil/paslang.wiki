@@ -46,9 +46,19 @@ These December 7–12, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go
 
 ## Integer reductions
 
-Paslang calculated each XOR from the endpoints of the interval. Rust processed 16 counters per iteration and Go processed one. Across 20,000 intervals, the ordinary paslang loop took 0.080 ms. A separate Rust program with the formula written by hand took 0.035 ms. For array sums, both paslang and Rust used four AVX2 accumulators. Their middle halves overlapped at 7.673–8.352 ms for paslang and 7.358–10.712 ms for Rust.
+Paslang calculated each XOR from the endpoints of the interval. Rust processed 16 counters per iteration and Go processed one. The single interval took 1.467 microseconds in paslang, close to the timer overhead. The batch of 20,000 varying intervals covers 983,102,371 terms and gives a more useful comparison.
 
-The numbers are medians of 20 runs per binary on logical CPU 2. Each run checked the answer. The single interval took 1.467 microseconds in paslang, close enough to the timer overhead that the batch gives a more useful comparison. It covers 983,102,371 terms. The array benchmark mutates one value before each sum. Paslang's median fell from 54.086 ms to 8.239 ms. These timings apply to Linux amd64. Arm64 correctness was checked under QEMU. [Source loops, quartiles and reproduction commands](https://github.com/garacil/paslang/blob/257f964d8a6bcdd8879a6e58fad033ca56d1d9d8/scripts/bench/reductions/README.md) · [When the compiler can apply the optimization](Control-Flow)
+| Timed work | Lowest median | How the 20 rounds split |
+| --- | ---: | --- |
+| XOR batch, ordinary loops | paslang 0.079584 ms | Paslang was fastest in all 20 rounds. |
+| XOR batch, manual Rust formula vs automatic paslang optimization | Rust 0.034851 ms | The manual formula took less time in 16 rounds and paslang in four. |
+| Sums of changing arrays | paslang 8.239 ms | Paslang was fastest in 13 rounds and Rust in seven. |
+
+For the array sums, paslang's median fell from 54.086 ms to 8.239 ms. Both paslang and Rust used four AVX2 accumulators. The middle 50% of the samples spanned 7.673–8.352 ms for paslang and 7.358–10.712 ms for Rust. These results support comparable performance on this input.
+
+Each executable ran on logical CPU 2 after one warm-up. The runner rotated execution order and checked every answer. Timings apply to Linux amd64. Arm64 correctness was checked under QEMU.
+
+[All 260 timings in nanoseconds (CSV)](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/samples.csv) · [Source loops and quartile calculation](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/README.md#check-the-published-numbers) · [Reproduce the benchmark](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/README.md#reproduce) · [Compiler rules](Control-Flow)
 
 ## Dense string copies on Linux
 
