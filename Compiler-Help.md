@@ -51,7 +51,10 @@ Documentation:
 The `x.y.z` placeholder is the actual compiler release from the same
 `PaslangVersion` used by `-v`. The ARM compiler reports `linux/arm64` as
 its default target. The example uses an explicit output name; without `-o`, a program is written to
-`a.out`. Unit output defaults to `build/<name>.pi` and
+`a.out`. The compiler appends `.s`, `.o`, `.ld` and `.link` to the whole
+executable name. For example, `-o app.2` produces `build/app.2.link`.
+See the [command reference](Command-Reference) for output
+directories and reserved suffixes. Unit output defaults to `build/<name>.pi` and
 `build/<name>.o` (`build/a64/` for ARM).
 
 `paslangc -v` and `paslangc --version` print a first line of
@@ -77,7 +80,7 @@ Spellings, sizes and examples describe the compiler's implemented contract.
 
 | Topic | What it answers |
 |---|---|
-| flags | `-h`, `-v`/`--version`, `--help`, `-o`, `-c`, `-checkptr`, `-warn-import-shadow`, `-Fu` and the unit search order, `-install`, `-cpu` and `-tune`, `-inline` and `-inline-trace`, `-debug`, `-target`, `--lex`, exit status |
+| flags | `-h`, `-v`/`--version`, `--help`, `-o`, `-c`, `-trimpath`, `-build-inputs`, `-checkptr`, `-warn-import-shadow`, `-Fu` and the unit search order, `-install`, `-cpu` and `-tune`, `-inline` and `-inline-trace`, `-debug`, `-target`, `--lex`, exit status |
 | types | Integer and real widths, checked four-place `Currency`, strings, slices, records, sets, channels, maps, JSON, method and interface values, and the pointer operations allowed by `safe` |
 | lang | statements, units, classes, channels, a hello program |
 | runtime | pasroutines, stack growth, asynchronous and cooperative preemption, the collector, checked failures, `Syscall`, atomics, RTTI and scheduler operations |

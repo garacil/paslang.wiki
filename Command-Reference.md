@@ -10,6 +10,8 @@ paslangc [options] file.paslang
 |--------|---------|
 | `-o <path>` | output file; a program defaults to `a.out`, a unit to `build/<name>` (`build/a64/<name>` with `-target arm64`) |
 | `-c` | compile and assemble only, no link |
+| `-trimpath <dir>` | record source names relative to this directory in debug information and runtime diagnostic tables |
+| `-build-inputs` | print a SHA-256 checksum list for the build inputs on standard output after a successful build |
 | `-warn-import-shadow` | warn when an unqualified routine call selects an indirect import over a name from a directly imported unit; names declaration ownership and qualification. Default and explicitly qualified compilation stay quiet; warnings go to standard error with successful exit status |
 | `-checkptr` | check every pointer step and access against its object while the program runs ([§6](Records-Pointers-Arrays-and-Slices)) |
 | `-inline <n>` | inline by measure ([§5](Routines)): a plain routine of the unit whose body counts `n` statements and expression nodes or fewer goes in place where it is called; a routine declared `inline` goes in whatever its size; `-inline 0` keeps one copy of every routine and every loop; 40 by default |
@@ -31,6 +33,25 @@ The release identifier comes from the same version as `-v`. Help and version out
 build options without a source file report an error and exit 1.
 See the [help guide](Compiler-Help) for the output and topic contract.
 
+The compiler appends each suffix to the **whole executable name**.
+For example, `-o bin/app-1.2` writes `bin/app-1.2.s` (assembly),
+`bin/app-1.2.o` (object), `bin/app-1.2.ld` (linker script) and
+`bin/app-1.2.link` (linker arguments). A concurrent build of
+`bin/app-1.3` has its own files. The compiler rejects executable names
+ending in `.s`, `.o`, `.ld` or `.link` to protect those files.
+
+For a bare name or a name prefixed with `./`, the executable stays in
+the current directory and its four files go under `build/`. The default
+`a.out` therefore has `build/a.out.s`, `build/a.out.o`, `build/a.out.ld`
+and `build/a.out.link`. With any other directory the files are beside
+the executable.
+
+A unit or a program built with `-c` writes assembly and an object.
+A unit also writes its interface. A final `.o`, `.s`, `.paslang` or,
+for a unit, `.pi` in the output path is replaced with each of these
+suffixes. Other dots stay in the name. For example, `-c -o obj/math.2.o`
+on a unit produces `obj/math.2.s`, `obj/math.2.o` and `obj/math.2.pi`.
+
 The program is linked statically, with only the routines it reaches:
 every routine sits in a section of its own and the linker drops the
 ones nothing names (1.1.1), and so does every global variable and typed
@@ -51,6 +72,51 @@ The whole source tree is checked with `make check`: the golden programs
 in [`testdata/`](https://github.com/garacil/paslang/tree/main/testdata), the examples of this manual, the network tests, the
 stage-2 rebuild of the compiler by itself, and the arm64 build under
 qemu.
+
+### Reproducible builds
+
+Use `-trimpath <dir>` when compiling a program and each unit from source.
+With identical inputs, the same relative source layout and the same
+compiler, GNU assembler, linker, target and code-generation options, the
+assembly, compiled interfaces, objects and executable are byte-identical
+across build directories, times, user IDs and hosts of the same target
+architecture. This includes builds with `-debug`. Use a fixed `-cpu`
+such as `base` and a fixed tune. `-cpu native` and `-tune native` select
+features or costs from the compiling host. Fix the compiled SDK and
+other units, including CPU variants. A change in the selected interface
+or object, or in a file read by inline assembly, changes the build inputs.
+
+The compiler resolves symlinks before computing the source name and
+requires each Pascal source it compiles to be inside the root. Runtime
+diagnostics and debug information record the relative name. For
+interactive debugging, start from the source root or configure the
+debugger's source lookup there. Compile errors still report the input
+path passed to the compiler. The generated `.link` recipe records the
+actual linker arguments for a local rebuild, one per line. Keep the
+object, script and linked units in place. From the original working
+directory, use the target linker and preserve each argument as written.
+The following Bash commands relink the amd64 example above.
+
+```bash
+mapfile -t args < bin/app-1.2.link
+ld "${args[@]}"
+```
+
+For an arm64 cross-build on amd64 use `aarch64-linux-gnu-ld`.
+
+```bash
+paslangc -target amd64 -cpu base -tune generic -trimpath . -build-inputs -o app src/main.paslang > app.sha256
+sha256sum --check --strict app.sha256
+```
+
+The checksum list names the compiler and tools used by the invocation,
+the Pascal source and interfaces it read, the objects passed to the
+linker and the assembler's tracked `.include` and `.incbin` files. Keep
+these files stable throughout the build. The list uses absolute paths
+to let `sha256sum` find the same files from any directory. File names
+that contain a newline in the assembler dependency rule cannot be
+reported, because GNU as writes those names without escaping the
+newline. The file names in a checksum list can differ across builds.
 
 **Auditing a unit (1.2.376, P561).** Two scripts measure a unit from the
 tree, never from memory. `python3 -I scripts/unit_audit.py --gaps` prints,
