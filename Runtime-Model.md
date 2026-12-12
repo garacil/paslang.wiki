@@ -16,8 +16,9 @@ loop that calls nothing, gets the signal `SIGURG` on its thread, which
 stops it at the instruction it is at, keeps every register, the flags
 and the vector registers on its stack, and parks it (1.1.147, as Go's
 asynchronous preemption does), and a cycle of the collector stops its
-routines the same way. So no loop tests anything at its passes. A
-routine is stopped so only in code paslangc compiled with no `asm` in
+routines the same way. Loops in routines eligible for signal preemption
+need no scheduler check on each iteration. A routine can be interrupted
+this way only in code paslangc compiled with no `asm` in
 it, outside the runtime's own units (`pasheap`, `pasroutines`,
 `pasdebug`), past the test of the stack at a routine's entry, while it
 runs and holds no runtime lock (`PASLANG_ASYNCPREEMPTOFF=1`, below,
@@ -339,12 +340,13 @@ string's against `1..Length`, a `View`'s against its `n`; a pointer's
 `-checkptr`, which holds `p[i]` to `p`'s own object ([§6](Records-Pointers-Arrays-and-Slices)). There is no
 switch to turn it off, and a constant index of a
 static array is checked when the program is compiled, so it costs
-nothing when it is in range. A `for` whose body calls nothing checks
-`a[i]`, `a[i + 1]` or `a[i - 1]` (a static array's, or a slice's the
-loop does not assign) once for every 1024 passes: when the whole run is
-in range it runs without the checks, as Go's compiler leaves out the
-ones it can prove, and otherwise with them, so the program still stops
-at the first index out of range, at its line. A `for` from a constant
+nothing when it is in range. For an index such as `a[i]`, `a[i + 1]`
+or `a[i - 1]`, the compiler can check both ends of a range of counter
+values before entering a group of iterations. This works for static
+arrays and for slices whose length stays fixed. If both ends are in
+range, the loop omits the individual checks. Otherwise it checks each
+access in order, so the program still stops at the first index out of
+range, at its line. A `for` from a constant
 of at least 1 to `Length(s)` of a string variable whose body only
 stores `s[i]` from values that call nothing checks `s` once before the
 loop, making its characters its own, and its stores check nothing: the

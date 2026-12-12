@@ -90,16 +90,22 @@ the loop. The counter stops on the limit and never passes it, so
 the counter holds the limit, and a loop that does not run leaves it as
 it was, as in FPC. The counter may be a `var` parameter or a variable
 a closure shares, and so may the variable of `for x in` (1.0.135; the
-loop wrote over the address it holds). No loop tests for preemption at
-its passes (1.1.147): a signal stops a routine that runs too long
-wherever it is ([§19](Runtime-Model)). A `for` whose body calls nothing and holds no
-other loop still runs in runs of 1024 passes, where the indexes it
-proves need no check, and so does a `while` or a `repeat` that counts
-(1.1.137): its condition,
-or the first test of a `while`'s `and` or of a `repeat`'s `or`,
-compares an integer variable with a limit no pass changes, and the
-body, with no loop and no `continue` in it, steps that variable towards
-the limit by a constant of 1 to 1023 once a pass, at its top level.
+loop wrote over the address it holds). In ordinary compiled code the
+scheduler can interrupt the routine by signal ([§19](Runtime-Model)). A simple counted
+loop such as `for i := 0 to n do x := x xor i` compares the counter
+directly with the saved limit. The comparison comes before the next
+step, so a loop ending at `High(Integer)` or `Low(Integer)` stops
+without stepping past that value.
+
+The compiler can split an innermost `for` into groups of up to 1,024
+iterations to check array bounds at both ends or to process a safe
+range of a pointer walk together. Routines that require cooperative
+preemption, including those with inline assembly, keep their scheduler
+checks. A counted `while` or `repeat` can also use groups to evaluate
+an invariant expression less often. A simple variable or a constant
+that fits in the comparison needs no such calculation. The remaining
+conditions still run in source order with the usual short circuit.
+
 A loop keeps a variable of its routine in a register; a global only in
 the main block, and only one no routine names: another routine may
 write it while the loop runs, and the loop reads it from memory at every
