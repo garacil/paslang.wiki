@@ -1480,6 +1480,10 @@ AtomicStore(lock, 0);
 
 ## Vectors: V128 and V256
 
+Ordinary `for` loops that combine integers from an array with `+`, `xor`,
+`and` or `or` can use vectors automatically. [Counted loops](Control-Flow)
+explains when this is safe. You can also use vector types directly.
+
 `V128` and `V256` are 16 and 32 bytes that the vector words work on lane
 by lane, in the machine's vector registers: lanes of 8, 16, 32 or 64
 bits, as the word's name says. Everything a record can do they do: a

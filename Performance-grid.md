@@ -38,8 +38,17 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 4,096 private string copies, last 64 held (P784) | **5.096** | 19.684 | 5.380 |
 | 512 copies of 65,539 bytes, one worker (P784) | **12.384** | 13.155 | 23.103 |
 | 512 copies of 65,539 bytes, four workers (P784) | 14.213 | 32.853 | **10.111** |
+| XOR of 0 through 2,000,000,000 (P757, includes timer overhead) | **0.001467** | 482.859 | 68.468 |
+| XOR over 20,000 varying intervals (P757) | **0.079584** | 237.731 | 38.101 |
+| 100,000 array sums, 205,551,227 integers (P757) | **8.239** | 101.340 | 10.225 |
 
-These December 7–11, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+These December 7–12, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+
+## Integer reductions
+
+Paslang calculated each XOR from the endpoints of the interval. Rust processed 16 counters per iteration and Go processed one. Across 20,000 intervals, the ordinary paslang loop took 0.080 ms. A separate Rust program with the formula written by hand took 0.035 ms. For array sums, both paslang and Rust used four AVX2 accumulators. Their middle halves overlapped at 7.673–8.352 ms for paslang and 7.358–10.712 ms for Rust.
+
+The numbers are medians of 20 runs per binary on logical CPU 2. Each run checked the answer. The single interval took 1.467 microseconds in paslang, close enough to the timer overhead that the batch gives a more useful comparison. It covers 983,102,371 terms. The array benchmark mutates one value before each sum. Paslang's median fell from 54.086 ms to 8.239 ms. These timings apply to Linux amd64. Arm64 correctness was checked under QEMU. [Source loops, quartiles and reproduction commands](https://github.com/garacil/paslang/blob/257f964d8a6bcdd8879a6e58fad033ca56d1d9d8/scripts/bench/reductions/README.md) · [When the compiler can apply the optimization](Control-Flow)
 
 ## Dense string copies on Linux
 
