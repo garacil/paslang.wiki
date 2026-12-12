@@ -33,8 +33,17 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 65,536 arrays of 64 integers, score phase (P786) | 2.778 | 2.771 | **1.460** |
 | 65,536 arrays of 64 integers, pointer held locally (P786) | 6.019 | 9.960 | **3.640** |
 | 65,536 arrays of 64 integers, pointer held globally (P786) | 19.846 | 17.659 | **3.662** |
+| 4,096 private string copies, all held, host THP policy (P784) | 27.577 | **24.909** | 37.249 |
+| 4,096 private string copies, all held, THP disabled (P784) | 42.046 | 46.300 | **38.530** |
+| 4,096 private string copies, last 64 held (P784) | **5.096** | 19.684 | 5.380 |
+| 512 copies of 65,539 bytes, one worker (P784) | **12.384** | 13.155 | 23.103 |
+| 512 copies of 65,539 bytes, four workers (P784) | 14.213 | 32.853 | **10.111** |
 
 These December 7–11, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
+
+## Dense string copies on Linux
+
+Keeping all 4,096 string copies took 27.577 ms in paslang, down from 41.198 ms, against Go 24.909 and Rust 37.249. Median minor faults fell from 14,736 to 3,253.5 and peak RSS rose from 58,160 to 59,248 KiB. With transparent huge pages disabled for the child, paslang took 42.046 ms against 42.379 before. For 512 copies of 65,539 bytes, one worker took 12.384 ms against 24.733 before. Four workers took 14.213 ms against 14.440 before, with overlapping middle halves. [Programs and Linux page policy](https://github.com/garacil/paslang/blob/e5ac5fd4edf93ae8f296c306583c69f279c31915/scripts/bench/readplace/lifetime/README.md#p784-dense-string-copies-on-linux)
 
 ## Filling an integer array
 
