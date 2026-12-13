@@ -42,12 +42,15 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 512 copies of 65,539 bytes, one worker (P784) | **12.384** | 13.155 | 23.103 |
 | 512 copies of 65,539 bytes, four workers (P784) | 14.213 | 32.853 | **10.111** |
 | XOR of 0 through 2,000,000,000 (P757, includes timer overhead) | **0.001467** | 482.859 | 68.468 |
+| XOR of 0 through 2,000,000,000 with a global counter (P760, includes timer overhead) | **0.001466** | 3777.537 | 70.170 |
 | XOR over 20,000 varying intervals (P757) | **0.079584** | 237.731 | 38.101 |
 | 100,000 array sums, 205,551,227 integers (P757) | **8.239** | 101.340 | 10.225 |
 
 These December 7–13, 2026 measurements used Linux amd64 on a Ryzen 7 4800H, Go 1.27.4 and Rust 1.100.1. Each row names the paslang milestone measured. Bold marks the lowest median for the stated workload. The socket and handler tests use pasroutines in paslang, goroutines in Go and native threads in the Rust examples.
 
 ## Integer reductions
+
+With a counter from a separately compiled unit, paslang reduced the XOR median from 3773.828 ms to 0.001466 ms. The program's own counter took 0.001397 ms. Both use the same endpoint formula and both times are close to the cost of reading the clock. [Global counter programs and 18 rounds](https://github.com/garacil/paslang/blob/56350ea7b186bce782ad0ebfe0b8b5d3d1fb9a20/scripts/bench/tally/README.md)
 
 Paslang calculated each XOR from the endpoints of the interval. Rust processed 16 counters per iteration and Go processed one. The single interval took 1.467 microseconds in paslang, close to the timer overhead. The batch of 20,000 varying intervals covers 983,102,371 terms and gives a more useful comparison.
 
