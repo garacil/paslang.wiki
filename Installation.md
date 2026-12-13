@@ -179,6 +179,9 @@ inputs; building and installing the compiler does not require them.
 compiler self-reproduction and arm64 checks under QEMU. The check targets
 preserve the prepared SDK's base objects and optimized CPU-level variants;
 they verify their contents and variant freshness before returning.
+The HTTP shutdown and socket activation tests remove their temporary
+socket directories even when a server fails to start. A socket left by a
+server that should have removed it still fails the test.
 
 `make installcheck` also compiles a base-target client outside the source
 tree and checks long environment-variable names through the installed SDK.
