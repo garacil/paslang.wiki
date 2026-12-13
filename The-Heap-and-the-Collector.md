@@ -546,6 +546,33 @@ pick (heap state +584 and +592 hold the addresses of `rt_pollerm` and
 until twenty have marked with every worker the cap allows, with the cap
 at 2 and at 4, on both machines: none did before.
 
+### Remembered pages and limited CPU time
+
+A young collection puts nonempty words of the remembered-page bitmap
+on the root queue. Each word covers up to 64 pages. `GcProbeCardWork`
+reports how many workers read pages and how many the busiest read.
+
+The worker limit in `HeapStat(15)` is an upper bound. On a busy machine
+one worker can finish scanning the queue before the others run. The
+`gccardwork` test uses `GcProbeGateCardWorkers` to check that each worker
+can take a job even on one CPU. During the next shared young mark with
+enough jobs, each of the first readers waits after scanning its first
+bitmap word. The last arrival releases them all. The probe leaves the
+queue, page counts and reachability checks intact.
+
+The test requests this once for sparse writes and once for dense writes.
+The other ten collections run freely. In the test's `measure` output,
+the first two mark times include the wait. Ordinary collections and
+the `cards` benchmark run without this synchronization.
+
+On 2026-12-13 [the test](https://github.com/garacil/paslang/blob/main/testdata/gccardwork.paslang)
+passed 2,000 consecutive runs with one worker and 2,000 with four in
+each of five environments. The amd64 runs used one CPU, two CPUs or
+the full machine. QEMU ran the arm64 binaries on the Cortex-A53 and
+max models. A control that sent every page to a single worker failed
+all 12 runs with a limit of four. The [queue benchmark](https://github.com/garacil/paslang/blob/main/scripts/bench/gc/README.md#sharing-a-page-queue-on-a-busy-processor-p766)
+compares the same job distribution in paslang, Go and Rust.
+
 **What later versions give the collector.** Each of these is read by
 the rules above.
 
