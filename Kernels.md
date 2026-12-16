@@ -99,6 +99,15 @@ from each of three 1344-byte lanes per iteration, keeping all addresses
 inside the supplied range. The last 64 bytes of an aligned 4 KiB input
 take eight successive CRC instructions. Strings skip the prefetch loop.
 
+## Streaming memory operations
+
+[MoveNT, VStoreNT and PrefetchNTA](Values-and-Types#streaming-copies-and-vector-stores)
+use SSE2 or AVX on amd64 and paired stores and streaming read hints on
+arm64. The bulk copy shares its 128-byte amd64 step with the ordinary
+copy. It orders streaming stores before yielding. The
+[comparison](Performance-grid#streaming-copies-and-reuse) includes
+both working sets and a handwritten AVX control.
+
 ## Adding a kernel
 
 1. Read the instruction in the manual and Go's routine for that

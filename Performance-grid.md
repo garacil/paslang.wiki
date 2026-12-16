@@ -11,6 +11,8 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 250,000 selected integers written into record fields (P759) | **8.456** | 22.922 | 11.440 |
 | 128,000 socket echoes, 4 processors (P777) | **278.924** | 320.792 | 376.623 |
 | 870,000 CRC-32C checksums of 4 KiB, 1 CPU (P805) | **543.172** | 820.664 | 772.169 |
+| 1 GiB through two 128 MiB buffers, 2 MiB blocks, streaming (P806) | 172.525 | 176.629 | **170.849** |
+| 1 GiB between reused 64 KiB buffers, ordinary copies (P806) | 16.071 | 16.609 | **15.888** |
 | 8,192 UDP datagrams of 4,096 bytes and an atomic count, 1 CPU (P830) | 34.507 | 42.424 | **33.278** |
 | About 400,000 requests to 16 parked handlers, 4 processors (P765) | **330.6** | 729.7 | 5,565.3 |
 | Four page readers, 1 CPU, limit 4 (P787) | **109.780** | 126.782 | 117.126 |
@@ -137,6 +139,10 @@ The reader consumes identical newline-delimited inputs. Each executable ran 50 t
 | 4,096 long lines, pipe | 39.622 | 34.072 | 45.908 | **19.018** |
 
 Paslang led both peers on the 64-request batch and beat Go on the sustained field reads. Rust led the longer replays. The 32,768-request pipe and regular-file results overlap the previous SDK’s distributions. Capturing each request in a closure costs more in paslang than either reference at that size. [Inputs, commands and reader results](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/readplace/README.md)
+
+## Streaming copies and reuse
+
+In the [buffer copy test](https://github.com/garacil/paslang/blob/main/scripts/bench/streamcopy/README.md), `MoveNT` copied 1 GiB through two 128 MiB buffers in 172.525 ms, down from 271.091 ms with `Move`. Rust used explicit AVX streaming stores and Go used `copy`. When each buffer held just 64 KiB and the program reused it immediately, ordinary `Move` took 16.071 ms against 87.950 ms for `MoveNT`. The two rows show the appropriate copy for each access pattern.
 
 ## CRC-32C on a streaming buffer
 

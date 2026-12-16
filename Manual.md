@@ -35,6 +35,7 @@ Raw SHA-256: `c178141c3dea28251fb0fed57e574ecbca12c828334db25f6668a8927a4d36d5`.
    - [Logic on whole blocks](Values-and-Types#logic-on-whole-blocks)
    - [Wide arithmetic](Values-and-Types#wide-arithmetic)
    - [Memory words](Values-and-Types#memory-words)
+   - [Streaming copies and vector stores](Values-and-Types#streaming-copies-and-vector-stores)
    - [Vectors: V128 and V256](Values-and-Types#vectors-v128-and-v256)
    - [The machine's words](Values-and-Types#the-machines-words)
    - [Inline assembly](Values-and-Types#inline-assembly)
