@@ -173,11 +173,16 @@ read and write them.
 | `TcpPeer(fd)`, `TcpLocal(fd)` | the two ends as `host:port`, `[host]:port` for IPv6; `''` on an error |
 | `TcpShutdown(fd, how)` | no more reading (0), no more writing (1: the peer reads the end of the stream), both (2) |
 | `TcpKeepAlive(fd, on)` | the kernel's keep-alive probes |
+| `TcpTuneKeepAlive(fd, idleSec, intervalSec, count)` | set idle time and interval (1 to 32767 seconds each), probe count (1 to 127), then enable keepalive on this socket. Returns 0 or a negative errno. Earlier options can remain set on failure |
+| `TcpOutQueue(fd)` | Linux SIOCOUTQ on an established TCP socket, in bytes, or a negative errno |
 | `SockBuffers(fd, recv, send)` | the kernel's buffers of a socket, TCP or UDP, 0 leaves one alone; a datagram server under load wants megabytes |
 | `TcpReadLine(fd, buf, line)` | a line without its LF and a CR before it, from the string `buf` the caller keeps for the connection, reading more into it as needed; False at the end of the stream with what was left in `line` |
 | `TcpReadN(fd, n, buf, data)` | exactly `n` bytes, from `buf` first; False at the end of the stream |
 | `UdpBindAt(host, port)` | a datagram socket at `host` of either family |
 | `UdpSendTo(fd, host, port, data)` | a datagram of up to 65507 bytes to a literal or a name |
+| `UdpDestination(host, port, dest)` | fill a `TUdpDestination` once for a fixed peer. Use it only on success. Resolve again to pick up address changes |
+| `UdpSendPacket(fd, dest, data)` | send to a prepared destination. Returns the byte count or a negative error. Rejects more than 65507 bytes with -90 |
+| `UdpRecvInto(fd, buf, capacity, ms)` | receive into caller storage and return the original datagram length, even when it exceeds capacity. Poll once for `ms <= 0`. Returns -110 on timeout or another negative error on failure |
 | `UdpRecvFrom(fd, max, host, port)` | a datagram and its sender, parking until one comes: `host` a dotted quad or an IPv6 address without brackets, an empty datagram `''` with its sender; `UdpSend` and `UdpRecv` take datagrams of up to 65536 bytes too |
 | `UdpRecvFromMs(fd, max, ms, host, port)` | the same within `ms` milliseconds, else `''` with `host` `''`: a client of a lossy protocol asks again (one body with `UdpRecvFrom` since 1.1.101) |
 | `RaiseFdLimit` | the descriptor limit raised to what the system allows (the hard limit): the new soft limit. A server of tens of thousands of connections calls it first |
@@ -194,6 +199,7 @@ stream socket as they serve TCP: `NetAccept`, `NetRead`, `NetWrite`,
 |---|---|
 | `UnixListen(path)` | a listening stream socket at `path`, the file there removed first; `UnixAccept(fd)` (or `TcpAccept`) parks for a connection |
 | `UnixConnect(path)` | a connection to the socket at `path`; while the listener's backlog is full the routine parks a moment and tries again |
+| `UnixConnectMs(path, ms)` | attempt a connection and bound backlog retries in milliseconds. Returns a descriptor or -1 |
 | `UnixBind(path)`, `UnixSendTo(fd, path, data)`, `UnixRecvFrom(fd, max, from)` | datagrams: a socket at `path` (`''` for one without a name), a datagram to a path, a datagram with its sender's name |
 | `UnixPair(a, b)` | two stream sockets joined to each other in this process, a routine at each end |
 | `UnixPeer(fd, pid, uid, group)` | the process, user and group at the other end of a stream socket (`SO_PEERCRED`) |
@@ -204,6 +210,87 @@ stream socket as they serve TCP: `NetAccept`, `NetRead`, `NetWrite`,
 [`testdata/unixsock`](https://github.com/garacil/paslang/blob/main/testdata/unixsock.paslang) runs every one of them on both machines, and
 `termd -unix path` serves the terminal on a Unix socket, its client
 connecting with `termd -connect path`.
+
+**Datagram limits and slow subscribers.** Use a nonblocking socket from
+`UdpBindAt` and keep the writable buffer alive until the call returns.
+`UdpRecvInto` uses Linux MSG_TRUNC and allocates no string per packet.
+A zero result means an empty packet. If the result exceeds the capacity,
+the kernel has consumed the packet and may have copied a prefix. Discard
+that prefix before passing any data to the parser.
+
+```
+n := UdpRecvInto(fd, @buf[0], SizeOf(buf), 5000);
+if n > SizeOf(buf) then Inc(oversize)
+else if n >= 0 then HandlePacket(@buf[0], n)
+else if n <> -110 then HandleError(n);
+```
+
+`TcpOutQueue` includes unsent data and bytes awaiting acknowledgement.
+An acknowledgement only tells you that the peer's TCP stack received
+the data. The remote application may still have the whole message in
+its receive buffer. Treat the result as a sample for backpressure.
+Check for a negative result before comparing it with a byte limit.
+See [Linux tcp(7)](https://man7.org/linux/man-pages/man7/tcp.7.html)
+and [recv(2)](https://man7.org/linux/man-pages/man2/recv.2.html).
+
+### Shared memory with passhm
+
+`uses passhm` maps a Linux file under `/dev/shm`. Supply a single name,
+optionally starting with one slash. The functions below return zero
+on success and a negative errno on failure.
+
+| Call | Effect |
+|---|---|
+| `ShmCreate(name, size, mode, mapping)` | exclusively create a new file, set its size and map it read/write. Use 384 for octal 0600. The process umask applies |
+| `ShmOpen(name, size, readOnly, mapping)` | map an existing regular file of exactly this size. Pass True for an independent read-only reader |
+| `ShmClose(mapping)` | unmap the full view and clear the record on success |
+| `ShmUnlink(name)` | remove the name. Existing mappings remain valid |
+
+Pass an empty `TShmView` for the output. The descriptor closes after
+mapping. The view owns `Size` bytes at `Data` and uses MAP_SHARED. Give
+one routine responsibility for closing it. Never truncate a file under
+a live view. A `Pointer` into an external mapping survives stack growth
+and collection. The collector ignores addresses outside its heap and
+does not keep the mapping open. Stop all users, including routines
+that might resume after waiting, before unmapping. Keep managed values
+and process addresses out of the file.
+
+Use byte offsets for a packed format. Check that the entire field lies
+within the view before using a memory word. For a signed little-endian
+32-bit field at byte 18 of a 23-byte record, read
+`Int32(LoadLE32(PByte(p) + 18))`. The unaligned load is ordinary.
+For a length byte followed by `capacity` bytes, use
+`ShmGetString(p, capacity, value)` and `ShmPutString(p, capacity, value)`.
+Both require space for the whole field, including the length byte.
+They return False for a capacity outside 0 through 255 or a length
+larger than the capacity. The writer preserves unused trailing bytes.
+Initialize them explicitly when the format requires zero padding.
+
+For an aligned word at a raw address, `ShmLoad32` and `ShmStore32`
+use acquire and release ordering. `ShmFetchAdd32(p, delta)` returns
+the previous value and adds modulo 2 to the power 32.
+`ShmCas32(p, expected, desired)` returns True on replacement.
+The 32-bit words use `UInt32`. The same four operations ending in
+`64` use `Integer`. A nil or misaligned address raises
+`EArgumentException`. Align each word to its own width in bytes and
+keep the storage valid for the entire operation.
+
+A sequence counter can live in process memory alongside a mapping.
+One writer increments it before and after the update. A reader loads
+the counter, retries if odd, copies the fields, calls `ShmReadFence`
+and loads the counter again. Accept the copy only if both readings
+match and the counter cannot have wrapped during the copy. A reader
+in another process has no access to this private counter and may see
+an update in progress. See `testdata/shmviews.paslang`.
+
+### Service notifications
+
+For an application with a small INI file, `testdata/servicefiles.paslang`
+shows section and key lookup with a fallback, whole-line comments and
+literal values. The last matching key wins. Its logging routine opens
+the replacement path with `paslib.FileAppend` (O_APPEND) after rotation.
+It closes the old descriptor only if opening the new one succeeded.
+Send the reload request to the routine that owns the descriptor.
 
 **Telling systemd (1.2.370, P560).** `uses passystemd` is `sd_notify(3)`
 and `sd_watchdog_enabled(3)` over the datagram words above: a service
@@ -4078,6 +4165,88 @@ HelloRetryRequest, ALPN, a certificate request, a MiB each way, wrong
 names refused, eight routines at once) and `openssl s_server` (17
 cases), on both machines, in make check when Go and openssl are there.
 
+### TLS servers
+
+`pastls` also serves TLS 1.3 with a certificate (P628). Load PEM text
+with `TTlsServerConfig.LoadKeyPair(certPem, keyPem, out err)` before
+serving. Put the leaf first in the chain, followed by intermediates.
+An unencrypted PKCS #1 RSA, SEC 1 EC or PKCS #8 key is accepted when
+its public key matches the leaf. RSA requires at least 2048 bits.
+The server supports RSA-PSS,
+P-256 and P-384 ECDSA, and Ed25519 identities. Key establishment uses
+X25519, P-256 or P-384 and can retry when a client's first key share
+uses another group. The ciphers are AES-128-GCM, AES-256-GCM and
+ChaCha20-Poly1305. [RFC 9846](https://www.rfc-editor.org/info/rfc9846)
+
+```
+uses paslib, httpserver, pastls;
+
+{ router is configured and certPem and keyPem contain the PEM files. }
+config := TTlsServerConfig.Create;
+if not config.LoadKeyPair(certPem, keyPem, err) then
+begin
+  WriteLn(err);
+  Halt(1);
+end;
+server := THttpServer.Create(router);
+server.Tls := config;
+if not server.ListenTcp('0.0.0.0', 8443) then
+  Halt(1);
+server.ServeUntilSignal;
+```
+
+The HTTP server chooses `http/1.1` when a client offers ALPN. It accepts
+HTTP/1.1 from clients that omit ALPN. Keep the loaded config alive and
+its fields fixed while serving. For another TCP protocol, use
+`TlsServer(raw, config, deadline, out err)`. It owns `raw` on both
+success and failure. A standalone server can set `config.Alpn` in
+preference order and read `RequestedServerName` and `Protocol` from
+the resulting stream. The configuration serves one identity.
+TLS 1.3 rotates its traffic keys before reaching the record limit.
+
+To renew a certificate, load a fresh `TTlsServerConfig` and publish
+it under a lock only after `LoadKeyPair` succeeds. Take the same lock
+to copy the reference for each accepted connection. Release it before
+the handshake. Keep the old configuration alive and unchanged for
+handshakes and streams using it. One routine may read while another
+writes an established `TTlsStream`. Coordinate shutdown and wait for
+both routines to finish before `Dispose`. See `testdata/tlsrenew.paslang`.
+
+To measure the server on your machine, compile that example as
+`build/tlsrenew` and run the following from the source directory.
+
+```
+PASLANG_MAXPROCS=4 TLS_IDLE_COUNT=2048 python3 -IB scripts/check_tlsrenew.py build/tlsrenew
+```
+
+The test holds three connections as a baseline and measures the
+additional live heap and resident bytes per TLS 1.3 connection, first
+idle and then after traffic. It uses separate clients, disables
+tickets and collects before sampling. RSS includes allocator and
+stack costs. Kernel socket buffers are outside these figures.
+
+Set `config.SessionTickets := True` to enable session resumption. The
+config holds up to 1024 resumable sessions, each valid for up to an hour.
+Both versions check the SNI and negotiated ALPN against the saved session. TLS 1.3
+uses a fresh ephemeral key exchange and matches the cipher suite's KDF
+hash. Each connection can issue one single-use ticket after verifying the
+client's Finished. Early application data is discarded.
+[RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.1)
+
+Set `config.MinVersion := TlsVersion12` before serving to also accept
+TLS 1.2. The default requires TLS 1.3. A client that offers both gets
+TLS 1.3. TLS 1.2 requires the extended main secret extension and uses
+ECDHE with the same AEAD ciphers. It also accepts RSA PKCS #1 signatures
+with SHA-256, SHA-384 or SHA-512. Each TLS 1.2 connection uses fresh
+record keys and ends at its record limit. Renegotiation is disabled.
+TLS 1.2 issues a ticket to clients that offer tickets and a session ID
+to other clients. Both come from a full handshake with the extended main
+secret. Abbreviated handshakes preserve the original cipher suite and
+expiry and derive fresh record keys from the new client and server randoms.
+[RFC 5077](https://www.rfc-editor.org/info/rfc5077), [RFC 7627](https://www.rfc-editor.org/info/rfc7627), [RFC 9325](https://www.rfc-editor.org/info/rfc9325)
+
+### HTTP/2
+
 `uses pashttp2` is an HTTP/2 client (1.3.3, P617): RFC 9113 over a TLS
 connection whose ALPN chose `h2`, or over TCP for a server known to
 speak it there, and HPACK (RFC 7541) whole, following Go's client
@@ -5164,6 +5333,87 @@ c.UidStore('12', '+FLAGS', '(\Seen)');  c.UidMove('12', 'Archivo');  c.Logout;
   code, TRYCREATE and AUTHENTICATIONFAILED among them), `ImapBye`, `ImapIo` or `ImapProtocol` (the bytes were
   not IMAP). A literal is taken up to 1 GiB and a line up to 1 MiB. `Close`, `Select` and `Append` are words of
   the language, so the methods are `Disconnect`, `SelectMailbox` and `AppendMessage` (`CloseMailbox` is CLOSE).
+
+### PostgreSQL with paspostgres
+
+`uses paspostgres` supplies a native PostgreSQL protocol 3.0 client.
+Use **one routine per connection**. Keep the entire transaction on
+that connection and call `Disconnect` in a `finally` block.
+This example takes a prepared password and a trusted CA bundle from
+the caller. The two empty values in the first two columns are distinct.
+
+```
+var opt: TPgOptions; db: TPgConnection; rows: TPgResult; empty: TPgRow;
+begin
+  opt := Default(TPgOptions);
+  opt.Host := 'db.example.org';
+  opt.Port := 5432;
+  opt.UserName := 'reader';
+  opt.Database := 'catalog';
+  opt.ApplicationName := 'catalog-reader';
+  opt.UseTls := True;
+  opt.RootsPem := caPem;
+  db := TPgConnection.Create;
+  try
+    db.Connect(opt, password, 5000);
+    rows := db.Query('BEGIN READ ONLY', empty, 2000);
+    rows := db.Query('SELECT $1::text, $2::text, ($3::text[])[2]',
+                     [PgNull, PgText(''), PgText('{a,b}')], 2000);
+    if rows.RowCount = 1 then
+      WriteLn(rows.Rows[0][0].IsNull, ' ', rows.Rows[0][2].Text);
+    rows := db.Query('COMMIT', empty, 2000);
+  finally
+    db.Disconnect;
+  end;
+end;
+```
+
+Set `UnixPath` to the complete Unix socket path to use it in place of
+TCP. TCP connections enable keepalive. `UseTls` requires SSLRequest
+to succeed and verifies the certificate for `ServerName` or, by
+default, `Host`. Specify the name explicitly for a Unix socket.
+A failed TLS negotiation closes the connection. For plaintext transport
+leave `UseTls` False only when the transport is trusted.
+
+The client supports trust, MD5, SCRAM-SHA-256 and, only when
+`AllowCleartext` is True, cleartext password authentication. Prefer
+verified TLS and SCRAM. Supply prepared password bytes when Unicode
+SASLprep changes them. SCRAM verifies the server signature, accepts
+up to one million iterations and does not implement channel binding.
+The client retains the password for redacting server diagnostics
+until disconnection. See [PostgreSQL SASL authentication](https://www.postgresql.org/docs/18/sasl-authentication.html).
+
+Each `Query` sends one SQL statement with positional text parameters
+and unnamed statement and portal names. Parse, Bind, Describe, Execute
+and Sync complete in one exchange, including under transaction pooling.
+`PgNull` represents SQL NULL. `PgText('')` represents a present empty
+string. Pass a PostgreSQL array literal as one parameter for a cast
+such as `$3::text[]`. Text arguments must be free of NUL bytes.
+`TPgResult.Columns` gives column names. `Rows` and its fields are
+indexed from zero. Check `IsNull` before using `Text`. `RowCount`
+counts returned rows. `CommandTag` contains the server's command
+completion text. The client buffers results with a 16 MiB limit per
+message payload and a 64 MiB row budget including field descriptors.
+It does not stream COPY data or pipeline queries.
+
+`EPgError` carries `SqlState`, `Message` and `Timeout`. Notices and
+parameter status messages are consumed. `TransactionStatus` follows
+ReadyForQuery and is I for idle, T in a transaction, E in a failed
+transaction and #0 when disconnected. Roll back a failed transaction
+before reusing the connection. `Connected` reports an open transport.
+The next operation detects a peer that has gone away.
+
+Pass a positive millisecond budget to `Connect` and each `Query`.
+They use a single deadline per exchange. On a query timeout the client
+attempts a separate CancelRequest when a backend key is available,
+allowing up to 250 ms more for that exchange. It discards the original
+connection even if cancellation fails. Reconnect explicitly after
+transport failure or timeout. A timeout does not establish whether
+a write committed. See [PostgreSQL message flow](https://www.postgresql.org/docs/18/protocol-flow.html)
+and `testdata/pgclient.paslang`.
+
+### SQLite
+
 `uses sqlite` gives SQLite 3.54.1 in paslang: the library itself, written
 from SQLite's own file format, documents and sources (P403 the file,
 P404 the SQL, 1.1.253 P405 the rest). It is a library unit, as `pasnet`
