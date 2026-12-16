@@ -90,6 +90,15 @@ Words with no kernel yet (the Pascal body serves every processor):
 MD5 (no instruction exists), SHA-3 (arm64 FEAT_SHA3 could serve it),
 Adler-32, FNV-1a, MurmurHash3, SipHash, the B+ tree and the heap. `Pos` searches as Go's `strings.Index` does, `IndexByte` and `MemEq` above and Rabin-Karp when the first byte keeps matching in vain; Go's brute-force `IndexString` for needles under 64 bytes is not taken, the search stays linear without it.
 
+## Hashing bytes in place
+
+[Pointer hashes](Strings-and-Hashing#hashing-a-byte-range) use the same
+CRC and xxHash kernels as strings. On amd64 with SSE4.2, a raw input of
+at least 4032 bytes starts with a prefetch loop. It requests one line
+from each of three 1344-byte lanes per iteration, keeping all addresses
+inside the supplied range. The last 64 bytes of an aligned 4 KiB input
+take eight successive CRC instructions. Strings skip the prefetch loop.
+
 ## Adding a kernel
 
 1. Read the instruction in the manual and Go's routine for that

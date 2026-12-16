@@ -10,6 +10,7 @@ Paslang recorded the lowest median for ready channel receives, sustained socket 
 | 33,554,432 integer-to-Double conversions and additions (P777) | **24.628** | 26.301 | 25.101 |
 | 250,000 selected integers written into record fields (P759) | **8.456** | 22.922 | 11.440 |
 | 128,000 socket echoes, 4 processors (P777) | **278.924** | 320.792 | 376.623 |
+| 870,000 CRC-32C checksums of 4 KiB, 1 CPU (P805) | **543.172** | 820.664 | 772.169 |
 | 8,192 UDP datagrams of 4,096 bytes and an atomic count, 1 CPU (P830) | 34.507 | 42.424 | **33.278** |
 | About 400,000 requests to 16 parked handlers, 4 processors (P765) | **330.6** | 729.7 | 5,565.3 |
 | Four page readers, 1 CPU, limit 4 (P787) | **109.780** | 126.782 | 117.126 |
@@ -136,6 +137,22 @@ The reader consumes identical newline-delimited inputs. Each executable ran 50 t
 | 4,096 long lines, pipe | 39.622 | 34.072 | 45.908 | **19.018** |
 
 Paslang led both peers on the 64-request batch and beat Go on the sustained field reads. Rust led the longer replays. The 32,768-request pipe and regular-file results overlap the previous SDK’s distributions. Capturing each request in a closure costs more in paslang than either reference at that size. [Inputs, commands and reader results](https://github.com/garacil/paslang/blob/9a9c3b2b1952975ccc3908838e5c66a6f6325149/scripts/bench/readplace/README.md)
+
+## CRC-32C on a streaming buffer
+
+On 16 December 2026, each program read 870,000 blocks of 4096 bytes
+from a 128 MiB array on one logical processor of an AMD Ryzen 7 4800H.
+The table gives medians over 12 timed rounds. All three programs
+produced the same sum of checksums.
+
+The [pointer overload](Strings-and-Hashing#hashing-a-byte-range) took
+543.172 ms. The previous compiler took 589.395 ms with a reusable
+string and 1571.707 ms with a fresh string for each block. Direct
+hashing took 7.8% and 65.4% less time respectively. Rust used three
+SSE4.2 chains and Go used the Castagnoli table in its standard library.
+These figures cover the checksum loop alone.
+
+[Programs, commands and quartiles](https://github.com/garacil/paslang/tree/44f10e6360bf424a509fdb0053fe5f82bcc2b3cb/scripts/bench/hashrange)
 
 ## UDP loopback with an atomic receive count
 
