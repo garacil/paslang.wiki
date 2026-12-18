@@ -2,6 +2,8 @@
 
 _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
 
+[Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) gives native Linux timings for paslang, Go and Rust, including the cost of reading a 4 KiB block, dispatching work to 16 workers and scanning embedded text. Five CSV files accompany the tables.
+
 [Where paslang is faster](Performance-grid) compares paslang, Go and Rust by workload, CPU count and ownership mode. The grid includes the December 2026 measurements and a coverage table for all 47 benchmark programs. [Harness and reproduction instructions](Benchmark-Harness)
 
 [Integer reductions](Performance-grid#integer-reductions) compares XOR loops and array sums in paslang, Go and Rust. A separate Rust formula shows what changes when the programmer calculates XOR directly from the endpoints. [20 rounds in CSV](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/samples.csv) · [Verify the medians and quartiles](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/README.md#check-the-published-numbers)

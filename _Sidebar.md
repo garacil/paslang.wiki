@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Examples](Examples)
 - [Benchmarks](Benchmarks)
+- [Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X)
 - [Performance grid](Performance-grid)
 - [Benchmark harness](Benchmark-Harness)
 - [UInt32 hash results 1.2.407](Benchmark-Results-P548-407)

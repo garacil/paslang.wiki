@@ -76,6 +76,8 @@ each with a self-test of thousands of clients in one process. ([Examples](Exampl
 
 ## Benchmarks
 
+[Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) covers the December 16–18, 2026 measurements of array and string processing, file I/O, native calls and 16-worker dispatch. The page includes the programs, compiler revisions and timing data.
+
 [Where paslang is faster](Performance-grid) gives timings for strings, channels, sockets and computation, plus a grid of all 47 benchmark programs. [Earlier Go comparisons](Benchmarks) · [How to reproduce the results](Benchmark-Harness)
 
 <!-- P548407 results navigation -->

@@ -2,6 +2,27 @@
 
 [Benchmark index](Benchmarks) · [Full harness](Benchmark-Harness) · [Coverage by program](#coverage-by-program)
 
+## Ryzen 9 5950X, December 16–18, 2026
+
+[Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) includes medians and source revisions for the workloads below. The read and dispatch rows use different units.
+
+| Workload and unit | paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| 65,536 arrays of 64 integers, private global pointer (P840), ms | 3.428 | 14.710 | 4.952 |
+| 512 retained strings of 65,539 bytes, 4 workers, host THP (P844), ms | 4.062 | 9.462 | 6.264 |
+| Same strings, transparent huge pages disabled (P844), ms | 5.819 | 10.633 | 6.189 |
+| 256 in-memory SQLite queries (P846), ms | 90.950 | 91.695 | 90.324 |
+| Last of 16 workers to start (P810), µs | 0.920 | 0.630 | 1.120 |
+| Dispatch overhead through return (P810), µs | 1.332 | 61.283 | 1.272 |
+| Optional C call, compare 16 bytes (P823a), ns/call | 9.348 | 70.913 | 3.013 |
+| Cached 4 KiB positional read (P807), ns/read | 850.366 | 899.397 | 773.729 |
+| Direct 4 KiB positional read (P807), µs/read | 15.446 | 16.139 | 15.407 |
+| Checksum of 125 KiB of embedded text, 256 passes (P827), ms | 38.997 | 39.229 | 38.879 |
+
+The dispatch used 100 µs bodies, a 200 µs pause and a 1,500 µs spin budget. Dispatch overhead subtracts the duration of one body. THP stands for transparent huge pages. Each entry gives the first measured series for that workload. The [full comparison](Benchmarks-Ryzen-5950X) includes the other series and timing boundaries.
+
+## Ryzen 7 4800H, December 7–16, 2026
+
 Paslang recorded the lowest median for ready channel receives, sustained socket echoes, small request batches and short owned strings. For long strings the result depends on ownership. Copying 4,096 long strings into 64 reusable buffers fell from 8.787 to 3.303 ms in paslang. Rust took 3.336 ms, a difference of 1% with overlapping middle halves. In a separate test that retained the last 64 of 4,096 owned strings, paslang fell from 26.203 to 5.226 ms, close to Rust at 5.462 ms. When one pointer to an older string also stayed live, the bounded test improved from 26.535 to 5.432 ms. Rust measured 5.328 ms, with overlapping middle halves. On December 11, P782 and Rust again overlapped in the 64-slot ring. When all 4,096 copies stayed live, paslang's peak fell from 61,360 to 58,160 KiB. Go had the lowest elapsed time on that input. [Ownership benchmark and checksums](https://github.com/garacil/paslang/blob/c7dd9edaa36828f087e3ed5618f651d7c41513ce/scripts/bench/readplace/lifetime/README.md)
 
 | Workload (median ms, lower is faster) | paslang | Go | Rust |
