@@ -1,6 +1,12 @@
 # Paslang, Go and Rust on the Ryzen 9 5950X
 
-[Benchmark index](Benchmarks) · [Earlier performance grid](Performance-grid) · [Reproduction guide](Benchmark-Harness)
+[Benchmark index](Benchmarks) · [Performance grid](Performance-grid) · [Reproduction guide](Benchmark-Harness)
+
+Paslang took **53.650 ms** to write 200,000 flat JSON objects, against
+86.177 ms in Rust and 265.422 ms in Go. It also had the lowest median
+for all 96 short-copy layouts in two orders, and for rotations of
+64 and 192 MiB. The results for floating-point loops depend on the
+number of accumulators and the depth.
 
 Paslang finished the four-worker string test in **4.062 ms** with the
 host page policy and **5.819 ms** with transparent huge pages disabled.
@@ -9,16 +15,186 @@ test had two different leaders. Go started the last worker earliest and
 Rust returned to the caller with the least overhead at a 200 µs pause
 and 100 µs per body.
 
-All times below were measured on Linux amd64, December 16–18, 2026,
+All times below were measured on Linux amd64, December 16–19, 2026,
 on the same 16-core, 32-thread AMD Ryzen 9 5950X with Go 1.27.5 and
 Rust 1.100.1. Each test links to the source revision for that milestone.
 The measurements span several paslang compiler builds. ARM64 under
-QEMU supplied correctness checks only. The older Ryzen 7 4800H
+QEMU supplied additional correctness checks. The older Ryzen 7 4800H
 measurements have their own [table](Performance-grid).
 
 Lower elapsed time is better. Unless otherwise marked, each value is
 a median. A slash separates independent series in run order. Small
 differences with overlapping quartiles can reverse on another run.
+
+[All new medians and quartiles](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen-5950x-dec19.csv) · [All 320 JSON rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p638-json.csv)
+
+## Writing JSON objects
+
+[P638 code and commands](https://github.com/garacil/paslang/blob/5235b0c5709ad229ef149108d30ca417a9fe44bd/scripts/bench/jsonwriter/README.md)
+
+Each program rotates twelve string values, checks for duplicate names
+and invalid I-JSON strings, and produces an independent text including
+the final line feed. One value contains quotes. The flat object takes
+312 bytes. Grouping the same pairs under two names takes 334 bytes.
+Every program produced identical bytes on all twelve rotations and
+refused invalid names or values in the controls.
+
+Paslang uses a persistent `TJsonWriter`, `Members` and `TakeText`.
+Go uses `jsontext.Encoder` and Rust uses `serde_json` 1.0.157.
+The two-pass Paslang control knows the shape in advance. It measures
+escapes before sizing the destination and writing the text directly.
+The library was faster in each case and used 36–40 KiB more than
+that control. Compared with Rust, the native writer took **37.7% less
+time** on flat objects and **12.6% less** on nested objects.
+
+| 200,000 objects, ms | Paslang | Go | Rust | Two-pass |
+| --- | ---: | ---: | ---: | ---: |
+| Flat JSON, native | 53.650 | 265.422 | 86.177 | 136.663 |
+| Nested JSON, native | 74.239 | 278.911 | 84.986 | 147.280 |
+| Flat JSON, base | 55.133 | 267.464 | 85.305 | 136.244 |
+| Nested JSON, base | 75.906 | 282.128 | 84.012 | 142.709 |
+
+| Peak process RSS, KiB | Paslang | Go | Rust | Two-pass |
+| --- | ---: | ---: | ---: | ---: |
+| Flat JSON, native | 504 | 2184 | 2452 | 464 |
+| Nested JSON, native | 504 | 2192 | 2436 | 464 |
+| Flat JSON, base | 504 | 2188 | 2434 | 468 |
+| Nested JSON, base | 504 | 2198 | 2438 | 468 |
+
+CPU 10, one execution context per runtime. Each set of 40 rounds
+rotated the four programs. Internal timers cover encoding, taking the
+result and checking a byte and length. Separate runs measured peak
+resident memory through process exit. Native uses the host CPU in
+Paslang and Rust and v3 in Go. Base uses the portable amd64 target in
+each language. The checksums were 77,495,995 and 82,101,552.
+Escape-heavy text and longer fields spend more time on the general path.
+
+## Scanning strings
+
+[P860 code and commands](https://github.com/garacil/paslang/blob/fa92d0d72274447164b097bdc0b174bfd6ed3be7/scripts/bench/driver/README.md)
+
+Each program made one million passes on CPU 4. The mixed list
+contained 21 arguments, the grouped list had 24 and the odd-tail
+test used 17. An empty string separates commands. A leading
+dash scores one point and each additional source path scores two.
+The three checksums are 9, 19 and 14 million. Timings cover the scan
+of already loaded strings. Each input had 20 measured rotations.
+
+| One million scans, ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Mixed arguments, index | 11.538 | 22.372 | 13.571 |
+| Mixed arguments, cursor | 11.713 | 22.372 | 13.571 |
+| Grouped arguments, index | 15.879 | 25.594 | 17.937 |
+| Grouped arguments, cursor | 15.571 | 25.594 | 17.937 |
+| Odd arguments, index | 10.816 | 20.081 | 13.901 |
+| Odd arguments, cursor | 10.183 | 20.081 | 13.901 |
+
+The compiler groups eight guarded first-byte tests. Both the indexed
+loop and the typed cursor led on all three input sets. With the previous
+compiler, the mixed case took 41.284 ms by index and 23.251 ms by cursor.
+
+## Short disjoint copies
+
+[P856 code and commands](https://github.com/garacil/paslang/blob/ba35938a80393b9172257ace6435f092dcb70399/scripts/bench/streamcopy/README.md)
+
+Paslang recorded the lowest median for all 12 lengths at all eight
+offset pairs in each order. The test writes a source byte, copies the
+range, then reads the destination. One pair of buffers sits 18 pages
+apart. Each sample has 1,048,576 passes. Each series has a warm-up and
+eight measured rounds. The second series reverses the order.
+
+| Aligned copies, ns/pass | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| 1 byte | 2.141 / 2.146 | 4.279 / 4.299 | 3.905 / 3.901 |
+| 33 bytes | 4.767 / 4.760 | 11.048 / 11.018 | 11.033 / 11.014 |
+| 127 bytes | 4.367 / 4.730 | 11.150 / 11.130 | 10.999 / 11.022 |
+| 128 bytes | 4.285 / 4.272 | 11.026 / 11.009 | 11.022 / 11.019 |
+| 129 bytes | 4.764 / 4.759 | 12.336 / 12.313 | 12.238 / 12.184 |
+| 256 bytes | 5.450 / 5.449 | 11.130 / 11.113 | 10.812 / 10.803 |
+| 257 bytes | 5.563 / 5.573 | 12.486 / 12.405 | 11.119 / 11.095 |
+
+A separate control used two allocations, 2,097,152 passes per sample
+and 12 measured rounds. Paslang had the lowest median on all 12
+layouts in each order. The first quartiles of the other programs
+exceeded Paslang’s third quartile on 9 and 10 layouts respectively.
+Long transfers and overlapping ranges have different costs. See
+[buffer reuse and placement](#buffer-reuse-and-placement) below.
+
+## Stack arrays and calls
+
+[P861 code and commands](https://github.com/garacil/paslang/blob/01219bea693ad14f0fa40ce31909d6ea7c4e9c1b/scripts/bench/noinit/README.md)
+
+One sample made 200,000 out-of-line calls with an array of 8,192
+single-precision numbers. The local case clears the array. The scratch
+case passes its address without reading the data. A local `{$noinit}`
+array must be written before any read. The overwrite case writes the
+first element, copies all 32 KiB and reads both ends. CPU 10, one warm-up
+and 12 rounds in each order.
+
+| Time per call, ns | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Forwarded global address | 1.801 / 1.765 | 3.591 / 3.616 | 1.784 / 1.766 |
+| Zeroed local | 306.666 / 306.727 | 342.491 / 342.642 | 314.107 / 313.781 |
+| Scratch address | 3.274 / 3.279 | 342.692 / 342.685 | 13.030 / 12.954 |
+| Full overwrite | 618.483 / 618.458 | 998.137 / 998.257 | 632.158 / 632.630 |
+
+The compiler can forward a global address with a tail jump. Paslang
+and Rust exchanged places on that case and their first series had
+overlapping quartiles. Paslang had the lowest median for each local
+case in both orders.
+
+## Rotating memory
+
+[P862 code and commands](https://github.com/garacil/paslang/blob/14f9f47187ccafe04f34ef84745616dcf844a428/scripts/bench/rotation/README.md)
+
+Two workers on CPU 10 read the same input and rotate the bit string
+left by three into independent outputs. Elapsed time includes starting
+both workers, allocating the two outputs and waiting for completion.
+Each process then checks every output byte. The input size below is
+per worker. One warm-up preceded 12 rounds in each order.
+
+| Time per pair, ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Two 64 MiB rotations | 15.838 / 15.593 | 22.002 / 21.987 | 16.290 / 16.314 |
+| Two 192 MiB rotations | 43.148 / 43.466 | 65.287 / 65.295 | 49.373 / 49.129 |
+
+## Floating-point vector loops
+
+[P809a code and commands](https://github.com/garacil/paslang/blob/325330ef4719d64fa07a771471acc90530321395/scripts/bench/vfma/README.md) · [P864 code and commands](https://github.com/garacil/paslang/blob/2a5490f2973e4ebb242a701be1c8c2fbe00e4e90/scripts/bench/convblock/README.md)
+
+The six-row kernel performs 1,811,939,328 fused multiply-adds and sums
+the lanes in a fixed order. The four-row kernel performs 2,415,919,104
+and stores 64 outputs. The two rows for each layout keep its total
+work fixed by changing the number of tiles. All three implementations
+produced matching checksums. CPU 10, x86-64-v3, one warm-up and 12
+measured rounds per series.
+
+| Layout and depth, ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| 6 × 8 FMA, depth 576 | 46.564 / 46.516 | 96.497 / 96.448 | 45.549 / 45.518 |
+| 6 × 8 FMA, depth 2,304 | 45.320 / 45.297 | 91.481 / 91.460 | 44.991 / 44.998 |
+| 4 × 16 FMA, depth 576 | 47.641 / 47.624 | 102.775 / 102.791 | 46.230 / 46.224 |
+| 4 × 16 FMA, depth 2,304 | 46.181 / 46.185 | 101.647 / 101.587 | 46.593 / 46.551 |
+
+Paslang kept all eight vector accumulators in registers in the 4 × 16
+loop. It led Go on both layouts and Rust on the deeper 4 × 16 case by
+less than 1%. Rust led at depth 576 and on the 6 × 8 layout.
+
+### Application measurement
+
+A separate ResNet34 speaker-embedding test used a fixed 300 × 80
+feature matrix. On two processors, changing the compiler alone reduced
+the network median from 541.110 to 380.860 ms. With the revised
+convolution layout, Winograd on suitable layers and buffer reuse, the
+median was **58.708 ms** against **67.008 ms** for ONNX Runtime 1.32.0.
+On one processor it was 98.881 against 132.593 ms.
+
+The final comparison alternated four sessions with six measured runs
+each after warm-up. It excludes loading and audio feature extraction.
+The revised algorithm changes rounding. The largest absolute difference
+from the supplied reference was 5.91 × 10⁻⁷ across 256 outputs.
+This is an application result with private inputs. The linked synthetic
+benchmarks above are the reproducible three-language comparisons.
 
 ## Embedded text
 
@@ -271,6 +447,14 @@ a page distance of 257. Cycling over 16 pairs changes the ranking.
 
 Use the linked sources at the indicated commits. Run one client at a
 time on an idle host and verify its output before using its timing.
+The December 19 summary CSV gives inclusive quartiles. For P856,
+`series` and `extra` identify the placement and two-allocation tests.
+The three numbers that follow give length, source offset and destination
+offset in bytes. For P860, `paslang` is the cursor and `indexed` the
+index loop. The `before` column value identifies a previous compiler.
+For P638, group the raw rounds by profile, shape and unit before taking
+each median.
+
 For P807 and P812, divide the batch duration by the operation count
 for per-operation rows. For P823a divide `nanoseconds` by `count`.
 For P827 convert the entire `ns` field to milliseconds. The P810 CSV

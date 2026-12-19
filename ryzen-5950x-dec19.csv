@@ -1,0 +1,977 @@
+milestone,case,unit,series,program,samples,p25,median,p75
+P638,flat,KiB,base,go,40,2188.000000,2188.000000,2192.000000
+P638,flat,KiB,base,manual,40,468.000000,468.000000,472.000000
+P638,flat,KiB,base,paslang,40,504.000000,504.000000,508.000000
+P638,flat,KiB,base,rust,40,2420.000000,2434.000000,2459.000000
+P638,flat,KiB,native,go,40,2184.000000,2184.000000,2188.000000
+P638,flat,KiB,native,manual,40,464.000000,464.000000,468.000000
+P638,flat,KiB,native,paslang,40,504.000000,504.000000,504.000000
+P638,flat,KiB,native,rust,40,2432.000000,2452.000000,2472.000000
+P638,flat,ms,base,go,40,266.437081,267.464171,267.930042
+P638,flat,ms,base,manual,40,135.964356,136.244411,136.795980
+P638,flat,ms,base,paslang,40,54.761160,55.133437,56.877098
+P638,flat,ms,base,rust,40,84.525181,85.305488,85.928991
+P638,flat,ms,native,go,40,264.807530,265.421689,265.911432
+P638,flat,ms,native,manual,40,136.540619,136.663220,136.934888
+P638,flat,ms,native,paslang,40,53.459489,53.650321,55.351076
+P638,flat,ms,native,rust,40,85.501129,86.177003,86.672137
+P638,nested,KiB,base,go,40,2196.000000,2198.000000,2200.000000
+P638,nested,KiB,base,manual,40,468.000000,468.000000,469.000000
+P638,nested,KiB,base,paslang,40,504.000000,504.000000,505.000000
+P638,nested,KiB,base,rust,40,2420.000000,2438.000000,2456.000000
+P638,nested,KiB,native,go,40,2192.000000,2192.000000,2196.000000
+P638,nested,KiB,native,manual,40,464.000000,464.000000,468.000000
+P638,nested,KiB,native,paslang,40,504.000000,504.000000,504.000000
+P638,nested,KiB,native,rust,40,2420.000000,2436.000000,2454.000000
+P638,nested,ms,base,go,40,281.473380,282.128167,284.149079
+P638,nested,ms,base,manual,40,142.455416,142.708764,142.971387
+P638,nested,ms,base,paslang,40,75.555076,75.905996,76.991847
+P638,nested,ms,base,rust,40,82.971462,84.012391,84.467915
+P638,nested,ms,native,go,40,277.966226,278.911436,279.423623
+P638,nested,ms,native,manual,40,146.951674,147.280283,147.754227
+P638,nested,ms,native,paslang,40,74.069788,74.238944,75.649453
+P638,nested,ms,native,rust,40,83.656905,84.985588,85.529702
+P809a,2304,ms,forward,go,12,91.474607,91.481355,91.502595
+P809a,2304,ms,forward,paslang,12,45.291041,45.319777,45.328802
+P809a,2304,ms,forward,rust,12,44.978223,44.990865,45.010191
+P809a,2304,ms,reverse,go,12,91.425739,91.460454,91.476019
+P809a,2304,ms,reverse,paslang,12,45.270516,45.296561,45.314054
+P809a,2304,ms,reverse,rust,12,44.988416,44.997791,45.027061
+P809a,576,ms,forward,go,12,96.459671,96.497405,96.562376
+P809a,576,ms,forward,paslang,12,46.535775,46.564131,46.577501
+P809a,576,ms,forward,rust,12,45.531080,45.549277,45.555886
+P809a,576,ms,reverse,go,12,96.417938,96.448104,96.518343
+P809a,576,ms,reverse,paslang,12,46.501759,46.516239,46.531269
+P809a,576,ms,reverse,rust,12,45.513090,45.517661,45.537776
+P856,extra 1 0 0,ns/pass,forward,before,12,3.846565,3.853148,3.987406
+P856,extra 1 0 0,ns/pass,forward,go,12,3.724132,3.729424,3.735289
+P856,extra 1 0 0,ns/pass,forward,paslang,12,3.608858,3.615748,4.016291
+P856,extra 1 0 0,ns/pass,forward,rust,12,3.876165,3.880598,3.885969
+P856,extra 1 0 0,ns/pass,reverse,before,12,3.846398,3.850834,4.359533
+P856,extra 1 0 0,ns/pass,reverse,go,12,3.716181,3.718776,3.720938
+P856,extra 1 0 0,ns/pass,reverse,paslang,12,3.611094,3.617663,6.435798
+P856,extra 1 0 0,ns/pass,reverse,rust,12,3.873007,3.874590,3.876810
+P856,extra 1 0 1,ns/pass,forward,before,12,3.852900,3.864650,4.415431
+P856,extra 1 0 1,ns/pass,forward,go,12,3.714697,3.719429,3.732150
+P856,extra 1 0 1,ns/pass,forward,paslang,12,3.609666,3.611909,3.617299
+P856,extra 1 0 1,ns/pass,forward,rust,12,3.875022,3.881173,3.886365
+P856,extra 1 0 1,ns/pass,reverse,before,12,3.846070,3.850371,3.853638
+P856,extra 1 0 1,ns/pass,reverse,go,12,3.716422,3.720073,3.721359
+P856,extra 1 0 1,ns/pass,reverse,paslang,12,3.608223,3.612055,3.614826
+P856,extra 1 0 1,ns/pass,reverse,rust,12,3.875534,3.880963,3.885411
+P856,extra 1 1 0,ns/pass,forward,before,12,3.847682,3.855802,3.863650
+P856,extra 1 1 0,ns/pass,forward,go,12,3.718426,3.720263,3.725298
+P856,extra 1 1 0,ns/pass,forward,paslang,12,3.609706,3.619537,4.001682
+P856,extra 1 1 0,ns/pass,forward,rust,12,3.878258,3.881709,3.889781
+P856,extra 1 1 0,ns/pass,reverse,before,12,3.843390,3.848814,3.850979
+P856,extra 1 1 0,ns/pass,reverse,go,12,3.716338,3.718635,3.720739
+P856,extra 1 1 0,ns/pass,reverse,paslang,12,3.611128,3.616810,3.623811
+P856,extra 1 1 0,ns/pass,reverse,rust,12,3.876602,3.881509,3.888110
+P856,extra 1 1 1,ns/pass,forward,before,12,3.846983,3.850848,3.852436
+P856,extra 1 1 1,ns/pass,forward,go,12,3.718853,3.721174,3.727781
+P856,extra 1 1 1,ns/pass,forward,paslang,12,3.611327,3.627393,3.949581
+P856,extra 1 1 1,ns/pass,forward,rust,12,3.875350,3.877303,3.888071
+P856,extra 1 1 1,ns/pass,reverse,before,12,3.852479,3.858442,4.481556
+P856,extra 1 1 1,ns/pass,reverse,go,12,3.719017,3.724341,3.728052
+P856,extra 1 1 1,ns/pass,reverse,paslang,12,3.611823,3.615262,3.745566
+P856,extra 1 1 1,ns/pass,reverse,rust,12,3.878461,3.881147,3.882403
+P856,extra 128 0 0,ns/pass,forward,before,12,10.930115,10.940955,10.960740
+P856,extra 128 0 0,ns/pass,forward,go,12,10.880739,10.891801,10.898170
+P856,extra 128 0 0,ns/pass,forward,paslang,12,6.001771,6.005208,6.918546
+P856,extra 128 0 0,ns/pass,forward,rust,12,10.766150,10.820439,10.840691
+P856,extra 128 0 0,ns/pass,reverse,before,12,10.925864,10.939971,10.948543
+P856,extra 128 0 0,ns/pass,reverse,go,12,10.875536,10.885026,10.887586
+P856,extra 128 0 0,ns/pass,reverse,paslang,12,5.997001,6.000991,6.217154
+P856,extra 128 0 0,ns/pass,reverse,rust,12,10.761348,10.881564,10.936936
+P856,extra 128 0 1,ns/pass,forward,before,12,11.770353,11.803713,11.825570
+P856,extra 128 0 1,ns/pass,forward,go,12,10.842855,10.852962,10.863217
+P856,extra 128 0 1,ns/pass,forward,paslang,12,6.763781,6.775124,7.767555
+P856,extra 128 0 1,ns/pass,forward,rust,12,11.074987,11.097210,11.129497
+P856,extra 128 0 1,ns/pass,reverse,before,12,11.742035,11.758625,11.852779
+P856,extra 128 0 1,ns/pass,reverse,go,12,10.837705,10.844313,10.852787
+P856,extra 128 0 1,ns/pass,reverse,paslang,12,6.767888,6.774066,6.778200
+P856,extra 128 0 1,ns/pass,reverse,rust,12,11.065154,11.084929,11.120165
+P856,extra 128 1 0,ns/pass,forward,before,12,11.034841,11.045560,11.056484
+P856,extra 128 1 0,ns/pass,forward,go,12,10.905880,10.914373,10.918982
+P856,extra 128 1 0,ns/pass,forward,paslang,12,6.203550,6.378547,6.916345
+P856,extra 128 1 0,ns/pass,forward,rust,12,10.777249,10.800843,10.828721
+P856,extra 128 1 0,ns/pass,reverse,before,12,11.031289,11.037019,11.052454
+P856,extra 128 1 0,ns/pass,reverse,go,12,10.899261,10.916501,10.931503
+P856,extra 128 1 0,ns/pass,reverse,paslang,12,6.199771,6.210214,6.528247
+P856,extra 128 1 0,ns/pass,reverse,rust,12,10.779524,10.815609,10.826297
+P856,extra 128 1 1,ns/pass,forward,before,12,11.880607,11.925018,11.986723
+P856,extra 128 1 1,ns/pass,forward,go,12,10.802506,10.807727,10.813051
+P856,extra 128 1 1,ns/pass,forward,paslang,12,6.800901,6.816161,8.575703
+P856,extra 128 1 1,ns/pass,forward,rust,12,11.091226,11.112915,11.130928
+P856,extra 128 1 1,ns/pass,reverse,before,12,11.885688,11.935073,12.031125
+P856,extra 128 1 1,ns/pass,reverse,go,12,10.789421,10.799208,10.810463
+P856,extra 128 1 1,ns/pass,reverse,paslang,12,6.794011,6.804536,7.852785
+P856,extra 128 1 1,ns/pass,reverse,rust,12,11.083902,11.105091,11.160435
+P856,extra 256 0 0,ns/pass,forward,before,12,11.247035,11.271991,11.281759
+P856,extra 256 0 0,ns/pass,forward,go,12,10.875821,10.882944,10.914187
+P856,extra 256 0 0,ns/pass,forward,paslang,12,7.108239,7.118048,7.132198
+P856,extra 256 0 0,ns/pass,forward,rust,12,10.686067,10.690749,10.704577
+P856,extra 256 0 0,ns/pass,reverse,before,12,11.248771,11.256840,11.276734
+P856,extra 256 0 0,ns/pass,reverse,go,12,10.867383,10.876612,10.885806
+P856,extra 256 0 0,ns/pass,reverse,paslang,12,7.102283,7.130546,8.740535
+P856,extra 256 0 0,ns/pass,reverse,rust,12,10.694036,10.696851,10.703233
+P856,extra 256 0 1,ns/pass,forward,before,12,11.267819,11.285412,11.296484
+P856,extra 256 0 1,ns/pass,forward,go,12,12.970970,12.989033,13.019787
+P856,extra 256 0 1,ns/pass,forward,paslang,12,8.552462,8.557816,8.636089
+P856,extra 256 0 1,ns/pass,forward,rust,12,13.780662,13.789265,13.795321
+P856,extra 256 0 1,ns/pass,reverse,before,12,11.255319,11.285768,15.201653
+P856,extra 256 0 1,ns/pass,reverse,go,12,12.955371,12.964479,12.990155
+P856,extra 256 0 1,ns/pass,reverse,paslang,12,8.556350,8.569201,8.705027
+P856,extra 256 0 1,ns/pass,reverse,rust,12,13.780241,13.786321,13.801132
+P856,extra 256 1 0,ns/pass,forward,before,12,11.635430,11.661522,11.760997
+P856,extra 256 1 0,ns/pass,forward,go,12,10.714957,10.723692,10.732706
+P856,extra 256 1 0,ns/pass,forward,paslang,12,7.481021,7.486001,8.505033
+P856,extra 256 1 0,ns/pass,forward,rust,12,10.977510,10.985850,11.145564
+P856,extra 256 1 0,ns/pass,reverse,before,12,11.637337,11.645446,11.656164
+P856,extra 256 1 0,ns/pass,reverse,go,12,10.714931,10.721370,10.727387
+P856,extra 256 1 0,ns/pass,reverse,paslang,12,7.475993,7.483377,9.720056
+P856,extra 256 1 0,ns/pass,reverse,rust,12,10.967325,10.976181,10.992064
+P856,extra 256 1 1,ns/pass,forward,before,12,11.166491,11.206306,11.522599
+P856,extra 256 1 1,ns/pass,forward,go,12,13.157894,13.171406,13.177374
+P856,extra 256 1 1,ns/pass,forward,paslang,12,8.362509,8.365604,9.708410
+P856,extra 256 1 1,ns/pass,forward,rust,12,13.107613,13.127404,13.157108
+P856,extra 256 1 1,ns/pass,reverse,before,12,11.167717,11.174615,11.194851
+P856,extra 256 1 1,ns/pass,reverse,go,12,13.138500,13.147960,13.162569
+P856,extra 256 1 1,ns/pass,reverse,paslang,12,8.365405,9.690937,12.038302
+P856,extra 256 1 1,ns/pass,reverse,rust,12,13.095143,13.134823,13.148495
+P856,series 1 0 0,ns/pass,forward,before,8,2.134919,2.139294,2.142856
+P856,series 1 0 0,ns/pass,forward,go,8,4.270517,4.279232,4.292965
+P856,series 1 0 0,ns/pass,forward,paslang,8,2.133650,2.140734,2.146891
+P856,series 1 0 0,ns/pass,forward,rust,8,3.899729,3.904559,3.907900
+P856,series 1 0 0,ns/pass,reverse,before,8,2.137290,2.140257,2.149723
+P856,series 1 0 0,ns/pass,reverse,go,8,4.278879,4.298631,4.303632
+P856,series 1 0 0,ns/pass,reverse,paslang,8,2.140293,2.145851,2.152815
+P856,series 1 0 0,ns/pass,reverse,rust,8,3.837558,3.900607,3.918665
+P856,series 1 0 1,ns/pass,forward,before,8,2.136879,2.143834,2.155791
+P856,series 1 0 1,ns/pass,forward,go,8,4.270770,4.273772,4.284978
+P856,series 1 0 1,ns/pass,forward,paslang,8,2.136843,2.141788,2.148523
+P856,series 1 0 1,ns/pass,forward,rust,8,3.914008,3.917187,3.918357
+P856,series 1 0 1,ns/pass,reverse,before,8,2.140344,2.149618,2.399605
+P856,series 1 0 1,ns/pass,reverse,go,8,4.284499,4.290572,4.297391
+P856,series 1 0 1,ns/pass,reverse,paslang,8,2.141903,2.147482,2.152912
+P856,series 1 0 1,ns/pass,reverse,rust,8,3.903971,3.909200,3.916567
+P856,series 1 0 64,ns/pass,forward,before,8,2.141592,2.154348,2.156959
+P856,series 1 0 64,ns/pass,forward,go,8,4.277003,4.287863,4.305237
+P856,series 1 0 64,ns/pass,forward,paslang,8,2.136925,2.151964,2.170819
+P856,series 1 0 64,ns/pass,forward,rust,8,3.810967,3.904917,3.912236
+P856,series 1 0 64,ns/pass,reverse,before,8,2.122655,2.135060,2.143744
+P856,series 1 0 64,ns/pass,reverse,go,8,4.257364,4.263463,4.297377
+P856,series 1 0 64,ns/pass,reverse,paslang,8,2.142981,2.146385,2.153852
+P856,series 1 0 64,ns/pass,reverse,rust,8,3.886788,3.915179,3.925439
+P856,series 1 1 0,ns/pass,forward,before,8,2.139554,2.146833,2.152161
+P856,series 1 1 0,ns/pass,forward,go,8,4.294059,4.302979,4.308226
+P856,series 1 1 0,ns/pass,forward,paslang,8,2.140991,2.145455,2.149346
+P856,series 1 1 0,ns/pass,forward,rust,8,3.848728,3.901760,3.907209
+P856,series 1 1 0,ns/pass,reverse,before,8,2.135019,2.140544,2.148510
+P856,series 1 1 0,ns/pass,reverse,go,8,4.276457,4.279108,4.282358
+P856,series 1 1 0,ns/pass,reverse,paslang,8,2.135226,2.139113,2.147682
+P856,series 1 1 0,ns/pass,reverse,rust,8,3.907786,3.911145,3.917796
+P856,series 1 1 1,ns/pass,forward,before,8,2.139380,2.146394,2.155170
+P856,series 1 1 1,ns/pass,forward,go,8,4.273032,4.277491,4.285100
+P856,series 1 1 1,ns/pass,forward,paslang,8,2.142791,2.150944,2.156339
+P856,series 1 1 1,ns/pass,forward,rust,8,3.907519,3.910482,3.920335
+P856,series 1 1 1,ns/pass,reverse,before,8,2.133255,2.140639,2.150535
+P856,series 1 1 1,ns/pass,reverse,go,8,4.282394,4.293375,4.297977
+P856,series 1 1 1,ns/pass,reverse,paslang,8,2.134355,2.137025,2.140134
+P856,series 1 1 1,ns/pass,reverse,rust,8,3.900848,3.910077,3.916080
+P856,series 1 15 31,ns/pass,forward,before,8,2.133778,2.141264,2.148216
+P856,series 1 15 31,ns/pass,forward,go,8,4.278231,4.286528,4.298577
+P856,series 1 15 31,ns/pass,forward,paslang,8,2.137828,2.142909,2.149227
+P856,series 1 15 31,ns/pass,forward,rust,8,3.908651,3.919867,3.922758
+P856,series 1 15 31,ns/pass,reverse,before,8,2.135623,2.141635,2.154446
+P856,series 1 15 31,ns/pass,reverse,go,8,4.280579,4.288077,4.300416
+P856,series 1 15 31,ns/pass,reverse,paslang,8,2.138825,2.145436,2.151707
+P856,series 1 15 31,ns/pass,reverse,rust,8,3.905511,3.908422,3.911071
+P856,series 1 31 15,ns/pass,forward,before,8,2.136555,2.137768,2.144356
+P856,series 1 31 15,ns/pass,forward,go,8,4.297237,4.310613,4.319509
+P856,series 1 31 15,ns/pass,forward,paslang,8,2.132654,2.136052,2.155290
+P856,series 1 31 15,ns/pass,forward,rust,8,3.898444,3.899782,3.920913
+P856,series 1 31 15,ns/pass,reverse,before,8,2.134519,2.135671,2.137709
+P856,series 1 31 15,ns/pass,reverse,go,8,4.281142,4.290376,4.303639
+P856,series 1 31 15,ns/pass,reverse,paslang,8,2.136219,2.138608,2.150915
+P856,series 1 31 15,ns/pass,reverse,rust,8,3.906284,3.927753,3.935169
+P856,series 1 64 0,ns/pass,forward,before,8,2.141409,2.145164,2.149489
+P856,series 1 64 0,ns/pass,forward,go,8,4.262671,4.267606,4.286370
+P856,series 1 64 0,ns/pass,forward,paslang,8,2.132315,2.138769,2.141416
+P856,series 1 64 0,ns/pass,forward,rust,8,3.904116,3.910229,3.912347
+P856,series 1 64 0,ns/pass,reverse,before,8,2.142625,2.145746,2.150002
+P856,series 1 64 0,ns/pass,reverse,go,8,4.266117,4.274202,4.291502
+P856,series 1 64 0,ns/pass,reverse,paslang,8,2.144251,2.149170,2.159067
+P856,series 1 64 0,ns/pass,reverse,rust,8,3.842386,3.910010,3.915017
+P856,series 127 0 0,ns/pass,forward,before,8,10.926084,10.970614,11.034601
+P856,series 127 0 0,ns/pass,forward,go,8,11.138330,11.150132,11.154641
+P856,series 127 0 0,ns/pass,forward,paslang,8,4.356986,4.367053,7.998884
+P856,series 127 0 0,ns/pass,forward,rust,8,10.979132,10.999268,11.005169
+P856,series 127 0 0,ns/pass,reverse,before,8,10.846323,10.863297,10.899286
+P856,series 127 0 0,ns/pass,reverse,go,8,11.121890,11.130244,11.140439
+P856,series 127 0 0,ns/pass,reverse,paslang,8,4.354910,4.729614,6.262169
+P856,series 127 0 0,ns/pass,reverse,rust,8,10.995576,11.022186,11.033015
+P856,series 127 0 1,ns/pass,forward,before,8,10.532268,10.546035,10.591946
+P856,series 127 0 1,ns/pass,forward,go,8,11.117638,11.127244,11.148762
+P856,series 127 0 1,ns/pass,forward,paslang,8,4.286529,4.295759,4.305790
+P856,series 127 0 1,ns/pass,forward,rust,8,10.518547,10.552101,10.591092
+P856,series 127 0 1,ns/pass,reverse,before,8,10.575369,10.688880,10.745524
+P856,series 127 0 1,ns/pass,reverse,go,8,11.130122,11.138990,11.145184
+P856,series 127 0 1,ns/pass,reverse,paslang,8,4.294546,4.373710,6.928945
+P856,series 127 0 1,ns/pass,reverse,rust,8,10.218269,10.258755,10.551002
+P856,series 127 0 64,ns/pass,forward,before,8,10.812943,10.923282,10.949025
+P856,series 127 0 64,ns/pass,forward,go,8,11.162559,11.172049,11.191647
+P856,series 127 0 64,ns/pass,forward,paslang,8,4.417074,4.798141,6.249722
+P856,series 127 0 64,ns/pass,forward,rust,8,10.975669,11.016191,11.032804
+P856,series 127 0 64,ns/pass,reverse,before,8,10.868198,10.929005,10.964487
+P856,series 127 0 64,ns/pass,reverse,go,8,11.131424,11.143152,11.152615
+P856,series 127 0 64,ns/pass,reverse,paslang,8,4.408184,4.415205,4.429324
+P856,series 127 0 64,ns/pass,reverse,rust,8,10.951586,10.981568,10.996203
+P856,series 127 1 0,ns/pass,forward,before,8,10.826750,10.842696,10.848613
+P856,series 127 1 0,ns/pass,forward,go,8,11.126294,11.141497,11.168307
+P856,series 127 1 0,ns/pass,forward,paslang,8,4.429138,5.245832,8.682392
+P856,series 127 1 0,ns/pass,forward,rust,8,10.859680,10.869313,10.889824
+P856,series 127 1 0,ns/pass,reverse,before,8,10.789571,10.804920,10.818072
+P856,series 127 1 0,ns/pass,reverse,go,8,11.123022,11.133186,11.135821
+P856,series 127 1 0,ns/pass,reverse,paslang,8,4.427615,4.759207,5.584687
+P856,series 127 1 0,ns/pass,reverse,rust,8,10.869519,10.895645,10.921860
+P856,series 127 1 1,ns/pass,forward,before,8,10.410742,10.464752,10.580277
+P856,series 127 1 1,ns/pass,forward,go,8,11.084196,11.094003,11.107881
+P856,series 127 1 1,ns/pass,forward,paslang,8,4.288952,4.683797,8.075755
+P856,series 127 1 1,ns/pass,forward,rust,8,9.993917,10.115647,10.166316
+P856,series 127 1 1,ns/pass,reverse,before,8,10.388956,10.395945,10.420599
+P856,series 127 1 1,ns/pass,reverse,go,8,11.068654,11.076404,11.093191
+P856,series 127 1 1,ns/pass,reverse,paslang,8,4.280248,4.285894,4.313165
+P856,series 127 1 1,ns/pass,reverse,rust,8,9.863059,9.935196,10.144963
+P856,series 127 15 31,ns/pass,forward,before,8,11.892835,11.963580,12.003895
+P856,series 127 15 31,ns/pass,forward,go,8,11.242962,11.254704,11.274732
+P856,series 127 15 31,ns/pass,forward,paslang,8,4.629838,4.663851,4.681705
+P856,series 127 15 31,ns/pass,forward,rust,8,10.427839,10.444000,10.466688
+P856,series 127 15 31,ns/pass,reverse,before,8,11.889726,12.022471,12.074405
+P856,series 127 15 31,ns/pass,reverse,go,8,11.231665,11.242122,11.263788
+P856,series 127 15 31,ns/pass,reverse,paslang,8,4.617986,4.630773,4.671431
+P856,series 127 15 31,ns/pass,reverse,rust,8,10.402751,10.431574,10.473889
+P856,series 127 31 15,ns/pass,forward,before,8,11.439025,11.447908,11.496187
+P856,series 127 31 15,ns/pass,forward,go,8,11.271127,11.282376,11.286258
+P856,series 127 31 15,ns/pass,forward,paslang,8,4.758894,4.768590,4.803488
+P856,series 127 31 15,ns/pass,forward,rust,8,10.422591,10.439960,10.450039
+P856,series 127 31 15,ns/pass,reverse,before,8,11.371381,11.417130,11.471733
+P856,series 127 31 15,ns/pass,reverse,go,8,11.253416,11.263814,11.310776
+P856,series 127 31 15,ns/pass,reverse,paslang,8,4.757945,4.763880,4.769773
+P856,series 127 31 15,ns/pass,reverse,rust,8,10.314475,10.373985,10.444887
+P856,series 127 64 0,ns/pass,forward,before,8,10.936920,10.978891,10.993252
+P856,series 127 64 0,ns/pass,forward,go,8,11.159999,11.169183,11.172719
+P856,series 127 64 0,ns/pass,forward,paslang,8,4.342025,4.347921,4.474262
+P856,series 127 64 0,ns/pass,forward,rust,8,10.941503,10.945069,10.982144
+P856,series 127 64 0,ns/pass,reverse,before,8,10.892544,10.943559,10.963859
+P856,series 127 64 0,ns/pass,reverse,go,8,11.124913,11.142075,11.150178
+P856,series 127 64 0,ns/pass,reverse,paslang,8,4.334508,4.573484,4.938234
+P856,series 127 64 0,ns/pass,reverse,rust,8,10.926624,10.944207,10.961593
+P856,series 128 0 0,ns/pass,forward,before,8,10.875000,10.895382,10.909389
+P856,series 128 0 0,ns/pass,forward,go,8,11.024624,11.025856,11.036958
+P856,series 128 0 0,ns/pass,forward,paslang,8,4.278491,4.284739,5.112368
+P856,series 128 0 0,ns/pass,forward,rust,8,11.006683,11.022056,11.032216
+P856,series 128 0 0,ns/pass,reverse,before,8,10.871409,10.881741,10.887370
+P856,series 128 0 0,ns/pass,reverse,go,8,11.004442,11.008520,11.011626
+P856,series 128 0 0,ns/pass,reverse,paslang,8,4.265821,4.272495,4.477863
+P856,series 128 0 0,ns/pass,reverse,rust,8,11.008197,11.019067,11.030369
+P856,series 128 0 1,ns/pass,forward,before,8,11.081145,11.166469,11.272739
+P856,series 128 0 1,ns/pass,forward,go,8,11.094315,11.100426,11.102853
+P856,series 128 0 1,ns/pass,forward,paslang,8,4.755943,4.765806,5.396365
+P856,series 128 0 1,ns/pass,forward,rust,8,10.114303,10.135580,10.147242
+P856,series 128 0 1,ns/pass,reverse,before,8,11.067103,11.149552,11.377845
+P856,series 128 0 1,ns/pass,reverse,go,8,11.071823,11.084796,11.096324
+P856,series 128 0 1,ns/pass,reverse,paslang,8,4.747429,4.772644,4.953927
+P856,series 128 0 1,ns/pass,reverse,rust,8,10.110842,10.121418,10.143009
+P856,series 128 0 64,ns/pass,forward,before,8,10.884794,10.890256,10.910154
+P856,series 128 0 64,ns/pass,forward,go,8,11.021122,11.026076,11.038534
+P856,series 128 0 64,ns/pass,forward,paslang,8,4.267781,4.270144,4.273423
+P856,series 128 0 64,ns/pass,forward,rust,8,10.992549,11.012811,11.017343
+P856,series 128 0 64,ns/pass,reverse,before,8,10.844518,10.864064,10.884317
+P856,series 128 0 64,ns/pass,reverse,go,8,11.007260,11.008329,11.014301
+P856,series 128 0 64,ns/pass,reverse,paslang,8,4.266453,4.269156,4.284743
+P856,series 128 0 64,ns/pass,reverse,rust,8,10.993196,11.003022,11.022536
+P856,series 128 1 0,ns/pass,forward,before,8,10.866966,10.872503,10.893534
+P856,series 128 1 0,ns/pass,forward,go,8,11.126101,11.130825,11.140936
+P856,series 128 1 0,ns/pass,forward,paslang,8,4.298275,4.310613,4.326266
+P856,series 128 1 0,ns/pass,forward,rust,8,10.413019,10.510534,10.546907
+P856,series 128 1 0,ns/pass,reverse,before,8,10.863552,10.873782,10.894708
+P856,series 128 1 0,ns/pass,reverse,go,8,11.112803,11.120035,11.138971
+P856,series 128 1 0,ns/pass,reverse,paslang,8,4.316228,5.053750,5.889089
+P856,series 128 1 0,ns/pass,reverse,rust,8,10.508653,10.521712,10.547421
+P856,series 128 1 1,ns/pass,forward,before,8,11.317109,11.417123,11.516343
+P856,series 128 1 1,ns/pass,forward,go,8,11.224410,11.229551,11.234649
+P856,series 128 1 1,ns/pass,forward,paslang,8,4.789882,4.804326,4.813314
+P856,series 128 1 1,ns/pass,forward,rust,8,10.424325,10.451248,10.466223
+P856,series 128 1 1,ns/pass,reverse,before,8,11.430331,11.473040,11.512429
+P856,series 128 1 1,ns/pass,reverse,go,8,11.193835,11.204566,11.211102
+P856,series 128 1 1,ns/pass,reverse,paslang,8,4.800439,4.812857,4.821752
+P856,series 128 1 1,ns/pass,reverse,rust,8,10.418773,10.445445,10.476309
+P856,series 128 15 31,ns/pass,forward,before,8,11.912395,11.963146,11.996687
+P856,series 128 15 31,ns/pass,forward,go,8,11.249316,11.261433,11.284522
+P856,series 128 15 31,ns/pass,forward,paslang,8,4.634451,4.643423,4.649446
+P856,series 128 15 31,ns/pass,forward,rust,8,10.429208,10.472062,10.478728
+P856,series 128 15 31,ns/pass,reverse,before,8,11.909740,11.957639,12.048572
+P856,series 128 15 31,ns/pass,reverse,go,8,11.229564,11.247272,11.259588
+P856,series 128 15 31,ns/pass,reverse,paslang,8,4.654692,4.671329,6.147914
+P856,series 128 15 31,ns/pass,reverse,rust,8,10.416899,10.446819,10.486847
+P856,series 128 31 15,ns/pass,forward,before,8,11.450706,11.516922,11.614254
+P856,series 128 31 15,ns/pass,forward,go,8,11.258009,11.274456,11.288802
+P856,series 128 31 15,ns/pass,forward,paslang,8,4.753710,4.768257,4.785794
+P856,series 128 31 15,ns/pass,forward,rust,8,10.437054,10.468929,10.483761
+P856,series 128 31 15,ns/pass,reverse,before,8,11.406661,11.433213,11.483387
+P856,series 128 31 15,ns/pass,reverse,go,8,11.268053,11.279316,11.286330
+P856,series 128 31 15,ns/pass,reverse,paslang,8,4.766514,4.777074,4.991791
+P856,series 128 31 15,ns/pass,reverse,rust,8,10.437482,10.447883,10.462013
+P856,series 128 64 0,ns/pass,forward,before,8,10.902299,10.917723,10.928277
+P856,series 128 64 0,ns/pass,forward,go,8,11.015769,11.017622,11.031708
+P856,series 128 64 0,ns/pass,forward,paslang,8,4.259359,4.272375,4.283423
+P856,series 128 64 0,ns/pass,forward,rust,8,11.012547,11.025290,11.047138
+P856,series 128 64 0,ns/pass,reverse,before,8,10.911644,10.944995,10.957769
+P856,series 128 64 0,ns/pass,reverse,go,8,10.996744,11.001944,11.004805
+P856,series 128 64 0,ns/pass,reverse,paslang,8,4.259081,4.263606,4.274840
+P856,series 128 64 0,ns/pass,reverse,rust,8,11.000430,11.003584,11.012812
+P856,series 129 0 0,ns/pass,forward,before,8,10.914747,10.926530,10.945758
+P856,series 129 0 0,ns/pass,forward,go,8,12.325043,12.336039,12.368462
+P856,series 129 0 0,ns/pass,forward,paslang,8,4.755649,4.763617,4.913528
+P856,series 129 0 0,ns/pass,forward,rust,8,12.172784,12.238405,12.399954
+P856,series 129 0 0,ns/pass,reverse,before,8,10.889425,10.906079,10.910568
+P856,series 129 0 0,ns/pass,reverse,go,8,12.305036,12.313414,12.322982
+P856,series 129 0 0,ns/pass,reverse,paslang,8,4.747901,4.759159,4.770839
+P856,series 129 0 0,ns/pass,reverse,rust,8,12.174838,12.183950,12.215992
+P856,series 129 0 1,ns/pass,forward,before,8,11.335082,11.339412,11.652190
+P856,series 129 0 1,ns/pass,forward,go,8,13.970697,13.980467,13.996346
+P856,series 129 0 1,ns/pass,forward,paslang,8,4.829424,4.845401,4.948083
+P856,series 129 0 1,ns/pass,forward,rust,8,14.005006,14.013288,14.109483
+P856,series 129 0 1,ns/pass,reverse,before,8,11.315477,11.342908,11.406471
+P856,series 129 0 1,ns/pass,reverse,go,8,13.966499,13.981479,14.001473
+P856,series 129 0 1,ns/pass,reverse,paslang,8,5.112216,6.638081,8.527741
+P856,series 129 0 1,ns/pass,reverse,rust,8,13.986515,14.002056,14.014675
+P856,series 129 0 64,ns/pass,forward,before,8,10.988272,11.030696,11.101382
+P856,series 129 0 64,ns/pass,forward,go,8,12.339381,12.347722,12.361324
+P856,series 129 0 64,ns/pass,forward,paslang,8,4.710459,4.723052,4.876934
+P856,series 129 0 64,ns/pass,forward,rust,8,12.177274,12.236946,12.374614
+P856,series 129 0 64,ns/pass,reverse,before,8,10.962645,10.978011,11.021613
+P856,series 129 0 64,ns/pass,reverse,go,8,12.320472,12.340851,12.360838
+P856,series 129 0 64,ns/pass,reverse,paslang,8,4.712060,4.734916,8.032889
+P856,series 129 0 64,ns/pass,reverse,rust,8,12.145634,12.159088,12.179122
+P856,series 129 1 0,ns/pass,forward,before,8,11.029479,11.047153,11.064022
+P856,series 129 1 0,ns/pass,forward,go,8,12.382050,12.389112,12.409080
+P856,series 129 1 0,ns/pass,forward,paslang,8,4.804797,4.828220,5.099402
+P856,series 129 1 0,ns/pass,forward,rust,8,12.039525,12.053198,12.081640
+P856,series 129 1 0,ns/pass,reverse,before,8,11.026487,11.028328,11.039517
+P856,series 129 1 0,ns/pass,reverse,go,8,12.345551,12.349526,12.369935
+P856,series 129 1 0,ns/pass,reverse,paslang,8,4.812230,4.817916,4.931830
+P856,series 129 1 0,ns/pass,reverse,rust,8,12.074037,12.123333,12.333322
+P856,series 129 1 1,ns/pass,forward,before,8,11.327729,11.337276,11.354151
+P856,series 129 1 1,ns/pass,forward,go,8,14.157315,14.177810,14.190074
+P856,series 129 1 1,ns/pass,forward,paslang,8,4.801919,4.812580,5.446907
+P856,series 129 1 1,ns/pass,forward,rust,8,14.230733,14.245093,14.268893
+P856,series 129 1 1,ns/pass,reverse,before,8,11.342314,11.422493,12.414999
+P856,series 129 1 1,ns/pass,reverse,go,8,14.145193,14.157350,14.170149
+P856,series 129 1 1,ns/pass,reverse,paslang,8,4.800964,4.989995,7.314306
+P856,series 129 1 1,ns/pass,reverse,rust,8,14.206501,14.221972,14.237787
+P856,series 129 15 31,ns/pass,forward,before,8,10.940592,10.965693,10.996333
+P856,series 129 15 31,ns/pass,forward,go,8,12.668313,12.681024,12.692899
+P856,series 129 15 31,ns/pass,forward,paslang,8,4.553583,4.567982,4.575374
+P856,series 129 15 31,ns/pass,forward,rust,8,10.534042,10.571703,10.637318
+P856,series 129 15 31,ns/pass,reverse,before,8,10.962955,10.973619,10.981609
+P856,series 129 15 31,ns/pass,reverse,go,8,12.650258,12.656276,12.661479
+P856,series 129 15 31,ns/pass,reverse,paslang,8,4.544826,4.555765,4.584562
+P856,series 129 15 31,ns/pass,reverse,rust,8,10.512638,10.542293,10.559531
+P856,series 129 31 15,ns/pass,forward,before,8,10.998748,11.017121,11.031328
+P856,series 129 31 15,ns/pass,forward,go,8,13.006883,13.020977,13.033568
+P856,series 129 31 15,ns/pass,forward,paslang,8,4.562206,4.575868,4.742834
+P856,series 129 31 15,ns/pass,forward,rust,8,11.795022,11.817579,11.831005
+P856,series 129 31 15,ns/pass,reverse,before,8,10.996067,11.012573,11.034477
+P856,series 129 31 15,ns/pass,reverse,go,8,13.010830,13.017120,13.023431
+P856,series 129 31 15,ns/pass,reverse,paslang,8,4.552961,4.558116,5.264320
+P856,series 129 31 15,ns/pass,reverse,rust,8,11.791573,11.805959,11.817883
+P856,series 129 64 0,ns/pass,forward,before,8,10.859919,10.902558,10.916357
+P856,series 129 64 0,ns/pass,forward,go,8,12.332406,12.339916,12.346978
+P856,series 129 64 0,ns/pass,forward,paslang,8,4.681821,4.703883,4.832145
+P856,series 129 64 0,ns/pass,forward,rust,8,12.162134,12.180830,12.187624
+P856,series 129 64 0,ns/pass,reverse,before,8,10.852192,10.919454,10.965153
+P856,series 129 64 0,ns/pass,reverse,go,8,12.330538,12.336122,12.345031
+P856,series 129 64 0,ns/pass,reverse,paslang,8,4.676819,4.899304,5.657594
+P856,series 129 64 0,ns/pass,reverse,rust,8,12.143709,12.160456,12.173458
+P856,series 159 0 0,ns/pass,forward,before,8,10.899552,10.917790,10.944929
+P856,series 159 0 0,ns/pass,forward,go,8,12.332046,12.359695,12.369064
+P856,series 159 0 0,ns/pass,forward,paslang,8,4.762637,4.766102,4.906132
+P856,series 159 0 0,ns/pass,forward,rust,8,12.166899,12.186157,12.246898
+P856,series 159 0 0,ns/pass,reverse,before,8,10.869533,10.935381,10.950323
+P856,series 159 0 0,ns/pass,reverse,go,8,12.319580,12.325302,12.329744
+P856,series 159 0 0,ns/pass,reverse,paslang,8,4.756923,4.761558,4.766130
+P856,series 159 0 0,ns/pass,reverse,rust,8,12.165149,12.174837,12.218086
+P856,series 159 0 1,ns/pass,forward,before,8,11.159238,11.182644,11.248267
+P856,series 159 0 1,ns/pass,forward,go,8,12.586231,12.610083,12.618833
+P856,series 159 0 1,ns/pass,forward,paslang,8,4.584504,4.591280,4.655800
+P856,series 159 0 1,ns/pass,forward,rust,8,10.578434,10.612965,10.638229
+P856,series 159 0 1,ns/pass,reverse,before,8,11.185713,11.195958,11.207909
+P856,series 159 0 1,ns/pass,reverse,go,8,12.597974,12.609045,12.618200
+P856,series 159 0 1,ns/pass,reverse,paslang,8,4.576481,4.587046,5.599979
+P856,series 159 0 1,ns/pass,reverse,rust,8,10.615966,10.627210,10.685037
+P856,series 159 0 64,ns/pass,forward,before,8,10.933483,10.987500,11.028525
+P856,series 159 0 64,ns/pass,forward,go,8,12.343936,12.350693,12.358800
+P856,series 159 0 64,ns/pass,forward,paslang,8,4.713431,4.724453,4.731843
+P856,series 159 0 64,ns/pass,forward,rust,8,12.122548,12.139450,12.184964
+P856,series 159 0 64,ns/pass,reverse,before,8,10.941814,10.989088,11.041405
+P856,series 159 0 64,ns/pass,reverse,go,8,12.329579,12.353588,12.365884
+P856,series 159 0 64,ns/pass,reverse,paslang,8,4.706816,4.710149,4.734510
+P856,series 159 0 64,ns/pass,reverse,rust,8,12.102927,12.124421,12.152809
+P856,series 159 1 0,ns/pass,forward,before,8,10.743233,10.799183,10.912017
+P856,series 159 1 0,ns/pass,forward,go,8,12.360353,12.367959,12.398002
+P856,series 159 1 0,ns/pass,forward,paslang,8,4.745333,5.502275,7.486564
+P856,series 159 1 0,ns/pass,forward,rust,8,12.193059,12.201316,12.216079
+P856,series 159 1 0,ns/pass,reverse,before,8,10.769622,10.834179,10.893702
+P856,series 159 1 0,ns/pass,reverse,go,8,12.336253,12.356168,12.367564
+P856,series 159 1 0,ns/pass,reverse,paslang,8,4.764647,4.914268,5.670491
+P856,series 159 1 0,ns/pass,reverse,rust,8,12.209555,12.217540,12.248562
+P856,series 159 1 1,ns/pass,forward,before,8,11.228559,11.281184,11.294756
+P856,series 159 1 1,ns/pass,forward,go,8,12.631896,12.643162,12.655226
+P856,series 159 1 1,ns/pass,forward,paslang,8,4.562705,4.567256,4.572772
+P856,series 159 1 1,ns/pass,forward,rust,8,10.587412,10.615597,10.645762
+P856,series 159 1 1,ns/pass,reverse,before,8,11.208006,11.253857,11.328703
+P856,series 159 1 1,ns/pass,reverse,go,8,12.612349,12.616945,12.635686
+P856,series 159 1 1,ns/pass,reverse,paslang,8,4.571301,4.580952,6.082321
+P856,series 159 1 1,ns/pass,reverse,rust,8,10.562904,10.582200,10.626186
+P856,series 159 15 31,ns/pass,forward,before,8,11.219032,11.255392,11.274210
+P856,series 159 15 31,ns/pass,forward,go,8,13.723593,13.736251,13.791569
+P856,series 159 15 31,ns/pass,forward,paslang,8,4.694374,4.703067,5.364012
+P856,series 159 15 31,ns/pass,forward,rust,8,12.567955,12.637988,12.667769
+P856,series 159 15 31,ns/pass,reverse,before,8,11.219188,11.245183,11.285047
+P856,series 159 15 31,ns/pass,reverse,go,8,13.723818,13.735804,13.754519
+P856,series 159 15 31,ns/pass,reverse,paslang,8,4.695895,4.737009,6.278320
+P856,series 159 15 31,ns/pass,reverse,rust,8,12.564433,12.585250,12.631232
+P856,series 159 31 15,ns/pass,forward,before,8,11.483672,11.488016,11.515971
+P856,series 159 31 15,ns/pass,forward,go,8,14.231429,14.233510,14.240561
+P856,series 159 31 15,ns/pass,forward,paslang,8,4.836253,4.848033,4.854896
+P856,series 159 31 15,ns/pass,forward,rust,8,12.581913,12.611276,12.625533
+P856,series 159 31 15,ns/pass,reverse,before,8,11.510045,11.542754,11.579466
+P856,series 159 31 15,ns/pass,reverse,go,8,14.181915,14.217546,14.240883
+P856,series 159 31 15,ns/pass,reverse,paslang,8,4.844610,4.864418,7.504927
+P856,series 159 31 15,ns/pass,reverse,rust,8,12.546360,12.559157,12.587841
+P856,series 159 64 0,ns/pass,forward,before,8,10.845509,10.879389,10.910331
+P856,series 159 64 0,ns/pass,forward,go,8,12.334227,12.348762,12.357822
+P856,series 159 64 0,ns/pass,forward,paslang,8,4.680360,4.696578,5.161104
+P856,series 159 64 0,ns/pass,forward,rust,8,12.149936,12.178985,12.194714
+P856,series 159 64 0,ns/pass,reverse,before,8,10.842122,10.866343,10.896556
+P856,series 159 64 0,ns/pass,reverse,go,8,12.318841,12.328706,12.353738
+P856,series 159 64 0,ns/pass,reverse,paslang,8,4.677750,4.683813,4.692151
+P856,series 159 64 0,ns/pass,reverse,rust,8,12.152596,12.156927,12.167506
+P856,series 160 0 0,ns/pass,forward,before,8,10.623344,10.630861,10.633489
+P856,series 160 0 0,ns/pass,forward,go,8,11.104019,11.110798,11.130439
+P856,series 160 0 0,ns/pass,forward,paslang,8,4.552723,4.582162,4.697774
+P856,series 160 0 0,ns/pass,forward,rust,8,10.773309,10.789298,10.801210
+P856,series 160 0 0,ns/pass,reverse,before,8,10.599822,10.612208,10.638391
+P856,series 160 0 0,ns/pass,reverse,go,8,11.076525,11.099225,11.113461
+P856,series 160 0 0,ns/pass,reverse,paslang,8,4.546142,4.547688,4.647779
+P856,series 160 0 0,ns/pass,reverse,rust,8,10.747742,10.779352,10.797367
+P856,series 160 0 1,ns/pass,forward,before,8,10.730889,10.745810,10.801079
+P856,series 160 0 1,ns/pass,forward,go,8,13.778287,13.782724,13.788189
+P856,series 160 0 1,ns/pass,forward,paslang,8,4.860288,4.884079,7.855068
+P856,series 160 0 1,ns/pass,forward,rust,8,13.230450,13.250659,13.263754
+P856,series 160 0 1,ns/pass,reverse,before,8,10.721201,10.731849,10.736955
+P856,series 160 0 1,ns/pass,reverse,go,8,13.760439,13.787279,13.807331
+P856,series 160 0 1,ns/pass,reverse,paslang,8,4.840899,4.864699,4.873230
+P856,series 160 0 1,ns/pass,reverse,rust,8,13.236958,13.241747,13.247801
+P856,series 160 0 64,ns/pass,forward,before,8,10.775200,10.781111,10.784011
+P856,series 160 0 64,ns/pass,forward,go,8,11.122354,11.145417,11.157171
+P856,series 160 0 64,ns/pass,forward,paslang,8,4.548743,4.553114,4.581035
+P856,series 160 0 64,ns/pass,forward,rust,8,10.707953,10.749019,10.785061
+P856,series 160 0 64,ns/pass,reverse,before,8,10.692976,10.772309,10.786631
+P856,series 160 0 64,ns/pass,reverse,go,8,11.121875,11.134793,11.151831
+P856,series 160 0 64,ns/pass,reverse,paslang,8,4.545251,4.546652,4.556538
+P856,series 160 0 64,ns/pass,reverse,rust,8,10.730089,10.742673,10.772087
+P856,series 160 1 0,ns/pass,forward,before,8,11.140004,11.148091,11.195876
+P856,series 160 1 0,ns/pass,forward,go,8,11.208210,11.217812,11.220692
+P856,series 160 1 0,ns/pass,forward,paslang,8,4.557322,4.564515,5.330220
+P856,series 160 1 0,ns/pass,forward,rust,8,10.457692,10.503582,10.600233
+P856,series 160 1 0,ns/pass,reverse,before,8,11.178749,11.256608,12.124965
+P856,series 160 1 0,ns/pass,reverse,go,8,11.198183,11.209610,11.219018
+P856,series 160 1 0,ns/pass,reverse,paslang,8,4.560803,4.563313,4.565283
+P856,series 160 1 0,ns/pass,reverse,rust,8,10.497503,10.527859,10.627586
+P856,series 160 1 1,ns/pass,forward,before,8,10.754787,10.759476,10.778476
+P856,series 160 1 1,ns/pass,forward,go,8,14.166195,14.182393,14.200134
+P856,series 160 1 1,ns/pass,forward,paslang,8,4.775337,4.787593,4.835189
+P856,series 160 1 1,ns/pass,forward,rust,8,12.587414,12.604566,12.615174
+P856,series 160 1 1,ns/pass,reverse,before,8,10.765864,10.777645,10.806246
+P856,series 160 1 1,ns/pass,reverse,go,8,14.130000,14.152009,14.156174
+P856,series 160 1 1,ns/pass,reverse,paslang,8,4.778764,4.872948,7.205149
+P856,series 160 1 1,ns/pass,reverse,rust,8,12.596002,12.601787,12.816749
+P856,series 160 15 31,ns/pass,forward,before,8,6.961861,7.330557,7.453285
+P856,series 160 15 31,ns/pass,forward,go,8,13.735969,13.742359,13.753932
+P856,series 160 15 31,ns/pass,forward,paslang,8,4.688176,4.696982,4.969791
+P856,series 160 15 31,ns/pass,forward,rust,8,12.586834,12.622838,12.668713
+P856,series 160 15 31,ns/pass,reverse,before,8,6.806143,6.838838,7.272150
+P856,series 160 15 31,ns/pass,reverse,go,8,13.704277,13.712505,13.725839
+P856,series 160 15 31,ns/pass,reverse,paslang,8,4.697739,4.710459,4.827250
+P856,series 160 15 31,ns/pass,reverse,rust,8,12.566064,12.585364,12.638428
+P856,series 160 31 15,ns/pass,forward,before,8,11.160156,11.182201,11.190810
+P856,series 160 31 15,ns/pass,forward,go,8,14.177660,14.226944,14.263876
+P856,series 160 31 15,ns/pass,forward,paslang,8,4.838551,4.852687,4.860104
+P856,series 160 31 15,ns/pass,forward,rust,8,12.577815,12.638365,12.730472
+P856,series 160 31 15,ns/pass,reverse,before,8,11.152288,11.162827,11.180479
+P856,series 160 31 15,ns/pass,reverse,go,8,14.166631,14.174836,14.203060
+P856,series 160 31 15,ns/pass,reverse,paslang,8,4.840649,4.843871,4.853997
+P856,series 160 31 15,ns/pass,reverse,rust,8,12.566392,12.600666,12.653943
+P856,series 160 64 0,ns/pass,forward,before,8,11.379157,11.383644,11.392563
+P856,series 160 64 0,ns/pass,forward,go,8,11.102281,11.107779,11.111073
+P856,series 160 64 0,ns/pass,forward,paslang,8,4.546583,4.549809,4.559309
+P856,series 160 64 0,ns/pass,forward,rust,8,10.855885,10.868894,10.895428
+P856,series 160 64 0,ns/pass,reverse,before,8,11.379964,11.389482,11.398606
+P856,series 160 64 0,ns/pass,reverse,go,8,11.106308,11.122046,11.125729
+P856,series 160 64 0,ns/pass,reverse,paslang,8,4.541569,4.546986,4.568084
+P856,series 160 64 0,ns/pass,reverse,rust,8,10.847620,10.864554,10.886890
+P856,series 161 0 0,ns/pass,forward,before,8,10.767595,10.774282,10.793113
+P856,series 161 0 0,ns/pass,forward,go,8,12.331066,12.339735,12.356988
+P856,series 161 0 0,ns/pass,forward,paslang,8,4.776181,4.781709,5.893873
+P856,series 161 0 0,ns/pass,forward,rust,8,12.989788,12.995966,13.002487
+P856,series 161 0 0,ns/pass,reverse,before,8,10.760133,10.766062,10.782825
+P856,series 161 0 0,ns/pass,reverse,go,8,12.324999,12.333418,12.336112
+P856,series 161 0 0,ns/pass,reverse,paslang,8,4.773345,4.780440,4.782114
+P856,series 161 0 0,ns/pass,reverse,rust,8,12.999512,13.014721,13.024112
+P856,series 161 0 1,ns/pass,forward,before,8,10.718685,10.725577,10.735727
+P856,series 161 0 1,ns/pass,forward,go,8,13.974552,13.992641,14.000602
+P856,series 161 0 1,ns/pass,forward,paslang,8,4.850241,4.863950,4.873480
+P856,series 161 0 1,ns/pass,forward,rust,8,12.677175,12.690002,12.703631
+P856,series 161 0 1,ns/pass,reverse,before,8,10.710889,10.722903,10.738989
+P856,series 161 0 1,ns/pass,reverse,go,8,13.972656,13.982514,13.996796
+P856,series 161 0 1,ns/pass,reverse,paslang,8,4.855813,4.884154,5.561588
+P856,series 161 0 1,ns/pass,reverse,rust,8,12.672750,12.680433,12.703875
+P856,series 161 0 64,ns/pass,forward,before,8,10.808351,10.837703,10.865437
+P856,series 161 0 64,ns/pass,forward,go,8,12.328043,12.348847,12.370509
+P856,series 161 0 64,ns/pass,forward,paslang,8,4.758460,4.759249,4.779729
+P856,series 161 0 64,ns/pass,forward,rust,8,12.970934,12.988633,13.006178
+P856,series 161 0 64,ns/pass,reverse,before,8,10.842236,10.848485,10.860573
+P856,series 161 0 64,ns/pass,reverse,go,8,12.323799,12.337251,12.354620
+P856,series 161 0 64,ns/pass,reverse,paslang,8,4.764366,5.459618,6.916764
+P856,series 161 0 64,ns/pass,reverse,rust,8,12.966779,12.986449,13.003653
+P856,series 161 1 0,ns/pass,forward,before,8,10.699525,10.731032,10.768610
+P856,series 161 1 0,ns/pass,forward,go,8,12.357703,12.363801,12.373198
+P856,series 161 1 0,ns/pass,forward,paslang,8,4.833172,4.857117,6.282406
+P856,series 161 1 0,ns/pass,forward,rust,8,12.847517,12.863798,12.900826
+P856,series 161 1 0,ns/pass,reverse,before,8,10.689507,10.705336,10.961009
+P856,series 161 1 0,ns/pass,reverse,go,8,12.344452,12.356115,12.359694
+P856,series 161 1 0,ns/pass,reverse,paslang,8,4.852678,4.859077,7.927962
+P856,series 161 1 0,ns/pass,reverse,rust,8,12.881182,12.931307,12.941409
+P856,series 161 1 1,ns/pass,forward,before,8,10.770577,10.773201,10.804106
+P856,series 161 1 1,ns/pass,forward,go,8,14.145368,14.161355,14.196893
+P856,series 161 1 1,ns/pass,forward,paslang,8,4.778585,4.782825,5.557234
+P856,series 161 1 1,ns/pass,forward,rust,8,12.609640,12.659298,12.682974
+P856,series 161 1 1,ns/pass,reverse,before,8,10.768181,10.780515,10.790858
+P856,series 161 1 1,ns/pass,reverse,go,8,14.126987,14.142081,14.154717
+P856,series 161 1 1,ns/pass,reverse,paslang,8,4.773123,4.896142,5.611450
+P856,series 161 1 1,ns/pass,reverse,rust,8,12.616721,12.725409,12.920055
+P856,series 161 15 31,ns/pass,forward,before,8,10.143098,10.173542,10.237396
+P856,series 161 15 31,ns/pass,forward,go,8,12.651788,12.659866,12.662584
+P856,series 161 15 31,ns/pass,forward,paslang,8,4.555982,4.585110,4.660280
+P856,series 161 15 31,ns/pass,forward,rust,8,10.505973,10.510405,10.519994
+P856,series 161 15 31,ns/pass,reverse,before,8,10.191708,10.251193,10.266568
+P856,series 161 15 31,ns/pass,reverse,go,8,12.634999,12.639305,12.667558
+P856,series 161 15 31,ns/pass,reverse,paslang,8,4.555984,4.558598,4.576377
+P856,series 161 15 31,ns/pass,reverse,rust,8,10.532047,10.578752,10.887856
+P856,series 161 31 15,ns/pass,forward,before,8,11.105438,11.188585,11.207593
+P856,series 161 31 15,ns/pass,forward,go,8,13.026053,13.038539,13.049669
+P856,series 161 31 15,ns/pass,forward,paslang,8,4.736613,4.749955,5.568085
+P856,series 161 31 15,ns/pass,forward,rust,8,11.515995,11.522078,11.552452
+P856,series 161 31 15,ns/pass,reverse,before,8,11.193901,11.213925,11.219050
+P856,series 161 31 15,ns/pass,reverse,go,8,12.985819,13.035054,13.059723
+P856,series 161 31 15,ns/pass,reverse,paslang,8,4.745900,4.749718,4.759844
+P856,series 161 31 15,ns/pass,reverse,rust,8,11.497931,11.501665,11.542184
+P856,series 161 64 0,ns/pass,forward,before,8,11.016964,11.182019,11.342769
+P856,series 161 64 0,ns/pass,forward,go,8,12.329752,12.338901,12.349498
+P856,series 161 64 0,ns/pass,forward,paslang,8,4.758894,4.821440,5.401006
+P856,series 161 64 0,ns/pass,forward,rust,8,13.006287,13.015937,13.035437
+P856,series 161 64 0,ns/pass,reverse,before,8,11.161191,11.199472,11.215948
+P856,series 161 64 0,ns/pass,reverse,go,8,12.317488,12.333174,12.342018
+P856,series 161 64 0,ns/pass,reverse,paslang,8,4.756965,4.803492,4.925909
+P856,series 161 64 0,ns/pass,reverse,rust,8,12.993587,13.010373,13.015342
+P856,series 255 0 0,ns/pass,forward,before,8,10.977669,10.994418,11.003278
+P856,series 255 0 0,ns/pass,forward,go,8,12.010442,12.024302,12.027470
+P856,series 255 0 0,ns/pass,forward,paslang,8,5.434697,5.438245,5.837091
+P856,series 255 0 0,ns/pass,forward,rust,8,12.969897,12.985499,12.994588
+P856,series 255 0 0,ns/pass,reverse,before,8,10.983568,10.999202,11.005840
+P856,series 255 0 0,ns/pass,reverse,go,8,12.027437,12.036901,12.041709
+P856,series 255 0 0,ns/pass,reverse,paslang,8,5.439933,5.443099,5.457179
+P856,series 255 0 0,ns/pass,reverse,rust,8,12.952371,12.971705,12.997390
+P856,series 255 0 1,ns/pass,forward,before,8,10.727273,10.797700,10.817833
+P856,series 255 0 1,ns/pass,forward,go,8,12.606108,12.641102,12.651317
+P856,series 255 0 1,ns/pass,forward,paslang,8,5.441905,5.665600,5.936978
+P856,series 255 0 1,ns/pass,forward,rust,8,10.606633,10.624071,10.632516
+P856,series 255 0 1,ns/pass,reverse,before,8,10.697871,10.788579,10.811339
+P856,series 255 0 1,ns/pass,reverse,go,8,12.609948,12.621981,12.628327
+P856,series 255 0 1,ns/pass,reverse,paslang,8,5.443128,5.704521,6.825267
+P856,series 255 0 1,ns/pass,reverse,rust,8,10.603479,10.613653,10.616671
+P856,series 255 0 64,ns/pass,forward,before,8,10.989782,10.991433,11.000530
+P856,series 255 0 64,ns/pass,forward,go,8,12.054574,12.057953,12.074940
+P856,series 255 0 64,ns/pass,forward,paslang,8,5.444267,5.449155,5.453795
+P856,series 255 0 64,ns/pass,forward,rust,8,12.944860,12.970955,12.980755
+P856,series 255 0 64,ns/pass,reverse,before,8,10.971718,10.993070,11.022651
+P856,series 255 0 64,ns/pass,reverse,go,8,12.027454,12.054276,12.067869
+P856,series 255 0 64,ns/pass,reverse,paslang,8,5.442628,5.447386,5.728170
+P856,series 255 0 64,ns/pass,reverse,rust,8,12.959176,12.970608,12.981961
+P856,series 255 1 0,ns/pass,forward,before,8,11.412648,11.443026,11.490348
+P856,series 255 1 0,ns/pass,forward,go,8,12.047998,12.054943,12.064466
+P856,series 255 1 0,ns/pass,forward,paslang,8,5.564022,5.569926,5.573144
+P856,series 255 1 0,ns/pass,forward,rust,8,12.982874,12.993320,13.030719
+P856,series 255 1 0,ns/pass,reverse,before,8,11.418305,11.467846,11.523630
+P856,series 255 1 0,ns/pass,reverse,go,8,12.053328,12.069898,12.077646
+P856,series 255 1 0,ns/pass,reverse,paslang,8,5.559000,5.563918,5.570770
+P856,series 255 1 0,ns/pass,reverse,rust,8,12.982443,13.004068,13.012096
+P856,series 255 1 1,ns/pass,forward,before,8,10.654835,10.671417,10.677316
+P856,series 255 1 1,ns/pass,forward,go,8,12.635335,12.643143,12.661001
+P856,series 255 1 1,ns/pass,forward,paslang,8,5.432520,5.444668,5.833017
+P856,series 255 1 1,ns/pass,forward,rust,8,10.607246,10.613614,10.636968
+P856,series 255 1 1,ns/pass,reverse,before,8,10.644440,10.647170,10.659013
+P856,series 255 1 1,ns/pass,reverse,go,8,12.627625,12.637631,12.657046
+P856,series 255 1 1,ns/pass,reverse,paslang,8,5.446847,5.448650,5.451521
+P856,series 255 1 1,ns/pass,reverse,rust,8,10.593563,10.620986,10.626323
+P856,series 255 15 31,ns/pass,forward,before,8,11.102617,11.105810,11.110172
+P856,series 255 15 31,ns/pass,forward,go,8,13.389486,13.402158,13.406558
+P856,series 255 15 31,ns/pass,forward,paslang,8,5.473632,5.477041,5.486015
+P856,series 255 15 31,ns/pass,forward,rust,8,12.911417,12.929399,12.970624
+P856,series 255 15 31,ns/pass,reverse,before,8,11.095465,11.100327,11.105629
+P856,series 255 15 31,ns/pass,reverse,go,8,13.388444,13.400690,13.416073
+P856,series 255 15 31,ns/pass,reverse,paslang,8,5.489213,5.649393,6.331142
+P856,series 255 15 31,ns/pass,reverse,rust,8,12.945145,12.984293,13.039481
+P856,series 255 31 15,ns/pass,forward,before,8,11.768986,11.779207,11.797220
+P856,series 255 31 15,ns/pass,forward,go,8,13.876879,13.914372,13.938376
+P856,series 255 31 15,ns/pass,forward,paslang,8,5.612990,5.625011,5.627930
+P856,series 255 31 15,ns/pass,forward,rust,8,12.859505,12.875758,12.901393
+P856,series 255 31 15,ns/pass,reverse,before,8,11.778025,11.784210,11.788785
+P856,series 255 31 15,ns/pass,reverse,go,8,13.919103,13.924729,13.931844
+P856,series 255 31 15,ns/pass,reverse,paslang,8,5.625412,5.637547,5.862287
+P856,series 255 31 15,ns/pass,reverse,rust,8,12.869807,12.877514,12.881018
+P856,series 255 64 0,ns/pass,forward,before,8,11.300366,11.326323,11.334641
+P856,series 255 64 0,ns/pass,forward,go,8,12.029454,12.039322,12.043008
+P856,series 255 64 0,ns/pass,forward,paslang,8,5.434635,5.440195,5.447262
+P856,series 255 64 0,ns/pass,forward,rust,8,12.955806,12.969878,13.025871
+P856,series 255 64 0,ns/pass,reverse,before,8,11.244918,11.286072,11.303859
+P856,series 255 64 0,ns/pass,reverse,go,8,12.036971,12.040009,12.045066
+P856,series 255 64 0,ns/pass,reverse,paslang,8,5.446220,5.451844,5.789330
+P856,series 255 64 0,ns/pass,reverse,rust,8,12.967937,12.988194,13.015276
+P856,series 256 0 0,ns/pass,forward,before,8,11.107267,11.198795,11.249954
+P856,series 256 0 0,ns/pass,forward,go,8,11.124300,11.130029,11.150233
+P856,series 256 0 0,ns/pass,forward,paslang,8,5.434897,5.449666,5.460897
+P856,series 256 0 0,ns/pass,forward,rust,8,10.793409,10.812177,10.826383
+P856,series 256 0 0,ns/pass,reverse,before,8,11.153321,11.164343,11.176638
+P856,series 256 0 0,ns/pass,reverse,go,8,11.094097,11.112710,11.132471
+P856,series 256 0 0,ns/pass,reverse,paslang,8,5.437704,5.449418,5.502369
+P856,series 256 0 0,ns/pass,reverse,rust,8,10.783169,10.802712,10.827935
+P856,series 256 0 1,ns/pass,forward,before,8,10.681184,10.706237,10.747410
+P856,series 256 0 1,ns/pass,forward,go,8,13.584006,13.596301,13.616779
+P856,series 256 0 1,ns/pass,forward,paslang,8,5.563930,5.588027,6.238636
+P856,series 256 0 1,ns/pass,forward,rust,8,13.525535,13.531822,13.540281
+P856,series 256 0 1,ns/pass,reverse,before,8,10.682905,10.696767,10.807869
+P856,series 256 0 1,ns/pass,reverse,go,8,13.611482,13.621418,13.644029
+P856,series 256 0 1,ns/pass,reverse,paslang,8,5.560704,5.570394,6.039557
+P856,series 256 0 1,ns/pass,reverse,rust,8,13.535404,13.539643,13.544703
+P856,series 256 0 64,ns/pass,forward,before,8,11.207876,11.243189,11.286850
+P856,series 256 0 64,ns/pass,forward,go,8,11.148439,11.158844,11.166095
+P856,series 256 0 64,ns/pass,forward,paslang,8,5.440670,5.444115,5.465697
+P856,series 256 0 64,ns/pass,forward,rust,8,10.761394,10.800395,10.811877
+P856,series 256 0 64,ns/pass,reverse,before,8,11.180920,11.223553,11.302834
+P856,series 256 0 64,ns/pass,reverse,go,8,11.130182,11.142055,11.169569
+P856,series 256 0 64,ns/pass,reverse,paslang,8,5.437816,5.441917,5.463642
+P856,series 256 0 64,ns/pass,reverse,rust,8,10.804555,10.808082,10.826108
+P856,series 256 1 0,ns/pass,forward,before,8,11.586594,11.599402,11.689601
+P856,series 256 1 0,ns/pass,forward,go,8,11.216560,11.225966,11.232451
+P856,series 256 1 0,ns/pass,forward,paslang,8,5.443550,5.703004,7.181885
+P856,series 256 1 0,ns/pass,forward,rust,8,10.486224,10.507101,10.532602
+P856,series 256 1 0,ns/pass,reverse,before,8,11.564877,11.598378,11.623899
+P856,series 256 1 0,ns/pass,reverse,go,8,11.218210,11.225890,11.243574
+P856,series 256 1 0,ns/pass,reverse,paslang,8,5.441598,5.448173,6.861652
+P856,series 256 1 0,ns/pass,reverse,rust,8,10.516652,10.536584,10.554021
+P856,series 256 1 1,ns/pass,forward,before,8,10.589108,10.607792,10.621988
+P856,series 256 1 1,ns/pass,forward,go,8,13.840338,13.853698,13.865562
+P856,series 256 1 1,ns/pass,forward,paslang,8,5.546590,5.548530,5.575648
+P856,series 256 1 1,ns/pass,forward,rust,8,12.892281,12.932665,12.968263
+P856,series 256 1 1,ns/pass,reverse,before,8,10.592478,10.631206,10.641414
+P856,series 256 1 1,ns/pass,reverse,go,8,13.845948,13.863431,13.879730
+P856,series 256 1 1,ns/pass,reverse,paslang,8,5.542243,5.564285,5.598393
+P856,series 256 1 1,ns/pass,reverse,rust,8,12.838646,12.884056,12.903850
+P856,series 256 15 31,ns/pass,forward,before,8,11.090791,11.099101,11.133224
+P856,series 256 15 31,ns/pass,forward,go,8,13.399059,13.413388,13.417331
+P856,series 256 15 31,ns/pass,forward,paslang,8,5.475468,5.477270,5.478691
+P856,series 256 15 31,ns/pass,forward,rust,8,12.908994,12.970222,13.041693
+P856,series 256 15 31,ns/pass,reverse,before,8,11.094168,11.099592,11.108299
+P856,series 256 15 31,ns/pass,reverse,go,8,13.381196,13.384701,13.400940
+P856,series 256 15 31,ns/pass,reverse,paslang,8,5.476849,5.479588,5.488284
+P856,series 256 15 31,ns/pass,reverse,rust,8,12.909567,12.951362,13.022272
+P856,series 256 31 15,ns/pass,forward,before,8,11.762356,11.776942,11.806065
+P856,series 256 31 15,ns/pass,forward,go,8,13.864319,13.879534,13.934315
+P856,series 256 31 15,ns/pass,forward,paslang,8,5.620137,5.634577,7.208532
+P856,series 256 31 15,ns/pass,forward,rust,8,12.879134,12.893592,12.936835
+P856,series 256 31 15,ns/pass,reverse,before,8,11.770603,11.787624,11.801152
+P856,series 256 31 15,ns/pass,reverse,go,8,13.872227,13.888599,13.901135
+P856,series 256 31 15,ns/pass,reverse,paslang,8,5.617134,5.635125,5.653522
+P856,series 256 31 15,ns/pass,reverse,rust,8,12.878667,12.891131,12.900082
+P856,series 256 64 0,ns/pass,forward,before,8,11.389231,11.398737,11.428756
+P856,series 256 64 0,ns/pass,forward,go,8,11.105566,11.116806,11.122791
+P856,series 256 64 0,ns/pass,forward,paslang,8,5.437642,5.444525,5.465142
+P856,series 256 64 0,ns/pass,forward,rust,8,10.825646,10.837064,10.849233
+P856,series 256 64 0,ns/pass,reverse,before,8,11.373502,11.384675,11.398091
+P856,series 256 64 0,ns/pass,reverse,go,8,11.083153,11.113583,11.120151
+P856,series 256 64 0,ns/pass,reverse,paslang,8,5.440999,5.448273,5.469328
+P856,series 256 64 0,ns/pass,reverse,rust,8,10.833388,10.852190,10.872136
+P856,series 257 0 0,ns/pass,forward,before,8,11.167316,11.188601,11.194760
+P856,series 257 0 0,ns/pass,forward,go,8,12.450759,12.486384,12.507547
+P856,series 257 0 0,ns/pass,forward,paslang,8,5.542884,5.562950,5.657494
+P856,series 257 0 0,ns/pass,forward,rust,8,11.101349,11.118861,11.127988
+P856,series 257 0 0,ns/pass,reverse,before,8,11.164667,11.183121,11.194162
+P856,series 257 0 0,ns/pass,reverse,go,8,12.389991,12.405126,12.449622
+P856,series 257 0 0,ns/pass,reverse,paslang,8,5.554698,5.573340,5.699299
+P856,series 257 0 0,ns/pass,reverse,rust,8,11.086288,11.095325,11.107803
+P856,series 257 0 1,ns/pass,forward,before,8,10.710857,10.719460,10.728088
+P856,series 257 0 1,ns/pass,forward,go,8,12.662818,12.674247,12.785253
+P856,series 257 0 1,ns/pass,forward,paslang,8,5.616740,5.626189,5.645015
+P856,series 257 0 1,ns/pass,forward,rust,8,11.424320,11.570286,11.675018
+P856,series 257 0 1,ns/pass,reverse,before,8,10.720220,10.723866,10.730351
+P856,series 257 0 1,ns/pass,reverse,go,8,12.672917,12.721137,12.796802
+P856,series 257 0 1,ns/pass,reverse,paslang,8,5.628354,5.646126,6.045292
+P856,series 257 0 1,ns/pass,reverse,rust,8,11.664512,11.684782,11.717938
+P856,series 257 0 64,ns/pass,forward,before,8,11.137439,11.149832,11.165833
+P856,series 257 0 64,ns/pass,forward,go,8,12.389321,12.412969,12.449884
+P856,series 257 0 64,ns/pass,forward,paslang,8,5.540433,5.546522,6.561525
+P856,series 257 0 64,ns/pass,forward,rust,8,11.161742,11.181710,11.237936
+P856,series 257 0 64,ns/pass,reverse,before,8,11.132656,11.150853,11.183445
+P856,series 257 0 64,ns/pass,reverse,go,8,12.429183,12.483028,12.536408
+P856,series 257 0 64,ns/pass,reverse,paslang,8,5.545421,5.556723,5.569583
+P856,series 257 0 64,ns/pass,reverse,rust,8,11.218590,11.265320,11.326964
+P856,series 257 1 0,ns/pass,forward,before,8,12.004390,12.036323,12.154836
+P856,series 257 1 0,ns/pass,forward,go,8,12.438735,12.476151,12.503213
+P856,series 257 1 0,ns/pass,forward,paslang,8,5.675827,5.691708,6.872746
+P856,series 257 1 0,ns/pass,forward,rust,8,13.686277,13.724440,13.739696
+P856,series 257 1 0,ns/pass,reverse,before,8,11.978325,12.040538,12.072788
+P856,series 257 1 0,ns/pass,reverse,go,8,12.457502,12.474464,12.520891
+P856,series 257 1 0,ns/pass,reverse,paslang,8,5.670956,5.688313,5.849995
+P856,series 257 1 0,ns/pass,reverse,rust,8,13.718082,13.731168,13.793261
+P856,series 257 1 1,ns/pass,forward,before,8,10.601419,10.612355,10.641257
+P856,series 257 1 1,ns/pass,forward,go,8,12.599464,12.609354,12.662455
+P856,series 257 1 1,ns/pass,forward,paslang,8,5.546408,5.550418,5.553139
+P856,series 257 1 1,ns/pass,forward,rust,8,11.580245,11.629954,11.701875
+P856,series 257 1 1,ns/pass,reverse,before,8,10.587447,10.613634,10.708564
+P856,series 257 1 1,ns/pass,reverse,go,8,12.620798,12.654416,12.717610
+P856,series 257 1 1,ns/pass,reverse,paslang,8,5.588217,5.723881,6.215509
+P856,series 257 1 1,ns/pass,reverse,rust,8,11.602000,11.628004,11.690653
+P856,series 257 15 31,ns/pass,forward,before,8,7.245728,7.264203,7.279717
+P856,series 257 15 31,ns/pass,forward,go,8,11.378587,11.392118,11.412887
+P856,series 257 15 31,ns/pass,forward,paslang,8,5.442100,5.449546,5.471088
+P856,series 257 15 31,ns/pass,forward,rust,8,11.187002,11.212576,11.243588
+P856,series 257 15 31,ns/pass,reverse,before,8,7.280118,7.303205,7.484984
+P856,series 257 15 31,ns/pass,reverse,go,8,11.376496,11.388185,11.404762
+P856,series 257 15 31,ns/pass,reverse,paslang,8,5.452278,5.565492,7.008254
+P856,series 257 15 31,ns/pass,reverse,rust,8,11.183403,11.193812,11.205578
+P856,series 257 31 15,ns/pass,forward,before,8,11.471298,11.477898,11.492162
+P856,series 257 31 15,ns/pass,forward,go,8,11.696717,11.704128,11.726425
+P856,series 257 31 15,ns/pass,forward,paslang,8,5.478798,5.487451,6.068177
+P856,series 257 31 15,ns/pass,forward,rust,8,11.608318,11.627599,11.784117
+P856,series 257 31 15,ns/pass,reverse,before,8,11.459845,11.465395,11.476474
+P856,series 257 31 15,ns/pass,reverse,go,8,11.706524,11.733836,11.747550
+P856,series 257 31 15,ns/pass,reverse,paslang,8,5.478968,5.487231,5.521173
+P856,series 257 31 15,ns/pass,reverse,rust,8,11.632772,11.643101,11.654918
+P856,series 257 64 0,ns/pass,forward,before,8,11.703756,11.737445,11.762709
+P856,series 257 64 0,ns/pass,forward,go,8,12.366761,12.392760,12.414674
+P856,series 257 64 0,ns/pass,forward,paslang,8,5.553725,5.558553,5.938369
+P856,series 257 64 0,ns/pass,forward,rust,8,13.478194,13.510436,13.543545
+P856,series 257 64 0,ns/pass,reverse,before,8,11.674206,11.681555,11.694398
+P856,series 257 64 0,ns/pass,reverse,go,8,12.408683,12.437089,12.472881
+P856,series 257 64 0,ns/pass,reverse,paslang,8,5.549351,5.564366,6.142954
+P856,series 257 64 0,ns/pass,reverse,rust,8,13.487719,13.516639,13.598383
+P856,series 33 0 0,ns/pass,forward,before,8,10.730622,10.768741,10.775393
+P856,series 33 0 0,ns/pass,forward,go,8,11.045951,11.048059,11.051113
+P856,series 33 0 0,ns/pass,forward,paslang,8,4.751278,4.767451,6.975174
+P856,series 33 0 0,ns/pass,forward,rust,8,11.015605,11.033486,11.151711
+P856,series 33 0 0,ns/pass,reverse,before,8,10.774159,10.778623,10.791488
+P856,series 33 0 0,ns/pass,reverse,go,8,11.008467,11.018381,11.027648
+P856,series 33 0 0,ns/pass,reverse,paslang,8,4.756949,4.759760,4.809347
+P856,series 33 0 0,ns/pass,reverse,rust,8,11.009696,11.014008,11.060301
+P856,series 33 0 1,ns/pass,forward,before,8,10.761905,10.771583,10.775434
+P856,series 33 0 1,ns/pass,forward,go,8,11.090415,11.095343,11.097991
+P856,series 33 0 1,ns/pass,forward,paslang,8,4.770152,4.774370,5.325855
+P856,series 33 0 1,ns/pass,forward,rust,8,11.006823,11.023548,11.065588
+P856,series 33 0 1,ns/pass,reverse,before,8,10.770586,10.774155,11.349262
+P856,series 33 0 1,ns/pass,reverse,go,8,11.053091,11.061283,11.067341
+P856,series 33 0 1,ns/pass,reverse,paslang,8,4.770644,4.776659,5.050486
+P856,series 33 0 1,ns/pass,reverse,rust,8,11.016032,11.032905,11.141622
+P856,series 33 0 64,ns/pass,forward,before,8,10.772331,10.781592,10.785285
+P856,series 33 0 64,ns/pass,forward,go,8,10.998102,11.017202,11.026789
+P856,series 33 0 64,ns/pass,forward,paslang,8,4.742888,4.751233,4.756598
+P856,series 33 0 64,ns/pass,forward,rust,8,11.089487,11.146022,11.149226
+P856,series 33 0 64,ns/pass,reverse,before,8,10.771305,10.775404,10.782638
+P856,series 33 0 64,ns/pass,reverse,go,8,10.977270,10.991425,11.000681
+P856,series 33 0 64,ns/pass,reverse,paslang,8,4.743416,4.761195,4.846970
+P856,series 33 0 64,ns/pass,reverse,rust,8,11.022696,11.080944,11.152957
+P856,series 33 1 0,ns/pass,forward,before,8,10.770693,10.782475,10.788373
+P856,series 33 1 0,ns/pass,forward,go,8,11.029781,11.031536,11.034904
+P856,series 33 1 0,ns/pass,forward,paslang,8,4.732777,4.745268,4.749931
+P856,series 33 1 0,ns/pass,forward,rust,8,11.031765,11.108961,11.163679
+P856,series 33 1 0,ns/pass,reverse,before,8,10.767688,10.771952,10.778420
+P856,series 33 1 0,ns/pass,reverse,go,8,11.026866,11.034141,11.034355
+P856,series 33 1 0,ns/pass,reverse,paslang,8,4.738374,4.741044,5.587737
+P856,series 33 1 0,ns/pass,reverse,rust,8,11.002699,11.099835,11.158421
+P856,series 33 1 1,ns/pass,forward,before,8,10.768087,10.774377,10.781809
+P856,series 33 1 1,ns/pass,forward,go,8,11.099079,11.107659,11.133602
+P856,series 33 1 1,ns/pass,forward,paslang,8,4.737312,4.741639,6.247731
+P856,series 33 1 1,ns/pass,forward,rust,8,11.040798,11.142183,11.179361
+P856,series 33 1 1,ns/pass,reverse,before,8,10.761509,10.769420,10.786991
+P856,series 33 1 1,ns/pass,reverse,go,8,11.066514,11.074344,11.091619
+P856,series 33 1 1,ns/pass,reverse,paslang,8,4.726757,4.739446,5.306486
+P856,series 33 1 1,ns/pass,reverse,rust,8,11.014123,11.079961,11.172688
+P856,series 33 15 31,ns/pass,forward,before,8,10.775576,10.778802,10.791077
+P856,series 33 15 31,ns/pass,forward,go,8,11.040188,11.045422,11.061098
+P856,series 33 15 31,ns/pass,forward,paslang,8,4.030163,4.048015,4.059859
+P856,series 33 15 31,ns/pass,forward,rust,8,11.023067,11.027387,11.102720
+P856,series 33 15 31,ns/pass,reverse,before,8,10.773685,10.775342,10.779393
+P856,series 33 15 31,ns/pass,reverse,go,8,11.016843,11.024461,11.044292
+P856,series 33 15 31,ns/pass,reverse,paslang,8,4.023271,4.027277,4.031549
+P856,series 33 15 31,ns/pass,reverse,rust,8,11.026258,11.097085,11.169305
+P856,series 33 31 15,ns/pass,forward,before,8,10.768779,10.774177,10.777381
+P856,series 33 31 15,ns/pass,forward,go,8,11.093855,11.106372,11.132520
+P856,series 33 31 15,ns/pass,forward,paslang,8,4.033689,4.039207,4.078658
+P856,series 33 31 15,ns/pass,forward,rust,8,11.016768,11.043619,11.123467
+P856,series 33 31 15,ns/pass,reverse,before,8,10.771673,10.772395,10.779982
+P856,series 33 31 15,ns/pass,reverse,go,8,11.065560,11.089627,11.104869
+P856,series 33 31 15,ns/pass,reverse,paslang,8,4.032584,4.045335,4.071549
+P856,series 33 31 15,ns/pass,reverse,rust,8,11.022854,11.052271,11.136670
+P856,series 33 64 0,ns/pass,forward,before,8,10.776914,10.782699,10.786649
+P856,series 33 64 0,ns/pass,forward,go,8,11.007224,11.018170,11.024035
+P856,series 33 64 0,ns/pass,forward,paslang,8,4.753926,4.755801,4.761757
+P856,series 33 64 0,ns/pass,forward,rust,8,11.022466,11.116858,11.161281
+P856,series 33 64 0,ns/pass,reverse,before,8,10.768495,10.769672,10.772011
+P856,series 33 64 0,ns/pass,reverse,go,8,10.986969,10.988864,10.994410
+P856,series 33 64 0,ns/pass,reverse,paslang,8,4.745159,4.755831,4.765353
+P856,series 33 64 0,ns/pass,reverse,rust,8,11.021330,11.110656,11.146447
+P856,series 64 0 0,ns/pass,forward,before,8,10.770680,10.778483,10.784467
+P856,series 64 0 0,ns/pass,forward,go,8,11.038746,11.047487,11.060266
+P856,series 64 0 0,ns/pass,forward,paslang,8,4.029846,4.049049,4.174228
+P856,series 64 0 0,ns/pass,forward,rust,8,11.020072,11.037129,11.084456
+P856,series 64 0 0,ns/pass,reverse,before,8,10.756192,10.765033,10.770881
+P856,series 64 0 0,ns/pass,reverse,go,8,11.009393,11.014680,11.023176
+P856,series 64 0 0,ns/pass,reverse,paslang,8,4.034150,4.072987,4.341356
+P856,series 64 0 0,ns/pass,reverse,rust,8,11.022193,11.031485,11.077722
+P856,series 64 0 1,ns/pass,forward,before,8,10.764497,10.778225,10.785772
+P856,series 64 0 1,ns/pass,forward,go,8,11.048154,11.054725,11.072688
+P856,series 64 0 1,ns/pass,forward,paslang,8,4.155628,4.169186,4.532478
+P856,series 64 0 1,ns/pass,forward,rust,8,11.022838,11.039146,11.054088
+P856,series 64 0 1,ns/pass,reverse,before,8,10.765660,10.778232,10.780138
+P856,series 64 0 1,ns/pass,reverse,go,8,11.018379,11.023698,11.027434
+P856,series 64 0 1,ns/pass,reverse,paslang,8,4.156044,4.164684,4.675106
+P856,series 64 0 1,ns/pass,reverse,rust,8,11.004086,11.025848,11.144585
+P856,series 64 0 64,ns/pass,forward,before,8,10.778080,10.784434,10.789925
+P856,series 64 0 64,ns/pass,forward,go,8,11.003721,11.010216,11.014856
+P856,series 64 0 64,ns/pass,forward,paslang,8,4.054633,4.057612,4.075128
+P856,series 64 0 64,ns/pass,forward,rust,8,11.018611,11.032308,11.150652
+P856,series 64 0 64,ns/pass,reverse,before,8,10.766170,10.770816,10.777628
+P856,series 64 0 64,ns/pass,reverse,go,8,10.982589,10.990447,11.000442
+P856,series 64 0 64,ns/pass,reverse,paslang,8,4.049468,4.055778,4.061714
+P856,series 64 0 64,ns/pass,reverse,rust,8,11.020808,11.024179,11.076899
+P856,series 64 1 0,ns/pass,forward,before,8,10.787961,10.801205,10.830488
+P856,series 64 1 0,ns/pass,forward,go,8,11.067590,11.082559,11.099568
+P856,series 64 1 0,ns/pass,forward,paslang,8,4.022593,4.028459,4.034913
+P856,series 64 1 0,ns/pass,forward,rust,8,11.126214,11.158424,11.171223
+P856,series 64 1 0,ns/pass,reverse,before,8,10.779605,10.787997,10.794482
+P856,series 64 1 0,ns/pass,reverse,go,8,11.030724,11.045928,11.066025
+P856,series 64 1 0,ns/pass,reverse,paslang,8,4.020002,4.023390,4.296177
+P856,series 64 1 0,ns/pass,reverse,rust,8,10.833446,11.024556,11.086782
+P856,series 64 1 1,ns/pass,forward,before,8,10.794605,10.813860,10.830519
+P856,series 64 1 1,ns/pass,forward,go,8,11.141132,11.147662,11.156810
+P856,series 64 1 1,ns/pass,forward,paslang,8,4.472002,4.769545,7.843407
+P856,series 64 1 1,ns/pass,forward,rust,8,11.106413,11.143309,11.162598
+P856,series 64 1 1,ns/pass,reverse,before,8,10.772688,10.781879,10.789180
+P856,series 64 1 1,ns/pass,reverse,go,8,11.122493,11.126554,11.140054
+P856,series 64 1 1,ns/pass,reverse,paslang,8,4.472164,4.478450,5.038040
+P856,series 64 1 1,ns/pass,reverse,rust,8,11.019597,11.102354,11.141720
+P856,series 64 15 31,ns/pass,forward,before,8,10.875169,10.882259,10.886367
+P856,series 64 15 31,ns/pass,forward,go,8,11.178733,11.196873,11.200165
+P856,series 64 15 31,ns/pass,forward,paslang,8,4.011612,4.013638,4.035346
+P856,series 64 15 31,ns/pass,forward,rust,8,11.010058,11.093016,11.164957
+P856,series 64 15 31,ns/pass,reverse,before,8,10.858976,10.861055,10.874528
+P856,series 64 15 31,ns/pass,reverse,go,8,11.132535,11.146271,11.152192
+P856,series 64 15 31,ns/pass,reverse,paslang,8,4.014485,4.026170,5.882997
+P856,series 64 15 31,ns/pass,reverse,rust,8,11.051505,11.144726,11.156006
+P856,series 64 31 15,ns/pass,forward,before,8,10.909218,10.977786,11.000190
+P856,series 64 31 15,ns/pass,forward,go,8,11.181538,11.190736,11.216245
+P856,series 64 31 15,ns/pass,forward,paslang,8,4.428006,4.435909,4.445439
+P856,series 64 31 15,ns/pass,forward,rust,8,11.038829,11.168601,11.191866
+P856,series 64 31 15,ns/pass,reverse,before,8,10.878794,10.891816,10.928535
+P856,series 64 31 15,ns/pass,reverse,go,8,11.148519,11.160133,11.172176
+P856,series 64 31 15,ns/pass,reverse,paslang,8,4.428747,4.436196,4.441797
+P856,series 64 31 15,ns/pass,reverse,rust,8,11.027620,11.040926,11.077470
+P856,series 64 64 0,ns/pass,forward,before,8,10.779504,10.784363,10.789548
+P856,series 64 64 0,ns/pass,forward,go,8,11.006879,11.017068,11.030728
+P856,series 64 64 0,ns/pass,forward,paslang,8,4.067316,4.069167,4.081315
+P856,series 64 64 0,ns/pass,forward,rust,8,11.001306,11.021574,11.032416
+P856,series 64 64 0,ns/pass,reverse,before,8,10.772114,10.776768,10.786336
+P856,series 64 64 0,ns/pass,reverse,go,8,10.982996,10.988568,11.001844
+P856,series 64 64 0,ns/pass,reverse,paslang,8,4.067284,4.070812,4.073230
+P856,series 64 64 0,ns/pass,reverse,rust,8,11.019592,11.021543,11.072050
+P860,grouped,ms,final,go,20,25.329800,25.593906,25.811307
+P860,grouped,ms,final,indexed,20,15.737848,15.878543,16.045743
+P860,grouped,ms,final,paslang,20,15.559498,15.570953,15.589791
+P860,grouped,ms,final,rust,20,17.703036,17.937064,18.056346
+P860,mixed,ms,final,go,20,22.283506,22.371837,22.457714
+P860,mixed,ms,final,indexed,20,11.472661,11.538156,11.571395
+P860,mixed,ms,final,paslang,20,11.697886,11.713229,11.719359
+P860,mixed,ms,final,rust,20,13.520436,13.571433,13.622766
+P860,odd,ms,final,go,20,19.933730,20.081353,20.176624
+P860,odd,ms,final,indexed,20,10.747505,10.816405,10.842328
+P860,odd,ms,final,paslang,20,10.127980,10.182650,10.230402
+P860,odd,ms,final,rust,20,13.881163,13.901338,13.935453
+P861,copy,ns/call,forward,before,12,618.358882,618.467250,618.628025
+P861,copy,ns/call,forward,go,12,997.920838,998.136888,999.895041
+P861,copy,ns/call,forward,paslang,12,618.309445,618.483250,618.542487
+P861,copy,ns/call,forward,rust,12,631.131629,632.157820,632.802146
+P861,copy,ns/call,reverse,before,12,618.228646,618.254813,618.360986
+P861,copy,ns/call,reverse,go,12,997.459050,998.256605,1001.323756
+P861,copy,ns/call,reverse,paslang,12,618.338903,618.458290,618.536390
+P861,copy,ns/call,reverse,rust,12,631.990537,632.630000,633.817014
+P861,global,ns/call,forward,before,12,3.235953,3.281318,3.298590
+P861,global,ns/call,forward,go,12,3.557886,3.590750,3.602934
+P861,global,ns/call,forward,paslang,12,1.765273,1.801362,1.809285
+P861,global,ns/call,forward,rust,12,1.765685,1.783910,1.822386
+P861,global,ns/call,reverse,before,12,3.235915,3.254317,3.294391
+P861,global,ns/call,reverse,go,12,3.591184,3.615920,3.637446
+P861,global,ns/call,reverse,paslang,12,1.765185,1.765238,1.818749
+P861,global,ns/call,reverse,rust,12,1.765672,1.765735,1.811573
+P861,local,ns/call,forward,before,12,311.971955,312.488940,312.802683
+P861,local,ns/call,forward,go,12,342.381483,342.490945,342.559083
+P861,local,ns/call,forward,paslang,12,306.607674,306.666422,306.768325
+P861,local,ns/call,forward,rust,12,313.523889,314.107000,314.815428
+P861,local,ns/call,reverse,before,12,311.606607,312.044580,312.180346
+P861,local,ns/call,reverse,go,12,342.581765,342.642420,342.700296
+P861,local,ns/call,reverse,paslang,12,306.624482,306.726870,306.885176
+P861,local,ns/call,reverse,rust,12,312.893336,313.780588,315.275581
+P861,scratch,ns/call,forward,before,12,3.530270,3.565500,3.570496
+P861,scratch,ns/call,forward,go,12,342.623009,342.692122,342.786800
+P861,scratch,ns/call,forward,paslang,12,3.259078,3.274015,3.282690
+P861,scratch,ns/call,forward,rust,12,12.937123,13.030310,13.102540
+P861,scratch,ns/call,reverse,before,12,3.561059,3.566675,3.582245
+P861,scratch,ns/call,reverse,go,12,342.612756,342.685070,342.803074
+P861,scratch,ns/call,reverse,paslang,12,3.236115,3.278842,3.286265
+P861,scratch,ns/call,reverse,rust,12,12.295409,12.953813,14.131184
+P862,192,ms,forward,go,12,65.213136,65.287088,65.345939
+P862,192,ms,forward,paslang,12,43.050166,43.147878,43.656783
+P862,192,ms,forward,rust,12,49.012478,49.373333,49.516200
+P862,192,ms,reverse,go,12,65.218687,65.294654,65.425206
+P862,192,ms,reverse,paslang,12,43.327554,43.465659,43.600127
+P862,192,ms,reverse,rust,12,48.951382,49.128974,49.534336
+P862,64,ms,forward,go,12,21.961874,22.002092,22.053083
+P862,64,ms,forward,paslang,12,15.564381,15.837913,15.887055
+P862,64,ms,forward,rust,12,16.252962,16.289878,16.348533
+P862,64,ms,reverse,go,12,21.959609,21.987007,22.057852
+P862,64,ms,reverse,paslang,12,15.514748,15.592544,15.749410
+P862,64,ms,reverse,rust,12,16.235174,16.313973,16.492822
+P864,2304,ms,forward,go,12,101.634424,101.647008,101.665841
+P864,2304,ms,forward,paslang,12,46.158827,46.181370,46.231764
+P864,2304,ms,forward,rust,12,46.222905,46.592974,46.956666
+P864,2304,ms,reverse,go,12,101.573622,101.587257,101.636780
+P864,2304,ms,reverse,paslang,12,46.156732,46.184827,46.275428
+P864,2304,ms,reverse,rust,12,46.071847,46.551447,46.793251
+P864,576,ms,forward,go,12,102.744700,102.775402,102.817063
+P864,576,ms,forward,paslang,12,47.599733,47.640877,47.666674
+P864,576,ms,forward,rust,12,46.176355,46.229811,46.255127
+P864,576,ms,reverse,go,12,102.762309,102.791029,102.822184
+P864,576,ms,reverse,paslang,12,47.568427,47.623509,47.642949
+P864,576,ms,reverse,rust,12,46.203349,46.224410,46.299511
