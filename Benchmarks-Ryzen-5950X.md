@@ -12,8 +12,8 @@ Paslang finished the four-worker string test in **4.062 ms** with the
 host page policy and **5.819 ms** with transparent huge pages disabled.
 Rust had the lowest median for cached and direct reads. The 16-worker
 test had two different leaders. Go started the last worker earliest and
-Rust returned to the caller with the least overhead at a 200 µs pause
-and 100 µs per body.
+Paslang had the lowest median overhead through return with a 200 µs
+pause and 100 µs per body. Rust had the lowest 99th percentile.
 
 All times below were measured on Linux amd64, December 16–19, 2026,
 on the same 16-core, 32-thread AMD Ryzen 9 5950X with Go 1.27.5 and
@@ -256,34 +256,49 @@ paslang paths took almost the same time.
 
 ## Parallel work
 
-[P810 programs and commands](https://github.com/garacil/paslang/blob/4bd5d4db170246ff6da7c267ab9a08617d60b17d/scripts/bench/parallelfor/README.md) · [Download P810 CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p810-dispatch.csv)
+[P859a programs and commands](https://github.com/garacil/paslang/blob/a312ca6f9b0a3286d99ea03d18915015ad291142/scripts/bench/parallelfor/README.md) · [Summary CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p859a-dispatch.csv) · [All 127,200 rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p859a-rounds.csv)
 
-One caller ran slot zero alongside 15 helpers. Persistent workers could
-spin for 1,500 µs before parking. The caller spun between calls.
-Each case discarded 50 warm-ups and recorded 2,000 rounds, or 300 for
-pauses of 8 ms or more. The table shows microseconds. The last start
-is the latest entry among all 16 bodies, including the caller's. Net time runs through the join and return, less
-one nominal body duration.
+A caller and 15 helpers ran one iteration each. The helpers could spin
+for 1,500 µs before parking. The caller spun between calls. After 50
+warm-ups each case recorded 2,000 rounds, or 300 at pauses of 8 ms
+and 30 ms. The two numbers in a cell give the first and reverse series.
+We rotated the three programs after each pause in both series.
 
-| Body / pause in µs, metric | paslang | Go | Rust |
+Last start measures the latest entry among the 16 bodies, including
+the caller. Net time measures the entire call through the join minus
+one nominal body duration. For 100 µs bodies and a 200 µs pause, the
+median call lasted **101.102 µs** in Paslang and 101.272 µs
+in Rust in the first series. The **13.4% reduction** applies only to
+the overhead. Rust returned sooner on average and at the 99th percentile.
+The Go program uses a wait group. Rust and Paslang let the caller
+spin for up to 32 µs during the join.
+
+| Body / pause in µs, metric | Paslang | Go | Rust |
 | --- | ---: | ---: | ---: |
-| 20 / 0, last start p50 | 0.900 | 0.660 | 1.070 |
-| 20 / 200, last start p50 | 0.920 | 0.630 | 1.160 |
-| 20 / 200, last start p99 | 18.580 | 1.810 | 2.340 |
-| 100 / 200, last start p50 | 0.920 | 0.630 | 1.120 |
-| 100 / 200, last start p99 | 2.151 | 2.080 | 1.880 |
-| 100 / 200, net p50 | 1.332 | 61.283 | 1.272 |
-| 100 / 700, last start p50 | 0.920 | 0.700 | 1.110 |
-| 100 / 8,000, last start p50 | 39.710 | 110.812 | 15.340 |
+| 20 / 0, last start p50 | 0.770 / 0.750 | 0.660 / 0.670 | 1.070 / 1.160 |
+| 20 / 200, last start p50 | 0.730 / 0.710 | 0.630 / 0.630 | 1.070 / 1.060 |
+| 20 / 200, last start p99 | 12.490 / 2.030 | 2.740 / 4.890 | 1.780 / 1.740 |
+| 100 / 200, last start p50 | 0.680 / 0.680 | 0.640 / 0.660 | 1.120 / 1.140 |
+| 100 / 200, last start p99 | 8.920 / 9.091 | 1.470 / 1.410 | 1.840 / 1.870 |
+| 100 / 200, net p50 | 1.102 / 1.102 | 60.984 / 61.353 | 1.272 / 1.292 |
+| 100 / 200, net p99 | 23.293 / 22.523 | 69.623 / 70.534 | 2.222 / 3.602 |
+| 100 / 200, net mean | 2.212 / 4.561 | 44.673 / 44.831 | 1.481 / 1.395 |
+| 100 / 700, last start p50 | 0.720 / 0.750 | 0.920 / 0.910 | 1.100 / 0.960 |
+| 100 / 8,000, last start p50 | 40.401 / 40.001 | 112.322 / 110.852 | 15.220 / 15.200 |
+| 100 / 30,000, last start p50 | 51.841 / 54.961 | 239.395 / 244.805 | 230.885 / 230.105 |
 
-For a 100 µs body after a 200 µs pause, launching fresh pasroutines
-and joining a wait group took 101.182 µs to reach the last start.
-The reusable team took 0.920 µs. The Go implementation joins with a
-wait group. Rust and paslang let the caller spin for up to 32 µs
-during the join. The CSV also records the manual paslang control
-and a C team that spins continuously. Its CPU use differs from the
-teams that park. Each percentile uses sorted index
-`floor(count × percentile / 100)` starting at zero.
+Paslang reuses the partition and the code address of an unchanged
+body without captures. With a closure it publishes the current
+environment and releases it after the join. The caller can observe
+completion without writing to the counter. Each percentile uses
+sorted index `floor(count × percentile / 100)` starting at zero.
+
+The [earlier P810 measurements](https://raw.githubusercontent.com/wiki/garacil/paslang/p810-dispatch.csv)
+gave 0.920 µs for last start and 1.332 µs for net time in the 100 / 200
+case. That file also includes a fresh set of pasroutines for each
+dispatch and a C team that spins continuously. At 8 ms the workers
+in the current three programs can sleep. Rust still wakes the team
+sooner at that pause.
 
 ## Tasks and deadlines
 
