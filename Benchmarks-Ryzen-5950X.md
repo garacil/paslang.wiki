@@ -465,6 +465,40 @@ produced identical executable code.
 | --- | ---: | ---: | ---: |
 | Shift and XOR | 28.5633 / 28.5646 | 28.7806 / 28.7792 | 28.4590 / 28.4575 |
 
+## Copying long strings
+
+[P831 programs and commands](https://github.com/garacil/paslang/blob/83c000a4e40d562ea8105da9012b8100c4e07ddf/scripts/bench/readplace/copies/README.md) · [4,608 measured runs in CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p831-copies.csv)
+
+The program copies 4,096 strings from 104 templates, keeping 64
+results at a time. It checks the lengths and three bytes of every
+result before replacing the batch. All four builds copied 54,637,568
+payload bytes in the owned-copy test and returned `4096 1559740608`.
+
+| Whole process, ms | Previous Paslang | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Owned copies | 7.317 / 7.374 | **3.042 / 3.051** | 5.535 / 5.523 | 3.476 / 3.490 |
+| Explicit buffer reuse | 3.149 / 3.262 | 3.137 / 3.170 | **2.874 / 2.877** | 3.315 / 3.257 |
+| References to templates | 1.206 / **1.202** | **1.205** / 1.206 | 1.223 / 1.217 | 1.367 / 1.377 |
+
+For owned copies Paslang used 58.4% less time than the
+[previous compiler](https://github.com/garacil/paslang/tree/a71347c446e3068290becb3d0b7d1c863ea7404b)
+in the first series. The middle halves were 3.024–3.124 and
+3.025–3.090 ms for Paslang, against 3.456–3.513 and 3.454–3.529 ms
+for Rust. With references alone the Paslang builds traded places
+within overlapping quartiles.
+
+The old Paslang executable requested storage for every copy. The
+new one requested it 64 times. Each of the next 4,032 copies reused
+a private slot. A saved pointer into a string prevents this rewrite.
+Median peak memory fell from 16,186 to 2,580 KiB in the first
+series. Rust used 4,590 KiB and Go 10,236 KiB.
+
+Each series ran on CPU 10, x86-64-v3, with one logical processor
+per runtime. The launcher includes startup, template construction,
+scoring and exit. Each combination ran twice for warm-up and 48 times
+for measurement. The second series reversed the initial order. The
+CSV includes short strings and four-batch controls.
+
 ## Retained strings
 
 [P844 programs, checksums and page controls](https://github.com/garacil/paslang/blob/760e846b148f9289e0f6defc103292e5464287c3/scripts/bench/readplace/lifetime/README.md)
@@ -537,6 +571,11 @@ each median.
 
 For P807 and P812, divide the batch duration by the operation count
 for per-operation rows. For P823a divide `nanoseconds` by `count`.
+For P831 group by `series`, `shape`, `batches`, `language` and `mode`.
+The grid uses the first series with `long`, `64` and `fresh`. Divide
+`nanoseconds` by one million. Use the median and the exclusive quartiles
+from Python's `statistics.quantiles`. The output column includes the
+row count and checksum.
 For P851 group the CSV by `test`, `series` and `client`. Divide `ns`
 by one million for milliseconds. The `text-launch` rows also have
 `process_ns` for the whole process. The `-before` series used the
