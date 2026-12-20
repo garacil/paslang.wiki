@@ -3,11 +3,11 @@
 _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
 
 The [Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) cover measurements
-from December 16–19, 2026. Paslang wrote 200,000 flat JSON objects in
+from December 16–20, 2026. Paslang wrote 200,000 flat JSON objects in
 53.65 ms, Rust in 86.18 ms and Go in 265.42 ms. The tables include
 peak memory, all 96 short-copy layouts in CSV, vector loops, rotations,
 file reads and parallel dispatch. Paslang recorded the lowest median in
-[34 of 40 selected rows](Performance-grid), including 1.102 µs of
+[35 of 40 selected rows](Performance-grid), including 0.972 µs of
 overhead for a [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work).
 [Measurement data](Benchmarks-Ryzen-5950X#checking-the-results)
 

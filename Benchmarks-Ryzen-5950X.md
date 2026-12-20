@@ -10,12 +10,12 @@ number of accumulators and the depth.
 
 Paslang finished the four-worker string test in **4.062 ms** with the
 host page policy and **5.819 ms** with transparent huge pages disabled.
-Rust had the lowest median for cached and direct reads. The 16-worker
-test had two different leaders. Go started the last worker earliest and
-Paslang had the lowest median overhead through return with a 200 µs
-pause and 100 µs per body. Rust had the lowest 99th percentile.
+Rust had the lowest median for cached and direct reads. With 16 active
+workers, Paslang recorded the lowest median for both the last start
+and the overhead through return. Rust had lower mean and 99th-percentile
+overhead with a 200 µs pause and 100 µs per body.
 
-All times below were measured on Linux amd64, December 16–19, 2026,
+All times below were measured on Linux amd64, December 16–20, 2026,
 on the same 16-core, 32-thread AMD Ryzen 9 5950X with Go 1.27.5 and
 Rust 1.100.1. Each test links to the source revision for that milestone.
 The measurements span several paslang compiler builds. ARM64 under
@@ -26,7 +26,7 @@ Lower elapsed time is better. Unless otherwise marked, each value is
 a median. A slash separates independent series in run order. Small
 differences with overlapping quartiles can reverse on another run.
 
-[All new medians and quartiles](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen-5950x-dec19.csv) · [All 320 JSON rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p638-json.csv)
+[December 19 medians and quartiles](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen-5950x-dec19.csv) · [All 320 JSON rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p638-json.csv)
 
 ## Writing JSON objects
 
@@ -256,7 +256,7 @@ paslang paths took almost the same time.
 
 ## Parallel work
 
-[P859a programs and commands](https://github.com/garacil/paslang/blob/a312ca6f9b0a3286d99ea03d18915015ad291142/scripts/bench/parallelfor/README.md) · [Summary CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p859a-dispatch.csv) · [All 127,200 rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p859a-rounds.csv)
+[P859b programs and commands](https://github.com/garacil/paslang/blob/c00981a3ba48a1c2ee39141851abb94de91231b1/scripts/bench/parallelfor/README.md) · [Summary CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p859b-dispatch.csv) · [All 127,200 rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p859b-rounds.csv)
 
 A caller and 15 helpers ran one iteration each. The helpers could spin
 for 1,500 µs before parking. The caller spun between calls. After 50
@@ -267,38 +267,40 @@ We rotated the three programs after each pause in both series.
 Last start measures the latest entry among the 16 bodies, including
 the caller. Net time measures the entire call through the join minus
 one nominal body duration. For 100 µs bodies and a 200 µs pause, the
-median call lasted **101.102 µs** in Paslang and 101.272 µs
-in Rust in the first series. The **13.4% reduction** applies only to
+median call lasted **100.972 µs** in Paslang and 101.332 µs
+in Rust in the first series. The **27.0% reduction** applies only to
 the overhead. Rust returned sooner on average and at the 99th percentile.
 The Go program uses a wait group. Rust and Paslang let the caller
 spin for up to 32 µs during the join.
 
 | Body / pause in µs, metric | Paslang | Go | Rust |
 | --- | ---: | ---: | ---: |
-| 20 / 0, last start p50 | 0.770 / 0.750 | 0.660 / 0.670 | 1.070 / 1.160 |
-| 20 / 200, last start p50 | 0.730 / 0.710 | 0.630 / 0.630 | 1.070 / 1.060 |
-| 20 / 200, last start p99 | 12.490 / 2.030 | 2.740 / 4.890 | 1.780 / 1.740 |
-| 100 / 200, last start p50 | 0.680 / 0.680 | 0.640 / 0.660 | 1.120 / 1.140 |
-| 100 / 200, last start p99 | 8.920 / 9.091 | 1.470 / 1.410 | 1.840 / 1.870 |
-| 100 / 200, net p50 | 1.102 / 1.102 | 60.984 / 61.353 | 1.272 / 1.292 |
-| 100 / 200, net p99 | 23.293 / 22.523 | 69.623 / 70.534 | 2.222 / 3.602 |
-| 100 / 200, net mean | 2.212 / 4.561 | 44.673 / 44.831 | 1.481 / 1.395 |
-| 100 / 700, last start p50 | 0.720 / 0.750 | 0.920 / 0.910 | 1.100 / 0.960 |
-| 100 / 8,000, last start p50 | 40.401 / 40.001 | 112.322 / 110.852 | 15.220 / 15.200 |
-| 100 / 30,000, last start p50 | 51.841 / 54.961 | 239.395 / 244.805 | 230.885 / 230.105 |
+| 20 / 0, last start p50 | 0.570 / 0.570 | 0.650 / 0.620 | 1.070 / 1.040 |
+| 20 / 200, last start p50 | 0.580 / 0.590 | 0.630 / 0.620 | 1.130 / 1.190 |
+| 20 / 200, last start p99 | 4.240 / 2.170 | 2.880 / 1.450 | 2.280 / 7.471 |
+| 100 / 200, last start p50 | 0.600 / 0.590 | 0.660 / 0.630 | 1.180 / 1.081 |
+| 100 / 200, last start p99 | 4.270 / 6.600 | 1.670 / 2.690 | 1.910 / 1.750 |
+| 100 / 200, net p50 | 0.972 / 0.952 | 61.143 / 61.302 | 1.332 / 1.231 |
+| 100 / 200, net p99 | 21.822 / 22.452 | 76.833 / 74.923 | 2.362 / 2.802 |
+| 100 / 200, net mean | 2.040 / 3.178 | 44.217 / 50.637 | 1.427 / 1.333 |
+| 100 / 700, last start p50 | 0.670 / 0.680 | 0.720 / 0.790 | 1.130 / 1.110 |
+| 100 / 8,000, last start p50 | 40.191 / 38.980 | 112.732 / 112.092 | 15.420 / 16.030 |
+| 100 / 30,000, last start p50 | 54.251 / 52.641 | 236.474 / 232.964 | 42.031 / 229.394 |
 
-Paslang reuses the partition and the code address of an unchanged
-body without captures. With a closure it publishes the current
-environment and releases it after the join. The caller can observe
-completion without writing to the counter. Each percentile uses
-sorted index `floor(count × percentile / 100)` starting at zero.
+The [P859a series](https://raw.githubusercontent.com/wiki/garacil/paslang/p859a-dispatch.csv) recorded 0.680 µs to
+the last start and 1.102 µs of overhead through return in both orders.
+In P859b the caller publishes the same generation to two groups of
+helpers before taking the queue lock. A helper checks the generation
+again after waking. The live routine count now has its own cache line,
+separate from the processor count that helpers read while waiting.
 
-The [earlier P810 measurements](https://raw.githubusercontent.com/wiki/garacil/paslang/p810-dispatch.csv)
-gave 0.920 µs for last start and 1.332 µs for net time in the 100 / 200
-case. That file also includes a fresh set of pasroutines for each
-dispatch and a C team that spins continuously. At 8 ms the workers
-in the current three programs can sleep. Rust still wakes the team
-sooner at that pause.
+These figures describe repeated calls to the same loop. A body with
+captures still publishes its current environment on each call.
+At an 8 ms pause, the helpers can sleep and Rust reached the last
+worker sooner. The [original comparison](https://raw.githubusercontent.com/wiki/garacil/paslang/p810-dispatch.csv)
+also includes a fresh set of pasroutines for each dispatch and a C
+team that spins continuously. Each percentile uses sorted index
+`floor(count × percentile / 100)` starting at zero.
 
 ## Tasks and deadlines
 
@@ -474,5 +476,8 @@ For P807 and P812, divide the batch duration by the operation count
 for per-operation rows. For P823a divide `nanoseconds` by `count`.
 For P827 convert the entire `ns` field to milliseconds. The P810 CSV
 already reports microseconds and includes p95, p99 and maxima.
+For P859b, group the raw rounds by series, language, body and pause.
+Subtract 1,000 times `body_us` from `whole_ns` for net nanoseconds.
+Sort each metric separately and divide by 1,000 for microseconds.
 The other links include the source, compiler flags and controls for
 the corresponding workload.
