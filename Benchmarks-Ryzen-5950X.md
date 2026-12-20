@@ -538,6 +538,49 @@ off, Linux 7.3.8, x86-64-v3, Go 1.27.5 and Rust 1.100.1. Each series
 used two warm-ups and 48 measured processes per combination,
 including startup, template construction, scoring and exit.
 
+## Retaining the last 64 strings
+
+[P835 programs and commands](https://github.com/garacil/paslang/blob/64d4328d60849475c5f9d7c157c90560c89e2442/scripts/bench/aggregateidentity/README.md#retaining-one-batch-of-strings) · [Raw samples, including warm-ups](https://raw.githubusercontent.com/wiki/garacil/paslang/p835-ring.csv)
+
+The program copies 4,096 strings in batches of 64. It stores a pointer
+to the row array in a global record, scores each batch and checks the
+pointer after walking the retained strings. The ring keeps the last 64
+copies. The other mode keeps all 4,096. A second program runs both
+modes with the array private. Times include process startup and exit.
+
+| Array and results retained, ms | [Previous Paslang](https://github.com/garacil/paslang/tree/5ed5c9bf8d390757aaafe22c8f2f58550399e62f) | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Published, last 64 | 3.608 / 3.649 | **2.612 / 2.614** | 5.506 / 5.443 | 3.693 / 3.690 |
+| Private, last 64 | 3.595 / 3.594 | **2.591 / 2.629** | 5.550 / 5.550 | 3.672 / 3.677 |
+| Published, all 4,096 | 13.566 / 13.451 | 13.620 / 13.511 | **9.802 / 9.802** | 30.690 / 30.249 |
+| Private, all 4,096 | 13.137 / 13.113 | 13.125 / 13.117 | **9.807 / 9.781** | 30.196 / 30.011 |
+
+In the published ring, Paslang took 27.6% less time than the previous
+build, 29.3% less than Rust and 52.6% less than Go in the first series.
+The middle half of the times spanned 2.577–2.794 ms for Paslang,
+3.659–3.772 ms for Rust and 5.426–5.583 ms for Go. The previous
+Paslang range overlapped Rust's. The grid counts only the first row
+and uses the first series. Go led both tests that kept all copies.
+In those two tests the old and new Paslang ranges overlapped.
+
+The compiler proves that the global pointer is used only to check
+identity. Both Paslang builds reuse displaced buffers. The new build
+places the templates and the first buffers together when the retained
+array fits in one batch. In a separate debugger run, one 2 MiB page
+held 104 templates and 65 of the 128 destinations. Each build copied
+54,637,568 bytes and printed `4096 1389511872` in ring mode.
+
+In 24 additional rounds, median minor page faults fell from 906 to
+313 and median peak RSS from 3,608 to 3,464 KiB. With transparent huge
+pages disabled for the child processes, Paslang took 3.483 ms, Rust
+3.742 ms and Go 9.324 ms. ARM64 under QEMU checked correctness only.
+
+Both series ran on December 20, 2026 on CPU 10 of the Ryzen 9 5950X
+with boost off, Linux 7.3.8, x86-64-v3, Go 1.27.5 and Rust 1.100.1.
+Each combination had two warm-ups and 48 measured processes. Each
+series used all 24 orders twice. The second reversed both the rounds
+and the order within each round.
+
 ## Retained strings
 
 [P844 programs, checksums and page controls](https://github.com/garacil/paslang/blob/760e846b148f9289e0f6defc103292e5464287c3/scripts/bench/readplace/lifetime/README.md)
@@ -616,6 +659,12 @@ Select `fresh` for P831 and `reuse` for P865. Divide
 `nanoseconds` by one million. Use the median and the exclusive quartiles
 from Python's `statistics.quantiles`. The output column includes the
 row count and checksum.
+
+For P835, discard rounds −2 and −1. Group by `series`, `case`, `mode`
+and `variant`. Divide `ns` by one million and use inclusive quartiles.
+The grid uses series 1, case `record`, mode `ring`. The two Paslang
+builds are `base` and `candidate`.
+
 For P851 group the CSV by `test`, `series` and `client`. Divide `ns`
 by one million for milliseconds. The `text-launch` rows also have
 `process_ns` for the whole process. The `-before` series used the
