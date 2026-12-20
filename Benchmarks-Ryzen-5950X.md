@@ -499,6 +499,45 @@ scoring and exit. Each combination ran twice for warm-up and 48 times
 for measurement. The second series reversed the initial order. The
 CSV includes short strings and four-batch controls.
 
+## Explicit buffer reuse
+
+[P865 programs and commands](https://github.com/garacil/paslang/blob/a6dc8b99efa2019ecc7ceaf419197e5056067285/scripts/bench/readplace/copies/README.md) · [4,608 measured runs in CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p865-copies.csv)
+
+Go led the explicit reuse control in P831. P865 repeats that test
+with the same source. The program keeps 64 buffers, resizes each
+one only if the length changes and copies every byte. The 4,096-copy
+run still writes 54,637,568 bytes and returns `4096 1559740608`.
+
+| Whole process, ms | [Previous Paslang](https://github.com/garacil/paslang/tree/c25ffcc70420b95ab89f99a849a3e83a17c3c93f) | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 256 long copies | 1.758 / 1.747 | **0.744 / 0.743** | 1.400 / 1.403 | 1.862 / 1.879 |
+| 4,096 long copies | 3.086 / 3.054 | **2.054 / 2.009** | 2.851 / 2.813 | 3.163 / 3.150 |
+
+For 4,096 copies, Paslang took 33.5% less time than the previous
+build, 28.0% less than Go and 35.1% less than Rust in the first
+series. The middle half of the Paslang times was 1.968–2.193 ms.
+Go took 2.661–2.973 ms and Rust 3.119–3.294 ms over the same
+quartiles. The second series reversed the initial order. The grid
+counts only the 4,096-copy row from the first series.
+
+The change saves time on the first writes. Once the compiler
+proves that both arrays stay private, the runtime can place the
+templates and buffers together. In a separate debugger run, one
+2 MiB page held all 104 templates and 60 of the 64 destinations.
+The other four used the ordinary heap. Median minor page faults
+fell from 724 to 90 and median peak RSS from 2,580 to 2,444 KiB.
+With transparent huge pages disabled for each child, a separate
+24-round test took 2.858 ms in Paslang, 3.928 in Go and 3.137 in Rust.
+
+The owned-copy control took 3.045 / 3.040 ms against 3.045 / 3.059
+previously. Its peak RSS rose by 4 KiB to 2,584 KiB. The CSV includes
+both this control and the reference-only and short-string cases.
+
+The December 20 runs used CPU 10 on the Ryzen 9 5950X with boost
+off, Linux 7.3.8, x86-64-v3, Go 1.27.5 and Rust 1.100.1. Each series
+used two warm-ups and 48 measured processes per combination,
+including startup, template construction, scoring and exit.
+
 ## Retained strings
 
 [P844 programs, checksums and page controls](https://github.com/garacil/paslang/blob/760e846b148f9289e0f6defc103292e5464287c3/scripts/bench/readplace/lifetime/README.md)
@@ -571,8 +610,9 @@ each median.
 
 For P807 and P812, divide the batch duration by the operation count
 for per-operation rows. For P823a divide `nanoseconds` by `count`.
-For P831 group by `series`, `shape`, `batches`, `language` and `mode`.
-The grid uses the first series with `long`, `64` and `fresh`. Divide
+For P831 and P865 group by `series`, `shape`, `batches`, `language` and `mode`.
+Both grid rows use the first series with `long` and `64`.
+Select `fresh` for P831 and `reuse` for P865. Divide
 `nanoseconds` by one million. Use the median and the exclusive quartiles
 from Python's `statistics.quantiles`. The output column includes the
 row count and checksum.
