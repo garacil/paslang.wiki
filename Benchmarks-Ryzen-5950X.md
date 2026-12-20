@@ -198,6 +198,69 @@ benchmarks above are the reproducible three-language comparisons.
 
 ## Embedded text
 
+[P851 programs and commands](https://github.com/garacil/paslang/blob/d0314bf4ed05106c73c78bde89cb6b6eb1da2d14/scripts/bench/includetext/README.md) · [Shift and XOR control](https://github.com/garacil/paslang/blob/d0314bf4ed05106c73c78bde89cb6b6eb1da2d14/scripts/bench/withcalls/README.md) · [All 558 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p851-loops.csv)
+
+On December 20 each program read 125 KiB of embedded text 256 times.
+All three carried the previous product across passes and returned
+`17574021580920511269`. CPU 4 ran the programs in rotating order for
+15 rounds after one warm-up per language. The first two series timed
+the loop alone. Two more series added an external clock around the
+driver's subprocess call, including launch, output and exit.
+
+| Median ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Previous loop, first | 38.992 | 39.206 | 38.878 |
+| Previous loop, repeat | 38.974 | 39.201 | 38.861 |
+| Loop, first | 38.868 | 39.222 | 38.863 |
+| Loop, repeat | 38.848 | 39.202 | 38.849 |
+| Loop with external clock, first | 38.846 | 39.208 | 38.858 |
+| Loop with external clock, repeat | 38.857 | 39.202 | 38.845 |
+| Whole process, first | 40.360 | 41.327 | 40.697 |
+| Whole process, repeat | 40.372 | 41.295 | 40.668 |
+
+The [grid](Performance-grid) uses the first series for each interval.
+Compared with the previous compiler, the loop saved 124 µs and 126 µs.
+Rust led by 5.3 µs in the first series and Paslang led by 1.0 µs in
+the repeat. Their quartiles overlap in both series. The loop timings
+with the external clock enabled also changed order.
+
+The full process took 0.30–0.34 ms less in Paslang than in Rust and
+0.92–0.97 ms less than in Go. These intervals include the Python
+launcher and differences in linking. The middle halves are disjoint.
+
+| Quartile, ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Loop, first p25 | 38.845 | 39.198 | 38.852 |
+| Loop, first p75 | 38.881 | 39.237 | 38.876 |
+| Loop, repeat p25 | 38.832 | 39.188 | 38.836 |
+| Loop, repeat p75 | 38.866 | 39.204 | 38.863 |
+| Process, first p25 | 40.350 | 41.289 | 40.661 |
+| Process, first p75 | 40.367 | 41.355 | 40.707 |
+| Process, repeat p25 | 40.362 | 41.266 | 40.663 |
+| Process, repeat p75 | 40.389 | 41.327 | 40.685 |
+
+Paslang now starts its monitor thread when a second routine is created.
+With just the main routine, a trace of the previous executable showed
+14 monitor sleeps and one preemption signal. The new trace shows neither.
+Its amd64 loop uses one multiplier per run and handles 32 bytes per
+back edge. Rust handles 20 and Go one. Across five separate runs,
+`perf stat` counted 102.51 million user instructions per process for
+Paslang, 103.54 million for Rust and 262.55 million for Go.
+
+A control on CPU 10 ran 16 million dependent shift and XOR steps,
+with two warm-ups and 24 balanced rounds per series. The checksums
+matched at 1742373843. Paslang's median was 2.4 µs lower than Rust's in
+the first series and 2.2 µs lower in the repeat. The quartiles overlap.
+
+| Median ms | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Previous shifts, first | 28.552 | 28.772 | 28.446 |
+| Previous shifts, repeat | 28.560 | 28.782 | 28.443 |
+| Shifts, first | 28.448 | 28.779 | 28.450 |
+| Shifts, repeat | 28.439 | 28.775 | 28.441 |
+
+### Earlier embedded text measurement (P827)
+
 [P827 programs and commands](https://github.com/garacil/paslang/blob/92e3e5f502a40d6cc4275d4c288d85863931a532/scripts/bench/includetext/README.md) · [Download P827 CSV](https://raw.githubusercontent.com/wiki/garacil/paslang/p827-embedded-text.csv)
 
 The paslang program declares its input with
@@ -474,6 +537,10 @@ each median.
 
 For P807 and P812, divide the batch duration by the operation count
 for per-operation rows. For P823a divide `nanoseconds` by `count`.
+For P851 group the CSV by `test`, `series` and `client`. Divide `ns`
+by one million for milliseconds. The `text-launch` rows also have
+`process_ns` for the whole process. The `-before` series used the
+[previous compiler](https://github.com/garacil/paslang/tree/423bcc43fecf2df752d99527e2089aeda8edc697).
 For P827 convert the entire `ns` field to milliseconds. The P810 CSV
 already reports microseconds and includes p95, p99 and maxima.
 For P859b, group the raw rounds by series, language, body and pause.

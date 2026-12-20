@@ -81,8 +81,11 @@ from December 16–20, 2026. Paslang wrote 200,000 flat JSON objects in
 53.65 ms, Rust in 86.18 ms and Go in 265.42 ms. The tables include
 peak memory, all 96 short-copy layouts in CSV, vector loops, rotations,
 file reads and parallel dispatch. Paslang recorded the lowest median in
-[35 of 40 selected rows](Performance-grid), including 0.972 µs of
+[36 of 41 selected rows](Performance-grid), including 0.972 µs of
 overhead for a [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work).
+The [embedded text program](Benchmarks-Ryzen-5950X#embedded-text)
+finished in 40.360 ms, compared with 40.697 ms for Rust and 41.327 ms
+for Go. The loop alone was within 0.02% of Rust in both series.
 [Measurement data](Benchmarks-Ryzen-5950X#checking-the-results)
 
 [Where paslang is faster](Performance-grid) gives timings for strings, channels, sockets and computation, plus a grid of all 47 benchmark programs. [Earlier Go comparisons](Benchmarks) · [How to reproduce the results](Benchmark-Harness)

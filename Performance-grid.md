@@ -6,8 +6,12 @@
 
 [Ryzen 9 benchmark details](Benchmarks-Ryzen-5950X) · [December 19 medians and quartiles](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen-5950x-dec19.csv) · [All 320 JSON rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p638-json.csv)
 
-Paslang recorded the lowest median in **35 of the 40 rows** below.
+Paslang recorded the lowest median in **36 of the 41 rows** below.
 The two tables cover selected workloads and include two memory measurements.
+Two rows measure the same embedded text checksum. Paslang finished the
+whole process first in both series. The loop alone was effectively tied
+with Rust.
+
 In the [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work),
 the last worker started after **0.600 µs**, compared with 0.660 µs in Go
 and 1.180 µs in Rust. Median overhead through return fell from 1.102
@@ -101,7 +105,13 @@ interquartile ranges overlapped.
 | Optional C call, compare 16 bytes (P823a), ns/call | 9.348 | 70.913 | **3.013** |
 | Cached 4 KiB positional read (P807), ns/read | 850.366 | 899.397 | **773.729** |
 | Direct 4 KiB positional read (P807), µs/read | 15.446 | 16.139 | **15.407** |
-| Checksum of 125 KiB of embedded text, 256 passes (P827), ms | 38.997 | 39.229 | **38.879** |
+| Embedded text checksum, 125 KiB × 256, loop (P851), ms | 38.868 | 39.222 | **38.863** |
+| Embedded text checksum, 125 KiB × 256, whole process (P851), ms | **40.360** | 41.327 | 40.697 |
+
+The [embedded text results](Benchmarks-Ryzen-5950X#embedded-text)
+separate the loop from the whole process. The latter includes the
+Python launcher, output collection and exit. On the repeat Paslang
+took 40.372 ms, Rust 40.668 ms and Go 41.295 ms.
 
 The dispatch used 100 µs bodies, a 200 µs pause and a 1,500 µs spin budget. Dispatch overhead subtracts the duration of one body. THP stands for transparent huge pages. Each entry gives the first measured series for that workload. The [full comparison](Benchmarks-Ryzen-5950X) includes the other series and timing boundaries.
 
