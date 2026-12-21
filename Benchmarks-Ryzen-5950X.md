@@ -10,6 +10,8 @@ number of accumulators and the depth.
 
 Paslang finished the four-worker string test in **4.062 ms** with the
 host page policy and **5.819 ms** with transparent huge pages disabled.
+Paslang read [32,768 short requests](#reading-short-requests) into
+record fields in 3.091 ms, ahead of Rust at 3.198 ms and Go at 3.570 ms.
 Paslang read [4,096 long lines](#reading-long-lines) from a file
 in 10.800 ms, compared with 15.745 ms in Rust and 30.038 ms in Go.
 Rust led both 4 KiB positional read tests. With 16 active
@@ -285,6 +287,65 @@ Paslang's median was 0.30% above Rust and 0.59% below Go.
 A program that uses only the length of an embedded constant can omit
 the payload entirely. The full checksum reads every byte.
 
+## Reading short requests
+
+[Programs and build commands for P866](https://github.com/garacil/paslang/blob/bafe25b1bab6015d7f9e8684d77e43f817dd4df7/scripts/bench/readplace/README.md#reading-short-requests-into-record-fields-p866) · [Download all 4,592 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p866-readplace.csv)
+
+Paslang took **3.091 ms** to read 32,768 short requests into record
+fields, down from 3.575 ms. That saved **13.5%** of the previous time.
+It also took 3.3% less time than Rust and 13.4% less than Go.
+Reversing the launch order preserved the lead.
+
+| Whole process | Paslang | [Previous Paslang](https://github.com/garacil/paslang/tree/bbd50139917e2c9c8e3e728fb2fc3bdc5f3d90d4) | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| First median, ms | **3.091** | 3.575 | 3.570 | 3.198 |
+| Middle 50%, ms | 3.077–3.114 | 3.552–3.594 | 3.513–3.624 | 3.166–3.244 |
+| Second median, ms | **3.039** | 3.521 | 3.533 | 3.186 |
+| Middle 50%, ms | 3.004–3.079 | 3.484–3.562 | 3.493–3.608 | 3.152–3.221 |
+| First series, median peak RSS in KiB | 2,836 | 2,836 | 5,736 | **2,280** |
+| First series, median minor page faults | 678 | 678 | 135 | **87** |
+
+Each program read the same 2,261,006 bytes of ASCII from a cached
+regular file. It retained 64 strings at a time and scored the records
+in order. All runs printed `32768 826288598` and exited successfully.
+There were no major page faults. Rust used the least memory.
+
+On December 21, 2026, the Ryzen 9 5950X ran Linux 7.3.8 with boost off.
+The receiver ran on CPU 10. Paslang and Go used one scheduler processor.
+The parent opened the file before timing each launch through process
+exit. Each series included four warmups and 72 measured runs per build,
+with each of the 24 orders represented three times. The second series
+reversed the round sequence and the order inside each round.
+
+Both Paslang programs, Go 1.27.5 and Rust 1.100.1 targeted x86-64-v3.
+The Paslang programs linked the base SDK. A separate 24-round check
+with the AVX2 SDK took 3.133 ms against 3.550 before. ARM64 ran under
+QEMU for correctness only.
+
+### What changed in the reader
+
+Both Paslang builds and Rust made 278 reads including EOF. Go made
+559. In Paslang, 32,492 lines already fit in the unread part of the
+buffer. On a hit, the SSE2 search now combines four comparison masks
+in byte order and finds the first set bit without reloading the data.
+Separate instrumented runs put delimiter search at 1.103 ms, down
+from 1.224 ms. String construction stayed near 2.29 ms. The probes add
+overhead and their times do not sum to the uninstrumented result.
+
+The Rust executable locks standard input once and unrolls the reads
+within a batch. Go stores the results in a local array. Paslang keeps
+the lock per line so other readers can make progress. When the compiler
+proves that the destination belongs to the current stack frame, it
+saves its address across the read and stores the returned pointer and
+length directly. Shared destinations retain the GC write barrier.
+
+The same runs measured the P832 file and pipe inputs. Paslang took
+10.807 and 11.635 ms respectively, close to the previous 10.826 and
+11.639 ms. When closures retained the short requests, Go led at
+4.115 ms against 5.258 ms for Paslang. Rust led with one oversized line
+and 63 short requests. The [full comparison](https://github.com/garacil/paslang/blob/bafe25b1bab6015d7f9e8684d77e43f817dd4df7/scripts/bench/readplace/README.md#reading-short-requests-into-record-fields-p866)
+includes both orders and the in-memory control.
+
 ## Reading long lines
 
 [P832 programs and commands](https://github.com/garacil/paslang/blob/9f3e4071fd308d204cb9b154da120a45570c4787/scripts/bench/readplace/README.md#reading-long-lines-on-the-ryzen-9-5950x-p832) · [Download all 4,592 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p832-readplace.csv)
@@ -347,7 +408,8 @@ comparison uses ASCII with a line feed after each request.
 | One oversized line and 63 short lines | 1.784 / 1.798 | 1.596 / 1.612 | **1.450 / 1.475** |
 | 4,096 in-memory copies, 64 live | **3.025 / 3.022** | 5.459 / 5.484 | 3.447 / 3.441 |
 
-Rust led on sustained short requests and the oversized line. The ranges
+In P832, Rust led on sustained short requests and the oversized line.
+[P866](#reading-short-requests) improved the short field case. The P832 ranges
 for Paslang and Go overlapped on short fields. Go led on closure capture.
 The in-memory control uses the P831 program. The grid retains the results
 from its own run.
@@ -770,9 +832,10 @@ Select `fresh` for P831 and `reuse` for P865. Divide
 from Python's `statistics.quantiles`. The output column includes the
 row count and checksum.
 
-For P832 discard rounds −4 through −1 and group by `series`, `input`
+For P832 and P866, discard rounds −4 through −1 and group by `series`, `input`
 and `variant`. Divide `ns` by one million and use inclusive quartiles.
-The grid uses series 1, inputs `long` and `pipe`. Compare `candidate`
+The grid uses series 1 with `long` and `pipe` for P832 and `short`
+for P866. Compare `candidate`
 with `base`, `go` and `rust`. The `avx2` series compares `finalavx`
 with `prioravx` and both reference builds. Each record includes the
 output, exit code, minor and major faults and peak RSS.
