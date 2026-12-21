@@ -15,7 +15,7 @@ workers, Paslang recorded the lowest median for both the last start
 and the overhead through return. Rust had lower mean and 99th-percentile
 overhead with a 200 µs pause and 100 µs per body.
 
-All times below were measured on Linux amd64, December 16–20, 2026,
+All times below were measured on Linux amd64, December 16–21, 2026,
 on the same 16-core, 32-thread AMD Ryzen 9 5950X with Go 1.27.5 and
 Rust 1.100.1. Each test links to the source revision for that milestone.
 The measurements span several paslang compiler builds. ARM64 under
@@ -560,7 +560,7 @@ build, 29.3% less than Rust and 52.6% less than Go in the first series.
 The middle half of the times spanned 2.577–2.794 ms for Paslang,
 3.659–3.772 ms for Rust and 5.426–5.583 ms for Go. The previous
 Paslang range overlapped Rust's. The grid counts only the first row
-and uses the first series. Go led both tests that kept all copies.
+and uses the first series. Go led both full-retention tests in P835.
 In those two tests the old and new Paslang ranges overlapped.
 
 The compiler proves that the global pointer is used only to check
@@ -580,6 +580,47 @@ with boost off, Linux 7.3.8, x86-64-v3, Go 1.27.5 and Rust 1.100.1.
 Each combination had two warm-ups and 48 measured processes. Each
 series used all 24 orders twice. The second reversed both the rounds
 and the order within each round.
+
+## Retaining all string copies
+
+[P836 programs and commands](https://github.com/garacil/paslang/blob/9fcf341c893a4282bb51529c997553e65f8e645c/scripts/bench/aggregateidentity/README.md#retaining-all-string-copies) · [Raw samples, including warm-ups](https://raw.githubusercontent.com/wiki/garacil/paslang/p836-retained.csv)
+
+Each program copies 54,637,568 bytes from 104 templates, scores the
+rows and then reads the 4,096 retained strings. The published case
+also saves a pointer to the row array in a global record, checks it
+after the last read and clears it. The private control omits those
+steps. Both print `4096 2069217152`.
+
+The two series ran on December 21, 2026 on CPU 10 with boost off,
+one runtime processor and the host's transparent huge page policy.
+Each cell gives the two medians in milliseconds from launch through
+exit. Each series used two warm-ups and 48 measured processes per
+build. All 24 orders occurred twice. The second series reversed
+the first. The grid uses the first published result.
+
+| Array | [Previous Paslang](https://github.com/garacil/paslang/tree/49d2e8e1a44d03da0b2e8700eed845a55db8cfbe) | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Published | 13.545 / 13.522 | **7.325 / 7.283** | 9.838 / 9.813 | 29.959 / 29.911 |
+| Private | 13.148 / 12.938 | **7.035 / 6.971** | 9.817 / 9.657 | 29.948 / 29.396 |
+
+For the published case, the first series had interquartile ranges of
+7.282–7.371 ms for Paslang, 9.730–9.935 ms for Go and 29.767–30.116 ms
+for Rust. With only 64 copies retained, the two Paslang builds had
+overlapping middle halves.
+
+The compiler proved that the pointer could only identify the array.
+The runtime put the string data in one 54 MiB mapping and released
+it on return. A debugger trace found 4,096 disjoint destinations in
+each program. In a separate 24-round run, median minor faults fell
+from 3,252 to 104 and peak RSS from 59,352 to 55,760 KiB. In 36
+instrumented runs the median collection count during the work
+went from five to zero.
+
+With transparent huge pages disabled for the children, the published
+test took 29.016 / 29.752 ms in Paslang, 33.314 / 34.230 ms in Go
+and 29.110 / 29.889 ms in Rust. These two series used 24 measured
+processes per build. Paslang's middle half overlapped Rust's in both.
+Treat these results as parity.
 
 ## Retained strings
 
@@ -664,6 +705,10 @@ For P835, discard rounds −2 and −1. Group by `series`, `case`, `mode`
 and `variant`. Divide `ns` by one million and use inclusive quartiles.
 The grid uses series 1, case `record`, mode `ring`. The two Paslang
 builds are `base` and `candidate`.
+
+For P836, use the same calculation with mode `all`. Series 1 and 2
+use the host page policy. The CSV also contains the separate memory
+run (`memory`) and two runs without huge pages (`off` and `off2`).
 
 For P851 group the CSV by `test`, `series` and `client`. Divide `ns`
 by one million for milliseconds. The `text-launch` rows also have
