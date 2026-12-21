@@ -81,8 +81,12 @@ from December 16–21, 2026. Paslang wrote 200,000 flat JSON objects in
 53.65 ms, Rust in 86.18 ms and Go in 265.42 ms. The tables include
 peak memory, all 96 short-copy layouts in CSV, vector loops, rotations,
 file reads and parallel dispatch. Paslang recorded the lowest median in
-[40 of 45 selected rows](Performance-grid), including 0.972 µs of
+[42 of 47 selected rows](Performance-grid), including 0.972 µs of
 overhead for a [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work).
+[Reading 4,096 long lines](Benchmarks-Ryzen-5950X#reading-long-lines)
+from a file took 10.800 ms in Paslang, 15.745 ms in Rust and 30.038 ms
+in Go. Paslang used more memory than both. Rust led on sustained short
+requests and Go on closure capture.
 For [4,096 owned string copies](Benchmarks-Ryzen-5950X#copying-long-strings),
 Paslang took 3.042 ms, Rust 3.476 ms and Go 5.535 ms.
 With [explicit buffer reuse](Benchmarks-Ryzen-5950X#explicit-buffer-reuse),
