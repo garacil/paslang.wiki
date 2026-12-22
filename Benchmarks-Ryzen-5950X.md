@@ -26,7 +26,12 @@ lines from a file took 7.593 ms in Paslang, 15.556 ms in Rust and
 29.834 ms in Go. Paslang used 1,692 KiB of peak resident memory for
 both inputs, the least of the three.
 
-Rust led both 4 KiB positional read tests. With 16 active
+In the [read and UDP tests](#short-system-calls-p830), Paslang had the lowest median
+in both orders. It read 4 KiB from cache in **762.246 ns** and handled
+8,192 UDP datagrams on one CPU in **34.005 ms**. Direct reads were
+effectively tied with Rust at about **15.35 µs**.
+
+With 16 active
 workers, Paslang recorded the lowest median for both the last start
 and the overhead through return. Rust had lower mean and 99th-percentile
 overhead with a 200 µs pause and 100 µs per body.
@@ -643,6 +648,61 @@ In P832, Rust led on sustained short requests and the oversized line.
 for Paslang and Go overlapped on short fields. Go led on closure capture.
 The in-memory control uses the P831 program. The grid retains the results
 from its own run.
+
+## Short system calls (P830)
+
+[Read programs and commands](https://github.com/garacil/paslang/blob/5baaddd5501bc72dbcf49a1c85acbb682a953abc/scripts/bench/alignedio/README.md) · [UDP and scheduling controls](https://github.com/garacil/paslang/blob/5baaddd5501bc72dbcf49a1c85acbb682a953abc/scripts/bench/udpqueue/README.md) · [All samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p830.csv) · [Controls](https://raw.githubusercontent.com/wiki/garacil/paslang/p830-controls.csv)
+
+On December 22, each client read the same 4 KiB blocks at 256 offsets
+in a 1 MiB file on ext4 and NVMe. The programs timed 131,072 cached
+reads or 4,096 direct reads. The UDP clients sent 8,192 datagrams of
+4 KiB on loopback and checked the same atomic count and checksum.
+UDP timing includes process startup and exit. All cases used CPU 4.
+The last also allowed CPU 20 on the same physical core.
+
+The two series ran all client orders equally often, first forward
+and then in reverse. Each had 96 rounds for cached reads and each
+UDP case and 192 for direct reads. The grid shows the first median.
+
+| Workload | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: |
+| Cache, ns/read | 762.246 / 764.792 | 895.755 / 900.718 | 767.108 / 770.432 |
+| Direct, µs/read | 15.345 / 15.341 | 16.000 / 15.980 | 15.371 / 15.344 |
+| UDP, 1 CPU, ms | 34.005 / 34.098 | 42.979 / 43.043 | 34.635 / 34.711 |
+| UDP, 2 CPUs, ms | 32.431 / 34.026 | 39.940 / 42.154 | 33.166 / 34.640 |
+
+Paslang had the lowest median in both series for all four workloads.
+Direct reads were effectively tied with Rust. The differences between
+the two medians were 25.9 and 2.7 ns per read. For each round we also
+computed 100 × (Paslang time / Rust time − 1). The 95% bootstrap
+intervals for the median paired difference were −0.18% to +0.02% and
+−0.12% to +0.08% (10,000 resamples of rounds, seed 830). Both include
+zero. These runs give no evidence of a repeatable direct I/O lead.
+
+The Paslang Syscall control took 762.739 / 763.376 ns from cache
+and 15.342 / 15.333 µs with direct I/O. It uses the same scheduler.
+
+At the first-series medians Paslang processed 240,908 packets/s on
+one CPU and 252,595 with its SMT sibling available. Both variants
+used one scheduler processor. The two-CPU elapsed times varied
+between series in all three languages.
+
+On one CPU the separate 100,000-call getpid control took 34.975 ms
+in Paslang, 35.427 ms in Go and 35.292 ms in Rust. A second routine
+parked on a channel increased Paslang's UDP median from 32.323 to
+33.275 ms in the control run. This comparison used a separate set
+of processes from the three-language table.
+
+| Workload | Series | Paslang | Go | Rust |
+| --- | --- | ---: | ---: | ---: |
+| Cache, ns/read | forward | 761.191–763.662 | 892.211–899.672 | 765.077–768.605 |
+| Cache, ns/read | reverse | 763.200–781.716 | 895.380–909.717 | 765.507–772.300 |
+| Direct, µs/read | forward | 15.297–15.412 | 15.916–16.081 | 15.330–15.421 |
+| Direct, µs/read | reverse | 15.281–15.395 | 15.889–16.079 | 15.277–15.408 |
+| UDP, 1 CPU, ms | forward | 33.935–34.147 | 42.743–43.309 | 34.555–34.805 |
+| UDP, 1 CPU, ms | reverse | 34.047–34.156 | 42.797–43.413 | 34.657–34.796 |
+| UDP, 2 CPUs, ms | forward | 32.334–32.592 | 39.814–40.503 | 33.106–33.263 |
+| UDP, 2 CPUs, ms | reverse | 32.304–34.188 | 39.685–42.308 | 33.033–34.814 |
 
 ## File reads and memory
 
