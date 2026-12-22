@@ -77,21 +77,29 @@ each with a self-test of thousands of clients in one process. ([Examples](Exampl
 ## Benchmarks
 
 The [Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) cover measurements
-from December 16–21, 2026. Paslang wrote 200,000 flat JSON objects in
+from December 16–22, 2026. Paslang wrote 200,000 flat JSON objects in
 53.65 ms, Rust in 86.18 ms and Go in 265.42 ms. The tables include
 peak memory, all 96 short-copy layouts in CSV, vector loops, rotations,
 file reads and parallel dispatch. Paslang recorded the lowest median in
-[44 of 49 selected rows](Performance-grid), including 0.972 µs of
+[52 of 57 selected rows](Performance-grid), including 0.972 µs of
 overhead for a [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work).
 For [one line over 1 MiB and 63 short lines](Benchmarks-Ryzen-5950X#reading-an-oversized-line),
 Paslang took 1.362 ms, Rust 1.467 ms and Go 1.614 ms. Paslang also
 had the lowest median peak resident memory at 1,692 KiB.
-Paslang read [32,768 short requests](Benchmarks-Ryzen-5950X#reading-short-requests)
-into record fields in 3.091 ms, Rust in 3.198 ms and Go in 3.570 ms.
-Rust used the least memory. Go led when closures retained the requests.
-[Reading 4,096 long lines](Benchmarks-Ryzen-5950X#reading-long-lines)
-from a file took 10.800 ms in Paslang, 15.745 ms in Rust and 30.038 ms
-in Go. Paslang used more memory than both on these long lines.
+
+Replacing [eight million closures](Benchmarks-Ryzen-5950X#retained-closures)
+took 33.565 ms in Paslang, 97.279 ms in Rust and 198.804 ms in Go.
+Keeping 32,768 short lines in closures took 1.768 ms, 4.503 ms and
+4.079 ms, respectively. Paslang also had the lowest elapsed time and
+peak memory for [deep recursion and many recursive tasks](Benchmarks-Ryzen-5950X#recursive-calls)
+on one and 32 CPUs. Go incurred the fewest minor faults.
+
+Paslang read [32,768 short requests into record fields](Benchmarks-Ryzen-5950X#private-input-records)
+in 1.765 ms, Rust in 3.204 ms and Go in 3.603 ms. Reading 4,096 long
+lines from a file took 7.593 ms in Paslang, 15.556 ms in Rust and
+29.834 ms in Go. Paslang used 1,692 KiB of peak resident memory for
+both inputs, the least of the three.
+
 For [4,096 owned string copies](Benchmarks-Ryzen-5950X#copying-long-strings),
 Paslang took 3.042 ms, Rust 3.476 ms and Go 5.535 ms.
 With [explicit buffer reuse](Benchmarks-Ryzen-5950X#explicit-buffer-reuse),

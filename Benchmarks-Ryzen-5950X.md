@@ -12,16 +12,26 @@ Paslang finished the four-worker string test in **4.062 ms** with the
 host page policy and **5.819 ms** with transparent huge pages disabled.
 A batch with [one oversized line](#reading-an-oversized-line) took
 1.362 ms in Paslang, 1.467 ms in Rust and 1.614 ms in Go.
-Paslang read [32,768 short requests](#reading-short-requests) into
-record fields in 3.091 ms, ahead of Rust at 3.198 ms and Go at 3.570 ms.
-Paslang read [4,096 long lines](#reading-long-lines) from a file
-in 10.800 ms, compared with 15.745 ms in Rust and 30.038 ms in Go.
+
+Replacing [eight million closures](#retained-closures)
+took 33.565 ms in Paslang, 97.279 ms in Rust and 198.804 ms in Go.
+Keeping 32,768 short lines in closures took 1.768 ms, 4.503 ms and
+4.079 ms, respectively. Paslang also had the lowest elapsed time and
+peak memory for [deep recursion and many recursive tasks](#recursive-calls)
+on one and 32 CPUs. Go incurred the fewest minor faults.
+
+Paslang read [32,768 short requests into record fields](#private-input-records)
+in 1.765 ms, Rust in 3.204 ms and Go in 3.603 ms. Reading 4,096 long
+lines from a file took 7.593 ms in Paslang, 15.556 ms in Rust and
+29.834 ms in Go. Paslang used 1,692 KiB of peak resident memory for
+both inputs, the least of the three.
+
 Rust led both 4 KiB positional read tests. With 16 active
 workers, Paslang recorded the lowest median for both the last start
 and the overhead through return. Rust had lower mean and 99th-percentile
 overhead with a 200 µs pause and 100 µs per body.
 
-All times below were measured on Linux amd64, December 16–21, 2026,
+All times below were measured on Linux amd64, December 16–22, 2026,
 on the same 16-core, 32-thread AMD Ryzen 9 5950X with Go 1.27.5 and
 Rust 1.100.1. Each test links to the source revision for that milestone.
 The measurements span several paslang compiler builds. ARM64 under
@@ -33,6 +43,132 @@ a median. A slash separates independent series in run order. Small
 differences with overlapping quartiles can reverse on another run.
 
 [December 19 medians and quartiles](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen-5950x-dec19.csv) · [All 320 JSON rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/p638-json.csv)
+
+## Retained closures
+
+[P748 code and commands](https://github.com/garacil/paslang/blob/72c1e88a27de9ec6c9b0cfd5080e7e4054f4984d/scripts/bench/gc/README.md#retained-closures-on-the-ryzen-9-5950x-p748) · [All 1,040 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p748-closures.csv)
+
+On December 22, each program replaced eight million closures in 64
+slots. Every iteration called a different slot. In the input test,
+the program called all 64 closures after reading each batch. The three
+builds and the previous Paslang build printed identical checksums.
+Both comparisons ran on CPU 10 with boost off, four warmups and
+48 measured rounds per series. Each of the 24 orders occurred twice.
+The second series reversed the rounds and the order within each round.
+The times include startup and exit.
+
+Median process times in milliseconds, forward / reverse
+
+| Workload | Paslang | Previous (P868) | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 8 million replacements | 33.565 / 33.539 | 567.200 / 567.206 | 198.804 / 198.301 | 97.279 / 97.412 |
+| 32,768 short lines in closures | 1.768 / 1.772 | 5.175 / 5.175 | 4.079 / 4.082 | 4.503 / 4.523 |
+
+Peak resident memory in KiB / minor page faults, first series medians
+
+| Workload | Paslang | Previous | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 8 million replacements | 1,692 / 47 | 6,184 / 2,201 | 8,298 / 737.5 | 2,288 / 83 |
+| 32,768 short lines in closures | 1,692 / 49 | 3,864 / 1,084 | 7,808 / 144 | 2,268 / 85.5 |
+
+The first-series middle halves for replacements were 33.529–33.672 ms
+in Paslang, 96.795–98.201 in Rust and 198.381–199.450 in Go. For input
+they were 1.763–1.793, 4.480–4.526 and 4.047–4.112 ms, respectively.
+The intervals stayed separate when the run order reversed.
+
+In the replacement loop, Go inlines the factory and allocates 40 bytes
+per closure, including a code pointer. Rust increments two reference
+counts and replaces a 32-byte boxed environment. It drops the old box
+and calls through the table. The previous Paslang factory allocated
+40 bytes and the caller used a locked block copy. The new loop keeps
+the indirect call and the string sharing check. It uses 64 typed
+32-byte environments and 64 code and link pairs in the caller's frame.
+A copied or published closure keeps independent storage.
+
+For the input test, Go allocates a 24-byte environment per line and
+Rust boxes a three-word string. The previous Paslang loop allocates
+both a cell and a scope box on every iteration. The new loop reads
+into the private array and calls the consumer directly in the second
+pass. It preserves the timing of the call and all input checks.
+
+The separate heap control measured eight million stores of existing
+callbacks at 34.199 / 34.201 ms against 37.538 / 37.531 ms for
+pointers. Both use a 16-byte stride and the same pointer barrier.
+
+## Recursive calls
+
+[P870 code and commands](https://github.com/garacil/paslang/blob/a6dc9755d842ea8f3f30a04387c6e0230ea3a149/scripts/bench/stackgrow/README.md#recursive-frames-p870-21-december-2026) · [All 896 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p870-stackgrow.csv)
+
+On December 21, `deep` descended one million calls twenty times
+in a single task. In `many`, 2,000 tasks descended 20,000 calls each.
+Rust used native threads and `black_box` to preserve recursion.
+Go and Paslang used their own schedulers. All three kept the recursive
+call. Paslang recovered the argument on return and reduced its frame
+from 48 to 16 bytes. It led in elapsed time and peak resident memory
+in both orders. Go had the fewest minor faults.
+
+Each series compared four builds including the preceding Paslang
+compiler (P869), with four warmups and 24 measured rounds, one per
+order. The second series reversed the rounds and the order within
+each round. Transparent huge pages were set to `always`, boost off.
+
+Median elapsed time in milliseconds, forward / reverse
+
+| Case | Previous | Paslang | Go | Rust |
+|---|---:|---:|---:|---:|
+| `deep`, one CPU | 200.440 / 198.119 | 78.787 / 79.621 | 184.532 / 184.946 | 185.407 / 184.227 |
+| `many`, one CPU | 833.657 / 835.336 | 151.100 / 151.728 | 1790.053 / 1749.996 | 809.703 / 816.893 |
+| `deep`, 32 CPUs | 201.243 / 201.564 | 80.127 / 83.600 | 176.363 / 177.794 | 198.730 / 199.169 |
+| `many`, 32 CPUs | 110.322 / 110.740 | 33.085 / 30.625 | 120.397 / 121.414 | 151.171 / 152.330 |
+
+Median peak resident memory in KiB, forward / reverse
+
+| Case | Previous | Paslang | Go | Rust |
+|---|---:|---:|---:|---:|
+| `deep`, one CPU | 81008 / 81008 | 31092 / 31092 | 60972 / 61996 | 33716 / 33524 |
+| `many`, one CPU | 54912 / 57600 | 7296 / 6912 | 9770 / 9764 | 52144 / 52158 |
+| `deep`, 32 CPUs | 81076 / 81076 | 31160 / 31160 | 63930 / 63100 | 33364 / 33280 |
+| `many`, 32 CPUs | 136192 / 136192 | 23680 / 23168 | 38486 / 38608 | 55994 / 57046 |
+
+Median minor page faults, forward / reverse
+
+| Case | Previous | Paslang | Go | Rust |
+|---|---:|---:|---:|---:|
+| `deep`, one CPU | 2904 / 2904 | 2167 / 2167 | 159 / 160 | 7897.5 / 7899.5 |
+| `many`, one CPU | 13892.5 / 14575 | 1994.5 / 1915 | 130.5 / 131 | 316391 / 316398.5 |
+| `deep`, 32 CPUs | 2921 / 2921 | 2184 / 2184 | 184.5 / 183.5 | 7898 / 7899 |
+| `many`, 32 CPUs | 35147.5 / 35196.5 | 7199 / 6959 | 277.5 / 276 | 316372 / 316375 |
+
+## Private input records
+
+[P868 code and commands](https://github.com/garacil/paslang/blob/ca675c2aefdbfb722ac46ace046b0d37736fd3dc/scripts/bench/readplace/README.md#reusing-storage-for-private-input-records-p868) · [All 5,312 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p868-readplace.csv)
+
+On December 22, the compiler reused input storage after proving that
+a batch of 64 records stayed private. The reader ran on CPU 10 and
+the pipe producer on CPU 12. Each main series had four warmups
+and 72 measured rounds with all 24 orders three times, reversed
+in the second series. Timings include process startup and exit.
+
+| Input | Paslang | P870 | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 32,768 short lines | 1.765 / 1.767 | 3.079 / 3.080 | 3.603 / 3.535 | 3.204 / 3.182 |
+| 4,096 long lines | 7.593 / 7.539 | 11.044 / 10.449 | 29.834 / 29.402 | 15.556 / 15.458 |
+| Same long lines through a pipe | 8.437 / 8.376 | 11.891 / 11.601 | 31.848 / 31.395 | 16.502 / 16.352 |
+
+First-series medians for peak resident memory in KiB / minor faults
+
+| Input | Paslang | P870 | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| Empty file | 1,692 / 41 | 1,692 / 40 | 3,572 / 97 | 2,286 / 81 |
+| 64 short lines | 1,692 / 48 | 1,692 / 47 | 3,572 / 97 | 2,292 / 84 |
+| 32,768 short lines | 1,692 / 49 | 2,836 / 677 | 7,788 / 136 | 2,288 / 85 |
+| 4,096 long lines | 1,692 / 321 | 12,260 / 1,110 | 8,308 / 373 | 3,826 / 487 |
+| Same long lines through a pipe | 1,692 / 321 | 12,256 / 1,109 | 8,308 / 376.5 | 3,826 / 488 |
+
+The oversized control took 1.377 / 1.379 ms in Paslang. It incurred
+370 minor faults in the first series, against 366 previously, 122 in
+Go and 354 in Rust. Go still led the closure control at P868.
+[The later closure comparison](#retained-closures) uses the same input.
 
 ## Writing JSON objects
 
@@ -328,6 +464,8 @@ Paslang took about 1% longer than the previous build.
 
 ## Reading short requests
 
+These P866 measurements precede [private input records](#private-input-records) and [retained closures](#retained-closures).
+
 [Programs and build commands for P866](https://github.com/garacil/paslang/blob/bafe25b1bab6015d7f9e8684d77e43f817dd4df7/scripts/bench/readplace/README.md#reading-short-requests-into-record-fields-p866) · [Download all 4,592 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p866-readplace.csv)
 
 Paslang took **3.091 ms** to read 32,768 short requests into record
@@ -386,6 +524,8 @@ The same runs measured the P832 file and pipe inputs. Paslang took
 includes both orders and the in-memory control.
 
 ## Reading long lines
+
+These P832 measurements precede [private input records](#private-input-records) and [retained closures](#retained-closures).
 
 [P832 programs and commands](https://github.com/garacil/paslang/blob/9f3e4071fd308d204cb9b154da120a45570c4787/scripts/bench/readplace/README.md#reading-long-lines-on-the-ryzen-9-5950x-p832) · [Download all 4,592 observations](https://raw.githubusercontent.com/wiki/garacil/paslang/p832-readplace.csv)
 
@@ -871,13 +1011,18 @@ Select `fresh` for P831 and `reuse` for P865. Divide
 from Python's `statistics.quantiles`. The output column includes the
 row count and checksum.
 
-For P832, P866 and P867, discard rounds −4 through −1 and group by `series`, `input`
-and `variant`. Divide `ns` by one million and use inclusive quartiles.
-The grid uses series 1 with `long` and `pipe` for P832, `short`
-for P866 and `huge` for P867. Compare `candidate`
-with `base`, `go` and `rust`. The `avx2` series compares `finalavx`
-with `prioravx` and both reference builds. Each record includes the
-output, exit code, minor and major faults and peak RSS.
+For P748, P870 and P868, discard negative rounds. Group P748 by
+`series`, `case` and `program`. Group P870 by `series`, `cpus`, `case`
+and `program`. Divide `ns` (P748) or `nanoseconds` (P870) by one
+million for milliseconds. The grid uses the forward series.
+
+For P832, P866, P867 and P868, discard negative rounds and group by
+`series`, `input` and `variant`. Divide `ns` by one million and use
+inclusive quartiles. The grid uses `series1` for `short`, `long` and
+`pipe` from P868 and the first series of `huge` from P867. Compare
+`candidate` with `base`, `go` and `rust`. The AVX2 control compares
+`finalavx` with `prioravx` and both reference builds. Each record
+includes output, exit code, minor and major faults and peak RSS.
 
 For P835, discard rounds −2 and −1. Group by `series`, `case`, `mode`
 and `variant`. Divide `ns` by one million and use inclusive quartiles.
