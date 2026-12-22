@@ -2,55 +2,13 @@
 
 _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
 
-The [Ryzen 9 5950X comparisons](Benchmarks-Ryzen-5950X) cover measurements
-from December 16–22, 2026. Paslang wrote 200,000 flat JSON objects in
-53.65 ms, Rust in 86.18 ms and Go in 265.42 ms. The tables include
-peak memory, all 96 short-copy layouts in CSV, vector loops, rotations,
-file reads and parallel dispatch. Paslang recorded the lowest median in
-[59 of 59 selected rows](Performance-grid), including 0.972 µs of
-overhead for a [16-worker loop](Benchmarks-Ryzen-5950X#parallel-work).
-In the [read and UDP tests](Benchmarks-Ryzen-5950X#short-system-calls-p830), Paslang had the lowest median
-in both orders. It read 4 KiB from cache in **762.246 ns** and handled
-8,192 UDP datagrams on one CPU in **34.005 ms**. Direct reads were
-effectively tied with Rust at about **15.35 µs**.
-The [16-byte optional C call](Benchmarks-Ryzen-5950X#full-sqlite-queries-on-the-ryzen-9-5950x-p873)
-took 2.836 ns in Paslang, 3.022 ns in Rust and 70.409 ns in Go.
-The [256 SQLite queries](Benchmarks-Ryzen-5950X#full-sqlite-queries-on-the-ryzen-9-5950x-p873)
-took 89.861 ms in Paslang, 90.771 ms in Rust and 91.801 ms in Go.
-For [one line over 1 MiB and 63 short lines](Benchmarks-Ryzen-5950X#reading-an-oversized-line),
-Paslang took 1.362 ms, Rust 1.467 ms and Go 1.614 ms. Paslang also
-had the lowest median peak resident memory at 1,692 KiB.
+On **22 December 2026**, we reran the workloads from all five README tables on one
+**AMD Ryzen 9 5950X** with Linux 7.3.8, Go 1.27.5 and Rust 1.100.1.
+[Paslang at `5baaddd5`](https://github.com/garacil/paslang/commit/5baaddd5501bc72dbcf49a1c85acbb682a953abc)
+recorded the lowest median in **82 of 96 measurements**.
+Rust led in **11** and Go in **3**.
 
-Replacing [eight million closures](Benchmarks-Ryzen-5950X#retained-closures)
-took 33.565 ms in Paslang, 97.279 ms in Rust and 198.804 ms in Go.
-Keeping 32,768 short lines in closures took 1.768 ms, 4.503 ms and
-4.079 ms, respectively. Paslang also had the lowest elapsed time and
-peak memory for [deep recursion and many recursive tasks](Benchmarks-Ryzen-5950X#recursive-calls)
-on one and 32 CPUs. Go incurred the fewest minor faults.
-
-Paslang read [32,768 short requests into record fields](Benchmarks-Ryzen-5950X#private-input-records)
-in 1.765 ms, Rust in 3.204 ms and Go in 3.603 ms. Reading 4,096 long
-lines from a file took 7.593 ms in Paslang, 15.556 ms in Rust and
-29.834 ms in Go. Paslang used 1,692 KiB of peak resident memory for
-both inputs, the least of the three.
-
-For [4,096 owned string copies](Benchmarks-Ryzen-5950X#copying-long-strings),
-Paslang took 3.042 ms, Rust 3.476 ms and Go 5.535 ms.
-With [explicit buffer reuse](Benchmarks-Ryzen-5950X#explicit-buffer-reuse),
-the times were 2.054 ms for Paslang, 2.851 ms for Go and 3.163 ms for Rust.
-[Keeping the last 64 copies](Benchmarks-Ryzen-5950X#retaining-the-last-64-strings)
-took 2.612 ms in Paslang, 3.693 ms in Rust and 5.506 ms in Go.
-[Keeping all 4,096 copies](Benchmarks-Ryzen-5950X#retaining-all-string-copies)
-took 7.325 ms in Paslang, 9.838 ms in Go and 29.959 ms in Rust with
-the host page policy.
-The [embedded text program](Benchmarks-Ryzen-5950X#embedded-text)
-finished in 15.058 ms, compared with 40.990 ms for Rust and 41.628 ms
-for Go. The loop took 13.428 ms against 38.883 ms and 39.234 ms respectively.
-[Measurement data](Benchmarks-Ryzen-5950X#checking-the-results)
-
-[Where paslang is faster](Performance-grid) compares paslang, Go and Rust by workload, CPU count and ownership mode. The grid includes the December 2026 measurements and a coverage table for all 47 benchmark programs. [Harness and reproduction instructions](Benchmark-Harness)
-
-[Integer reductions](Performance-grid#integer-reductions) compares XOR loops and array sums in paslang, Go and Rust. A separate Rust formula shows what changes when the programmer calculates XOR directly from the endpoints. [20 rounds in CSV](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/samples.csv) · [Verify the medians and quartiles](https://github.com/garacil/paslang/blob/8db8ae263b16f71c2d04251cf61398965bbaf560/scripts/bench/reductions/README.md#check-the-published-numbers)
+[All 96 results](Performance-grid) · [How to reproduce them](Ryzen-9-reproduction) · [Individual rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen9-samples.csv) · [Earlier Ryzen 9 measurements](Benchmarks-Ryzen-5950X)
 
 <!-- P548407 results navigation -->
 [UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).

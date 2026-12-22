@@ -2,6 +2,16 @@
 
 [Benchmark index](Benchmarks) · [Performance grid](Performance-grid) · [Reproduction guide](Benchmark-Harness)
 
+On **22 December 2026**, we reran the workloads from all five README tables on one
+**AMD Ryzen 9 5950X** with Linux 7.3.8, Go 1.27.5 and Rust 1.100.1.
+[Paslang at `5baaddd5`](https://github.com/garacil/paslang/commit/5baaddd5501bc72dbcf49a1c85acbb682a953abc)
+recorded the lowest median in **82 of 96 measurements**.
+Rust led in **11** and Go in **3**.
+
+[All 96 results](Performance-grid) · [How to reproduce them](Ryzen-9-reproduction) · [Individual rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen9-samples.csv) · [Earlier Ryzen 9 measurements](Benchmarks-Ryzen-5950X)
+
+## Earlier measurements by compiler revision
+
 Paslang took **53.650 ms** to write 200,000 flat JSON objects, against
 86.177 ms in Rust and 265.422 ms in Go. It also had the lowest median
 for all 96 short-copy layouts in two orders, and for rotations of
