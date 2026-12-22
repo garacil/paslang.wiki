@@ -340,6 +340,57 @@ benchmarks above are the reproducible three-language comparisons.
 
 ## Embedded text
 
+### Repeated passes (P872)
+
+[Programs and commands](https://github.com/garacil/paslang/blob/b46775032d4cd4e125b1f4a9071d87fd0f28f914/scripts/bench/includetext/README.md) · [All 624 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p872.csv)
+
+On December 22, 2026, the original 125 KiB loop took **13.428 ms** in
+Paslang, **38.883 ms** in Rust and **39.234 ms** in Go. The reverse order
+gave 13.420, 38.872 and 39.224 ms respectively. The checksum remained
+`17574021580920511269` in every run. Paslang also finished first
+when the timer included process launch, output collection and exit.
+
+The compiler recognizes repeated passes over an immutable byte range
+when the counters and accumulator are private and the multiplier is
+odd. XOR with a byte changes two words with the same low byte by the
+same amount. After a pass over *n* bytes, their difference is multiplied
+by the factor raised to *n*, with 64-bit wraparound. The low byte
+repeats within 256 passes. The program learns that cycle as it runs.
+It can then process four passes together and apply the high parts
+of their starting values in order. All four use each byte and perform
+each XOR and multiplication. Short runs can finish before a cycle
+repeats. The original loop handles unproved bounds.
+
+The Ryzen 9 5950X ran Linux 7.3.8 with boost off. All programs ran on
+logical CPU 4. Paslang and Rust 1.100.1 targeted the host CPU and
+Go 1.27.5 used x86-64-v3. Each series used two warm-up rounds and all
+24 launch orders of the four builds once. The second series reversed
+the order of rounds and the order within each round. Each entry gives
+the median and the inclusive 25th and 75th percentiles in brackets.
+
+| Input and interval, ms | Previous Paslang | Paslang | Go | Rust |
+| --- | ---: | ---: | ---: | ---: |
+| 125 KiB, loop, forward | 38.883 [38.852–38.920] | 13.428 [13.416–13.442] | 39.234 [39.217–39.253] | 38.883 [38.863–38.916] |
+| 125 KiB, process, forward | 40.525 [40.481–40.617] | 15.058 [15.019–15.091] | 41.628 [41.510–41.662] | 40.990 [40.949–41.097] |
+| 125 KiB, loop, reverse | 38.880 [38.849–38.905] | 13.420 [13.404–13.429] | 39.224 [39.208–39.303] | 38.872 [38.864–38.901] |
+| 125 KiB, process, reverse | 40.529 [40.492–40.602] | 15.030 [15.006–15.082] | 41.571 [41.515–41.644] | 40.949 [40.917–41.007] |
+| 4,093 B, loop, forward | 2.571 [2.565–2.596] | 0.657 [0.651–0.658] | 2.073 [2.063–2.099] | 1.944 [1.937–1.949] |
+| 4,093 B, process, forward | 4.118 [4.103–4.163] | 2.204 [2.193–2.232] | 4.224 [4.187–4.711] | 3.831 [3.784–3.914] |
+| 4,093 B, loop, reverse | 2.576 [2.570–2.588] | 0.656 [0.649–0.658] | 2.087 [2.071–2.109] | 1.948 [1.944–1.963] |
+| 4,093 B, process, reverse | 4.098 [4.092–4.119] | 2.194 [2.188–2.203] | 4.215 [4.188–4.325] | 3.815 [3.804–3.829] |
+| 65,537 B, loop, forward | 39.822 [39.784–39.868] | 10.946 [10.924–10.955] | 40.164 [40.146–40.195] | 39.810 [39.786–39.832] |
+| 65,537 B, process, forward | 41.496 [41.407–41.585] | 12.580 [12.548–12.631] | 42.479 [42.393–42.586] | 41.899 [41.790–42.025] |
+| 65,537 B, loop, reverse | 39.795 [39.777–39.811] | 10.949 [10.923–10.971] | 40.154 [40.141–40.199] | 39.804 [39.781–39.847] |
+| 65,537 B, process, reverse | 41.385 [41.315–41.461] | 12.538 [12.454–12.622] | 42.468 [42.293–42.619] | 41.818 [41.667–41.992] |
+
+The two extra inputs start at offsets 3 and 15. The first uses 521
+passes and multiplier 257. The second uses 512 passes and multiplier
+16,777,619. Their files include the skipped prefix. Only the original
+input contributes to the grid. The loop and process times come from
+the same runs.
+
+### Earlier serial loop (P851)
+
 [P851 programs and commands](https://github.com/garacil/paslang/blob/d0314bf4ed05106c73c78bde89cb6b6eb1da2d14/scripts/bench/includetext/README.md) · [Shift and XOR control](https://github.com/garacil/paslang/blob/d0314bf4ed05106c73c78bde89cb6b6eb1da2d14/scripts/bench/withcalls/README.md) · [All 558 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p851-loops.csv)
 
 On December 20 each program read 125 KiB of embedded text 256 times.
@@ -360,7 +411,7 @@ driver's subprocess call, including launch, output and exit.
 | Whole process, first | 40.360 | 41.327 | 40.697 |
 | Whole process, repeat | 40.372 | 41.295 | 40.668 |
 
-The [grid](Performance-grid) uses the first series for each interval.
+The [grid](Performance-grid) now uses the first P872 series for both intervals.
 Compared with the previous compiler, the loop saved 124 µs and 126 µs.
 Rust led by 5.3 µs in the first series and Paslang led by 1.0 µs in
 the repeat. Their quartiles overlap in both series. The loop timings
@@ -1032,6 +1083,11 @@ builds are `base` and `candidate`.
 For P836, use the same calculation with mode `all`. Series 1 and 2
 use the host page policy. The CSV also contains the separate memory
 run (`memory`) and two runs without huge pages (`off` and `off2`).
+
+For P872, exclude negative rounds and group by `case`, `series` and
+`client`. Divide `ns` and `process_ns` by one million. The grid uses
+`original` and `forward`. The previous compiler came from
+[72c1e88a](https://github.com/garacil/paslang/tree/72c1e88a27de9ec6c9b0cfd5080e7e4054f4984d).
 
 For P851 group the CSV by `test`, `series` and `client`. Divide `ns`
 by one million for milliseconds. The `text-launch` rows also have
