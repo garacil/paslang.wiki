@@ -6,6 +6,8 @@ On **23 December 2026**, Paslang had the lowest median in **96 of 96
 comparisons** in each of two series on an AMD Ryzen 9 5950X.
 We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](https://github.com/garacil/paslang/commit/9064440ab433af5da00aec2688758b5f29fabae6).
 
+[New dispatch measurements for active and parked workers](Parallel-dispatch)
+
 [All 96 results](Performance-grid) · [How to reproduce them](Ryzen-9-reproduction) · [Individual rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen9-samples.csv) · [Earlier Ryzen 9 measurements](Benchmarks-Ryzen-5950X)
 
 ## Earlier measurements by compiler revision

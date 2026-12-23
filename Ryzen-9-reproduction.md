@@ -13,10 +13,12 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[New dispatch measurements for active and parked workers](Parallel-dispatch)
+
 In 7 comparisons the lowest two medians differed by at most 1% in
 at least one series. In 6, Paslang's interquartile range overlapped
 that of Go or Rust. Treat the two 4 KiB reads as practical ties with
-Rust. Rust also had lower mean and p99 dispatch overhead, and Go
+Rust. In that run Rust had lower mean and p99 dispatch overhead, and Go
 incurred fewer minor page faults in the stack tests. See the
 [separate series, dispatch tails and page faults](https://github.com/garacil/paslang/wiki/Ryzen-9-reproduction#both-series)
 and the [previous 82 of 96 results](https://github.com/garacil/paslang/blob/64a3fa657b8f0bb066667dd985b0cb5b9f7aa5e1/README.md#benchmarks).
