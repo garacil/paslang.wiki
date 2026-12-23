@@ -13,6 +13,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[Terminal session timings and peak memory](Terminal-sessions)
+
 [Plain HTTP timings and peak memory](Plain-HTTP)
 
 [JSON API timings and peak memory](Json-API)
