@@ -15,6 +15,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[Collector pauses and elapsed time](Collector-pauses)
+
 [Concurrent recursion timings](Concurrent-recursion)
 
 [Cache replacement timings and peak memory](Cache-replacement)
@@ -59,6 +61,27 @@ two unbuffered channels and one Rust worker thread.
 | 2,000 tasks × 20,000 calls, 32 CPUs, ms | **27.896** | 119.199 | 150.448 |
 | 8 million closures in 64 slots, ms | **33.628** | 199.250 | 97.176 |
 | 32,768 short requests retained by closures, ms | **1.904** | 4.110 | 4.598 |
+
+### Collector pauses
+
+Each value is in **microseconds** on the same Ryzen 9. We summed the
+global stops in each completed collection, then took each process's
+mean and maximum. The table shows the median of each statistic over
+24 fresh processes per program on 23 December 2026.
+
+| CPUs | Workload | Paslang mean | Go mean | Paslang max | Go max |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 4 | Depth-18 trees | **7.71** | 19.18 | **28.47** | 69.79 |
+| 4 | 256 MiB turnover | **15.62** | 24.48 | **25.36** | 36.56 |
+| 32 | Depth-18 trees | **9.33** | 44.63 | **45.17** | 345.77 |
+| 32 | 256 MiB turnover | **22.80** | 80.13 | **38.13** | 289.51 |
+
+Paslang had shorter mean and maximum cycle pauses on both workloads.
+Go completed the 256 MiB turnover sooner. Rust frees its trees through
+ownership, so its comparison is in the elapsed-time and memory tables.
+This series is separate from the 96 comparisons above.
+
+[Workloads and budget](https://github.com/garacil/paslang/blob/a251fec62a177c418d10ec9ad8b13dfbf8a8535d/scripts/bench/gc/README.md#cycle-pauses) · [Timings, memory and raw samples](https://github.com/garacil/paslang/wiki/Collector-pauses)
 
 ### Sixteen routines in deep recursion
 
