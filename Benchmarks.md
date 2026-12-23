@@ -2,11 +2,9 @@
 
 _[Home](Home) · [Installation](Installation) · [Harness](Benchmark-Harness) · [Frozen 1.2.405 results](Benchmark-Results-P525-405)_
 
-On **22 December 2026**, we reran the workloads from all five README tables on one
-**AMD Ryzen 9 5950X** with Linux 7.3.8, Go 1.27.5 and Rust 1.100.1.
-[Paslang at `5baaddd5`](https://github.com/garacil/paslang/commit/5baaddd5501bc72dbcf49a1c85acbb682a953abc)
-recorded the lowest median in **82 of 96 measurements**.
-Rust led in **11** and Go in **3**.
+On **23 December 2026**, Paslang had the lowest median in **96 of 96
+comparisons** in each of two series on an AMD Ryzen 9 5950X.
+We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](https://github.com/garacil/paslang/commit/9064440ab433af5da00aec2688758b5f29fabae6).
 
 [All 96 results](Performance-grid) · [How to reproduce them](Ryzen-9-reproduction) · [Individual rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen9-samples.csv) · [Earlier Ryzen 9 measurements](Benchmarks-Ryzen-5950X)
 
