@@ -15,6 +15,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[Cache replacement timings and peak memory](Cache-replacement)
+
 [Stack growth, page faults and peak memory](Stack-growth)
 
 [New dispatch measurements for active and parked workers](Parallel-dispatch)
@@ -55,6 +57,27 @@ two unbuffered channels and one Rust worker thread.
 | 2,000 tasks × 20,000 calls, 32 CPUs, ms | **27.896** | 119.199 | 150.448 |
 | 8 million closures in 64 slots, ms | **33.628** | 199.250 | 97.176 |
 | 32,768 short requests retained by closures, ms | **1.904** | 4.110 | 4.598 |
+
+### Replacing a 48 MiB cache
+
+On 23 December 2026 each program filled and dropped a cache twenty
+times on four cores of the same Ryzen 9. Each row gives the median of
+48 processes across two balanced series. Entries are written sparsely,
+so peak resident memory can fall below the logical cache size.
+
+| Other workers | Metric | Paslang | Go | Rust |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | Time (ms) | **129.0** | 149.0 | 568.5 |
+| 0 | Peak MiB | **45.7** | 97.6 | 50.2 |
+| 4 | Time (ms) | **180.0** | 309.0 | 774.5 |
+| 4 | Peak MiB | **45.5** | 99.2 | 50.4 |
+
+Paslang had the lowest elapsed time and peak memory in both cases.
+Go incurred fewer minor page faults. The three compilers could
+optimize the temporary buffers freely. These additional measurements
+are separate from the 96 comparisons above.
+
+[Cache programs and method](https://github.com/garacil/paslang/blob/f104fd67c4ad3b71dc4377c845e733fec8181450/scripts/bench/gc/README.md#replacing-a-cache-on-ryzen-9-p768-23-december-2026) · [Both series and collector checks](https://github.com/garacil/paslang/wiki/Cache-replacement)
 
 ### Stack growth after the allocator change
 
