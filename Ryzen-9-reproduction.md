@@ -13,6 +13,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[Concurrent recursion timings](Concurrent-recursion)
+
 [Cache replacement timings and peak memory](Cache-replacement)
 
 [Stack growth, page faults and peak memory](Stack-growth)

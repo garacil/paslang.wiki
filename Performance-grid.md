@@ -15,6 +15,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[Concurrent recursion timings](Concurrent-recursion)
+
 [Cache replacement timings and peak memory](Cache-replacement)
 
 [Stack growth, page faults and peak memory](Stack-growth)
@@ -57,6 +59,30 @@ two unbuffered channels and one Rust worker thread.
 | 2,000 tasks × 20,000 calls, 32 CPUs, ms | **27.896** | 119.199 | 150.448 |
 | 8 million closures in 64 slots, ms | **33.628** | 199.250 | 97.176 |
 | 32,768 short requests retained by closures, ms | **1.904** | 4.110 | 4.598 |
+
+### Sixteen routines in deep recursion
+
+On 23 December 2026 we measured how long all sixteen routines took
+to reach the bottom of their stacks on the same Ryzen 9. Each time
+is a median in milliseconds over 40 processes. Narrow and alternating
+use 30,000 calls through one and two functions respectively. Wide uses
+6,000 calls with 48 extra integers in every frame.
+
+| CPUs | Recursion | Paslang | Go | Rust |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | Narrow | **3.544** | 40.261 | 11.663 |
+| 1 | Alternating | **3.332** | 39.885 | 11.453 |
+| 1 | Wide | **8.823** | 15.263 | 20.204 |
+| 16 | Narrow | **1.576** | 7.493 | 1.725 |
+| 16 | Alternating | **1.516** | 7.207 | 1.870 |
+| 16 | Wide | **2.495** | 8.954 | 2.674 |
+
+Paslang had the lowest median time in all six descents. Rust used less
+peak resident memory. On 16 CPUs Go finished the subsequent forced
+collection sooner. These additional timings are separate from the
+96 comparisons above.
+
+[Programs and method](https://github.com/garacil/paslang/blob/ed1c750aa672c78f38322e903751cf1c2ff00757/scripts/bench/gc/README.md#concurrent-recursion-on-ryzen-9-p752-23-december-2026) · [Both series, memory and controls](https://github.com/garacil/paslang/wiki/Concurrent-recursion)
 
 ### Replacing a 48 MiB cache
 
