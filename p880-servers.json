@@ -1,0 +1,3603 @@
+{
+  "format": "paslang-server-bench-v2",
+  "date": "2026-12-23 20:24:59",
+  "machine": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+  "runs": 3,
+  "cpus": [
+    "native",
+    "base"
+  ],
+  "pairs": [
+    {
+      "pair": "httpd",
+      "cpu": "native",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12181341700488701,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 45768,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.04116130800684914,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20120,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.04122317902510986,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 19260,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1120563389849849,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 33224,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.13174551900010556,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43804,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.041112085978966206,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 21492,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.12181341700488701,
+        0.1120563389849849,
+        0.13174551900010556
+      ],
+      "paslang_s": [
+        0.04116130800684914,
+        0.04122317902510986,
+        0.041112085978966206
+      ],
+      "go_mb": [
+        44.6953125,
+        32.4453125,
+        42.77734375
+      ],
+      "paslang_mb": [
+        19.6484375,
+        18.80859375,
+        20.98828125
+      ],
+      "ratios": [
+        0.3379045512301637,
+        0.3678790454740235,
+        0.3120568068727504
+      ],
+      "ratio": 0.3379045512301637,
+      "ratio_mem": 0.45931878367272394,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "httpd",
+      "cpu": "native",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.204410686972551,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 158508,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.15512267599115148,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 36972,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.15434136003023013,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 40236,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.209839567018207,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 159984,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.3822895310004242,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 155888,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.17492055299226195,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 30632,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        1.204410686972551,
+        2.209839567018207,
+        1.3822895310004242
+      ],
+      "paslang_s": [
+        0.15512267599115148,
+        0.15434136003023013,
+        0.17492055299226195
+      ],
+      "go_mb": [
+        154.79296875,
+        156.234375,
+        152.234375
+      ],
+      "paslang_mb": [
+        36.10546875,
+        39.29296875,
+        29.9140625
+      ],
+      "ratios": [
+        0.12879549946627697,
+        0.06984278964580531,
+        0.12654407710493487
+      ],
+      "ratio": 0.12654407710493487,
+      "ratio_mem": 0.23325005677946856,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "dnsd",
+      "cpu": "native",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.07291194202844054,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 21348,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.06119479303015396,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 13056,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.05108540703076869,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 12816,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.08137876202818006,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 18072,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.06140257604420185,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 18672,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.06121243303641677,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 13180,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.07291194202844054,
+        0.08137876202818006,
+        0.06140257604420185
+      ],
+      "paslang_s": [
+        0.06119479303015396,
+        0.05108540703076869,
+        0.06121243303641677
+      ],
+      "go_mb": [
+        20.84765625,
+        17.6484375,
+        18.234375
+      ],
+      "paslang_mb": [
+        12.75,
+        12.515625,
+        12.87109375
+      ],
+      "ratios": [
+        0.8392972581402907,
+        0.627748638067002,
+        0.9969033382630689
+      ],
+      "ratio": 0.8392972581402907,
+      "ratio_mem": 0.699228791773779,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "dnsd",
+      "cpu": "native",
+      "n": 5000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12173844099743292,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 28444,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.07127757696434855,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20248,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.0815031539532356,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20676,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.14181059802649543,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 28160,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12158654700033367,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 32024,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.07129314698977396,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 21404,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.12173844099743292,
+        0.14181059802649543,
+        0.12158654700033367
+      ],
+      "paslang_s": [
+        0.07127757696434855,
+        0.0815031539532356,
+        0.07129314698977396
+      ],
+      "go_mb": [
+        27.77734375,
+        27.5,
+        31.2734375
+      ],
+      "paslang_mb": [
+        19.7734375,
+        20.19140625,
+        20.90234375
+      ],
+      "ratios": [
+        0.5854976980184228,
+        0.5747324606727052,
+        0.5863571978039503
+      ],
+      "ratio": 0.5854976980184228,
+      "ratio_mem": 0.726901982843482,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "termd",
+      "cpu": "native",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11159410496475175,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 38512,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1532262699911371,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 28472,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1341815539635718,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 30768,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11184227000921965,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 38816,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12175893998937681,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 41932,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.14784802496433258,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 32552,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.11159410496475175,
+        0.11184227000921965,
+        0.12175893998937681
+      ],
+      "paslang_s": [
+        0.1532262699911371,
+        0.1341815539635718,
+        0.14784802496433258
+      ],
+      "go_mb": [
+        37.609375,
+        37.90625,
+        40.94921875
+      ],
+      "paslang_mb": [
+        27.8046875,
+        30.046875,
+        31.7890625
+      ],
+      "ratios": [
+        1.373067780233869,
+        1.199739185841906,
+        1.2142683319781855
+      ],
+      "ratio": 1.2142683319781855,
+      "ratio_mem": 0.7926628194558945,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "OVER BUDGET"
+    },
+    {
+      "pair": "termd",
+      "cpu": "native",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 4.18485005403636,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 154036,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.2306712070130743,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 79144,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.1657247779658064,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 81960,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 4.186282138980459,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 161900,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 4.162153162993491,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 148668,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.1822905910084955,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 96040,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        4.18485005403636,
+        4.186282138980459,
+        4.162153162993491
+      ],
+      "paslang_s": [
+        1.2306712070130743,
+        1.1657247779658064,
+        1.1822905910084955
+      ],
+      "go_mb": [
+        150.42578125,
+        158.10546875,
+        145.18359375
+      ],
+      "paslang_mb": [
+        77.2890625,
+        80.0390625,
+        93.7890625
+      ],
+      "ratios": [
+        0.29407773065275555,
+        0.27846302262123945,
+        0.28405744447861025
+      ],
+      "ratio": 0.28405744447861025,
+      "ratio_mem": 0.5320834090732036,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "apisrv",
+      "cpu": "native",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.14197861001593992,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 49288,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.09148469899082556,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 39964,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.08369261398911476,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 37660,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.13170420099049807,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 44296,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12173285096650943,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 40948,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.0932534160092473,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 45084,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.14197861001593992,
+        0.13170420099049807,
+        0.12173285096650943
+      ],
+      "paslang_s": [
+        0.09148469899082556,
+        0.08369261398911476,
+        0.0932534160092473
+      ],
+      "go_mb": [
+        48.1328125,
+        43.2578125,
+        39.98828125
+      ],
+      "paslang_mb": [
+        39.02734375,
+        36.77734375,
+        44.02734375
+      ],
+      "ratios": [
+        0.6443555052451534,
+        0.6354589554448066,
+        0.7660497168090046
+      ],
+      "ratio": 0.6443555052451534,
+      "ratio_mem": 0.9022033592197941,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "apisrv",
+      "cpu": "native",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.3737085700267926,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 193548,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.3515831680269912,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 76236,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.32886424503521994,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 48944,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.2025132639682852,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 168716,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.1906312099890783,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 158696,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.3414077640045434,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 73168,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        1.3737085700267926,
+        1.2025132639682852,
+        2.1906312099890783
+      ],
+      "paslang_s": [
+        0.3515831680269912,
+        0.32886424503521994,
+        0.3414077640045434
+      ],
+      "go_mb": [
+        189.01171875,
+        164.76171875,
+        154.9765625
+      ],
+      "paslang_mb": [
+        74.44921875,
+        47.796875,
+        71.453125
+      ],
+      "ratios": [
+        0.2559372313009112,
+        0.2734807630728083,
+        0.15584903677431197
+      ],
+      "ratio": 0.2559372313009112,
+      "ratio_mem": 0.4336755257355556,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "httpd",
+      "cpu": "base",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11243421898689121,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 47844,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.04193769698031247,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 19868,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.04127578402403742,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20836,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11218449397711083,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 50924,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11240758799249306,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43052,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.04123924201121554,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 22440,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\nstats.json: 2001 connections, 6001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.11243421898689121,
+        0.11218449397711083,
+        0.11240758799249306
+      ],
+      "paslang_s": [
+        0.04193769698031247,
+        0.04127578402403742,
+        0.04123924201121554
+      ],
+      "go_mb": [
+        46.72265625,
+        49.73046875,
+        42.04296875
+      ],
+      "paslang_mb": [
+        19.40234375,
+        20.34765625,
+        21.9140625
+      ],
+      "ratios": [
+        0.3729976279303547,
+        0.3679277105128181,
+        0.36687240379154495
+      ],
+      "ratio": 0.3679277105128181,
+      "ratio_mem": 0.435498704121729,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "httpd",
+      "cpu": "base",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.37314460700145,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 173548,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.16781484801322222,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 32256,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.165528159996029,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 28576,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.4087666780105792,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 164320,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/httpd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.2730811610235833,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 146224,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/httpd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.17484577500727028,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 34560,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\nstats.json: 10001 connections, 30001 requests, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        1.37314460700145,
+        1.4087666780105792,
+        1.2730811610235833
+      ],
+      "paslang_s": [
+        0.16781484801322222,
+        0.165528159996029,
+        0.17484577500727028
+      ],
+      "go_mb": [
+        169.48046875,
+        160.46875,
+        142.796875
+      ],
+      "paslang_mb": [
+        31.5,
+        27.90625,
+        33.75
+      ],
+      "ratios": [
+        0.12221207231748245,
+        0.11749863379064532,
+        0.13734063495739007
+      ],
+      "ratio": 0.12221207231748245,
+      "ratio_mem": 0.19629990262901656,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "dnsd",
+      "cpu": "base",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.061138911987654865,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20888,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.05111250001937151,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 13260,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.051128860970493406,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 12652,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.09154812403721735,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 18180,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.08135250897612423,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 19648,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.05127101298421621,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 13504,
+              "status": 0,
+              "stdout": "2000 clients, 2000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.061138911987654865,
+        0.09154812403721735,
+        0.08135250897612423
+      ],
+      "paslang_s": [
+        0.05111250001937151,
+        0.051128860970493406,
+        0.05127101298421621
+      ],
+      "go_mb": [
+        20.3984375,
+        17.75390625,
+        19.1875
+      ],
+      "paslang_mb": [
+        12.94921875,
+        12.35546875,
+        13.1875
+      ],
+      "ratios": [
+        0.8360060452121247,
+        0.5584916294921328,
+        0.6302327196726472
+      ],
+      "ratio": 0.6302327196726472,
+      "ratio_mem": 0.6748778501628665,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "dnsd",
+      "cpu": "base",
+      "n": 5000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1215957590029575,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 35352,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.07289226999273524,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 20452,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.07259188400348648,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 21032,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.14241067896364257,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 33732,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/dnsd.go.bin",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1317370330216363,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 36024,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/dnsd.base.pl",
+              "-selftest",
+              "5000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.09447194600943476,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 21460,
+              "status": 0,
+              "stdout": "5000 clients, 5000 answered, 0 missed, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.1215957590029575,
+        0.14241067896364257,
+        0.1317370330216363
+      ],
+      "paslang_s": [
+        0.07289226999273524,
+        0.07259188400348648,
+        0.09447194600943476
+      ],
+      "go_mb": [
+        34.5234375,
+        32.94140625,
+        35.1796875
+      ],
+      "paslang_mb": [
+        19.97265625,
+        20.5390625,
+        20.95703125
+      ],
+      "ratios": [
+        0.5994639170841668,
+        0.5097362398083868,
+        0.7171251989098526
+      ],
+      "ratio": 0.5994639170841668,
+      "ratio_mem": 0.5949309798596968,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "termd",
+      "cpu": "base",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12192752596456558,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43944,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1329316179617308,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 30584,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.15413535595871508,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 32808,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1317443519947119,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 41868,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1115675870096311,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43244,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.1419782590237446,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 34088,
+              "status": 0,
+              "stdout": "2000 sessions, 2000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.12192752596456558,
+        0.1317443519947119,
+        0.1115675870096311
+      ],
+      "paslang_s": [
+        0.1329316179617308,
+        0.15413535595871508,
+        0.1419782590237446
+      ],
+      "go_mb": [
+        42.9140625,
+        40.88671875,
+        42.23046875
+      ],
+      "paslang_mb": [
+        29.8671875,
+        32.0390625,
+        33.2890625
+      ],
+      "ratios": [
+        1.0902510889982564,
+        1.1699579801713391,
+        1.272576227820436
+      ],
+      "ratio": 1.1699579801713391,
+      "ratio_mem": 0.7586717232448432,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "OVER BUDGET"
+    },
+    {
+      "pair": "termd",
+      "cpu": "base",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.218927414040081,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 136136,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.239796617999673,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 81448,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.2562271790229715,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 103464,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 4.1846670810482465,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 134644,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/termd.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.2057680579600856,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 153816,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/termd.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.1847729260334745,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 114984,
+              "status": 0,
+              "stdout": "10000 sessions, 10000 quit, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        2.218927414040081,
+        4.1846670810482465,
+        1.2057680579600856
+      ],
+      "paslang_s": [
+        2.239796617999673,
+        1.2562271790229715,
+        1.1847729260334745
+      ],
+      "go_mb": [
+        132.9453125,
+        131.48828125,
+        150.2109375
+      ],
+      "paslang_mb": [
+        79.5390625,
+        101.0390625,
+        112.2890625
+      ],
+      "ratios": [
+        1.0094050863617907,
+        0.30019763930857085,
+        0.9825877524387812
+      ],
+      "ratio": 0.9825877524387812,
+      "ratio_mem": 0.7600047011811718,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "apisrv",
+      "cpu": "base",
+      "n": 2000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.12171813298482448,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43340,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.08595991000765935,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 43504,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.10409127199091017,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 42016,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.11189195601036772,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 48392,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.13188509695464745,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 44560,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "2000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.10269397299271077,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 36384,
+              "status": 0,
+              "stdout": "2000 clients, 6000 requests, 6000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        0.12171813298482448,
+        0.11189195601036772,
+        0.13188509695464745
+      ],
+      "paslang_s": [
+        0.08595991000765935,
+        0.10409127199091017,
+        0.10269397299271077
+      ],
+      "go_mb": [
+        42.32421875,
+        47.2578125,
+        43.515625
+      ],
+      "paslang_mb": [
+        42.484375,
+        41.03125,
+        35.53125
+      ],
+      "ratios": [
+        0.7062210691185726,
+        0.9302837818052376,
+        0.7786624521194013
+      ],
+      "ratio": 0.7786624521194013,
+      "ratio_mem": 0.9429084380610413,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    },
+    {
+      "pair": "apisrv",
+      "cpu": "base",
+      "n": 10000,
+      "rounds": [
+        {
+          "round": 1,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.168841277016327,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 165832,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.368538435024675,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 45044,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 2,
+          "first": "paslang",
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.3715427069691941,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 45688,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 1.383954415039625,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 187136,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        },
+        {
+          "round": 3,
+          "first": "go",
+          "go": {
+            "command": [
+              "build/bench/servers/apisrv.go.bin",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 2.1774658029899,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 173324,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          },
+          "paslang": {
+            "command": [
+              "build/bench/servers/apisrv.base.pl",
+              "-selftest",
+              "10000"
+            ],
+            "timed": {
+              "status": 0,
+              "wall_s": 0.3189338550437242,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "cleanup": {
+                "ok": true,
+                "killed": [],
+                "reaped": [],
+                "remaining": []
+              },
+              "reason": null,
+              "error": null
+            },
+            "memory": {
+              "peak_kib": 40196,
+              "status": 0,
+              "stdout": "10000 clients, 30000 requests, 30000 served, 0 bad\n",
+              "stderr": "",
+              "measurement_error": null,
+              "ok": true
+            }
+          }
+        }
+      ],
+      "go_s": [
+        2.168841277016327,
+        1.383954415039625,
+        2.1774658029899
+      ],
+      "paslang_s": [
+        0.368538435024675,
+        0.3715427069691941,
+        0.3189338550437242
+      ],
+      "go_mb": [
+        161.9453125,
+        182.75,
+        169.26171875
+      ],
+      "paslang_mb": [
+        43.98828125,
+        44.6171875,
+        39.25390625
+      ],
+      "ratios": [
+        0.16992411520850112,
+        0.26846455557465465,
+        0.14647020155530935
+      ],
+      "ratio": 0.16992411520850112,
+      "ratio_mem": 0.25988322448131823,
+      "budget": 0.99,
+      "memory_budget": 0.99,
+      "same_output": true,
+      "verdict": "PASS"
+    }
+  ],
+  "requested_pairs": 16,
+  "completed_pairs": 16,
+  "ok": false,
+  "conntrack_wait_s": 0.0,
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "paslangc": "paslangc 1.3.219",
+  "go": "go version go1.27.5-X:nodwarf5 linux/amd64"
+}
