@@ -15,6 +15,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[JSON API timings and peak memory](Json-API)
+
 [Collector pauses and elapsed time](Collector-pauses)
 
 [Concurrent recursion timings](Concurrent-recursion)
@@ -61,6 +63,32 @@ two unbuffered channels and one Rust worker thread.
 | 2,000 tasks × 20,000 calls, 32 CPUs, ms | **27.896** | 119.199 | 150.448 |
 | 8 million closures in 64 slots, ms | **33.628** | 199.250 | 97.176 |
 | 32,768 short requests retained by closures, ms | **1.904** | 4.110 | 4.598 |
+
+### JSON API on loopback
+
+Each client opened one TCP connection and checked three HTTP/1.1
+responses from a JSON API. The times include both ends on the same
+Ryzen 9 5950X, from process launch through shutdown. We ran all 24
+orders of the four programs on 23 December 2026. Each cell shows
+the median of 24 runs.
+
+| Profile | Clients | Measure | Previous Paslang | Paslang | Go | Rust |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| native | 2,000 | Time (ms) | 211.49 | **93.66** | 133.67 | 106.92 |
+| native | 2,000 | Peak (MiB) | 52.89 | 39.20 | 51.13 | **8.61** |
+| native | 10,000 | Time (ms) | 1,336.05 | **357.32** | 1,330.77 | 1,772.56 |
+| native | 10,000 | Peak (MiB) | 110.10 | 47.14 | 168.91 | **26.63** |
+| base | 2,000 | Time (ms) | 211.79 | **90.29** | 135.72 | 110.67 |
+| base | 2,000 | Peak (MiB) | 53.47 | 38.76 | 59.00 | **7.96** |
+| base | 10,000 | Time (ms) | 1,292.28 | **362.07** | 1,373.45 | 2,159.52 |
+| base | 10,000 | Peak (MiB) | 108.75 | 46.70 | 166.42 | **26.71** |
+
+Paslang finished first at both loads in both profiles. Rust used
+the least memory. The 10,000-client burst can fill the TCP accept
+queue, so retransmissions account for part of the time difference.
+This experiment is separate from the 96 comparisons above.
+
+[Reproduce the comparison](https://github.com/garacil/paslang/blob/690f6233d08a1d30f3a4d92a15489d9bc2e20e25/scripts/bench/servers/apisrv-rust/README.md) · [Raw samples and Go budget](https://github.com/garacil/paslang/wiki/Json-API)
 
 ### Collector pauses
 

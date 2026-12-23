@@ -13,6 +13,8 @@ depth 576. Each series used all six execution orders equally often.
 The second reversed the sequence. **Bold** marks the lowest median
 after pooling the measured rounds from both series. Lower is better.
 
+[JSON API timings and peak memory](Json-API)
+
 [Collector pauses and elapsed time](Collector-pauses)
 
 [Concurrent recursion timings](Concurrent-recursion)
