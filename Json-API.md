@@ -1,88 +1,108 @@
-# HTTP/1.1 JSON API
+# Json API on loopback
 
-[Performance grid](Performance-grid) · [Reproduction steps](https://github.com/garacil/paslang/blob/690f6233d08a1d30f3a4d92a15489d9bc2e20e25/scripts/bench/servers/apisrv-rust/README.md) · [All 384 processes](https://raw.githubusercontent.com/wiki/garacil/paslang/p444-api.csv)
+[Performance grid](Performance-grid) · [Reproduction steps](https://github.com/garacil/paslang/blob/c1f9735b8c9e99ea3c04570dc4955b7da3b76f51/scripts/bench/servers/apisrv-rust/README.md) · [All 384 processes](https://raw.githubusercontent.com/wiki/garacil/paslang/p879-apisrv.csv)
 
-Each client opened one TCP connection and checked three HTTP/1.1
-responses from a JSON API. The times include both ends on the same
-Ryzen 9 5950X, from process launch through shutdown. We ran all 24
-orders of the four programs on 23 December 2026. Each cell shows
-the median of 24 runs.
+Each client checks a greeting, fetches an item by ID and posts
+a JSON item on one connection. It checks all three HTTP/1.1 status
+lines and bodies, including the incremented ID.
 
-| Profile | Clients | Measure | Previous Paslang | Paslang | Go | Rust |
-| --- | ---: | --- | ---: | ---: | ---: | ---: |
-| native | 2,000 | Time (ms) | 211.49 | **93.66** | 133.67 | 106.92 |
-| native | 2,000 | Peak (MiB) | 52.89 | 39.20 | 51.13 | **8.61** |
-| native | 10,000 | Time (ms) | 1,336.05 | **357.32** | 1,330.77 | 1,772.56 |
-| native | 10,000 | Peak (MiB) | 110.10 | 47.14 | 168.91 | **26.63** |
-| base | 2,000 | Time (ms) | 211.79 | **90.29** | 135.72 | 110.67 |
-| base | 2,000 | Peak (MiB) | 53.47 | 38.76 | 59.00 | **7.96** |
-| base | 10,000 | Time (ms) | 1,292.28 | **362.07** | 1,373.45 | 2,159.52 |
-| base | 10,000 | Peak (MiB) | 108.75 | 46.70 | 166.42 | **26.71** |
-
-Paslang finished first at both loads in both profiles. Rust used
-the least memory. The 10,000-client burst can fill the TCP accept
-queue, so retransmissions account for part of the time difference.
-This experiment is separate from the 96 comparisons in the performance grid.
-
-## What the clients checked
-
-Each client requested a text greeting and a JSON item by numeric ID,
-then posted a JSON item and checked the incremented ID. The programs
-checked 6,000 or 30,000 replies including the status and exact body.
-The burst runs used 32 logical CPUs on Linux 7.3.8, Go 1.27.5 and Rust
-1.100.1. The native profile used Paslang native tuning, Go v3 and Rust
-native. The base profile used Paslang base, Go v1 and Rust x86-64.
-The [previous Paslang build](https://github.com/garacil/paslang/commit/a251fec62a177c418d10ec9ad8b13dfbf8a8535d) ran its own
-client and server. The [new build](https://github.com/garacil/paslang/commit/690f6233d08a1d30f3a4d92a15489d9bc2e20e25) reuses
-client read storage, so this measures the complete application.
-
-## Connection queues and memory
-
-Linux can wait for readers while expanding a shared descriptor table.
-The TCP listener now asks for space for one backlog before the burst.
-Up to three extra routines help accept queued connections. Short headers
-store two fields inline and keep each parsed name and value together.
-JSON constructors reserve space using the input item count.
+The Ryzen 9 5950X ran all 24 orders of the four builds on 23 December
+2026. Each cell shows the median of 24 runs. Time and peak resident
+memory include the clients and server in the same process.
 
 | Profile | Clients | Measure | Previous Paslang | Paslang | Go | Rust |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| native | 2,000 | Minor faults | 22,013.5 | 14,694.0 | 3,909.0 | **2,512.0** |
-| native | 2,000 | SYN retries | **0.0** | **0.0** | **0.0** | **0.0** |
-| native | 10,000 | Minor faults | 36,775.5 | 45,713.0 | 15,371.0 | **7,157.5** |
-| native | 10,000 | SYN retries | 3,256.5 | **0.0** | 5,227.0 | 5,394.5 |
-| base | 2,000 | Minor faults | 20,798.5 | 14,727.0 | **1,669.0** | 2,453.0 |
-| base | 2,000 | SYN retries | **0.0** | **0.0** | **0.0** | **0.0** |
-| base | 10,000 | Minor faults | 32,911.0 | 45,335.5 | **3,565.5** | 7,183.0 |
-| base | 10,000 | SYN retries | 1,775.0 | **0.0** | 5,287.5 | 5,661.5 |
+| native | 2,000 | Time (ms) | 92.74 | **62.97** | 126.15 | 109.46 |
+| native | 2,000 | Peak (MiB) | 39.02 | 27.79 | 59.04 | **8.65** |
+| native | 10,000 | Time (ms) | 364.69 | **288.86** | 1,416.01 | 2,150.52 |
+| native | 10,000 | Peak (MiB) | 46.52 | 40.36 | 168.67 | **26.58** |
+| base | 2,000 | Time (ms) | 92.69 | **63.39** | 135.52 | 108.24 |
+| base | 2,000 | Peak (MiB) | 38.82 | 29.53 | 59.06 | **9.07** |
+| base | 10,000 | Time (ms) | 362.10 | **287.05** | 1,401.58 | 2,133.18 |
+| base | 10,000 | Peak (MiB) | 46.88 | 40.45 | 171.66 | **26.82** |
 
-The next table counts processes out of 24 during which Linux reported
-at least one SYN retransmission. The counters cover the whole host.
-No runs were removed. The memory column above comes from wait4 and
-includes clients and server. No process had a major page fault.
+Paslang finished first in all four cases. Rust used the least
+memory and Go had the fewest minor faults. At 10,000 clients on
+native, Paslang used 6.16 MiB less than the previous build and
+13.78 MiB more than Rust.
 
-| Profile | Clients | Previous Paslang | Paslang | Go | Rust |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| native | 2,000 | 0 | 0 | 0 | 0 |
-| native | 10,000 | 24 | 0 | 24 | 24 |
-| base | 2,000 | 0 | 0 | 0 | 0 |
-| base | 10,000 | 23 | 0 | 24 | 24 |
+The 10,000-client burst can fill the TCP accept queue. Elapsed
+times include retries. The counts are total clients launched.
+The number active at once depends on scheduling.
+These runs are separate from the 96 comparisons in the performance grid.
+
+[Previous report](https://github.com/garacil/paslang/wiki/Json-API/574540970627939b17a7a9f76f86aa1ba40029e4)
+
+## What changed
+
+Paslang starts with 256 bytes of input space per connection and
+keeps route segment offsets local to the request. The API serializes
+a typed record for the response, like the Go and Rust versions.
+It still parses the incoming JSON. The client locates Content-Length
+within the header and checks the full body. Go uses net/http and
+encoding/json. Rust uses Axum, Hyper, Tokio and Serde.
+
+Paslang now yields earlier during bursts when many tasks are waiting
+for I/O. It can reuse finished tasks sooner. Initial stacks come from
+16 KiB blocks per scheduler processor. New amd64 tasks can start
+with more stack space when multiple I/O waits are outstanding.
+Each client still has its own task and performs the same requests.
+
+## Measurements
+
+The [previous build](https://github.com/garacil/paslang/commit/3e8c2964b07d2ed6076d9bedb885d31861068cf7) and
+[new build](https://github.com/garacil/paslang/commit/c1f9735b8c9e99ea3c04570dc4955b7da3b76f51) each ran their own client
+and server. Linux 7.3.8 exposed 32 logical CPUs. Go 1.27.5 used
+v3 and Rust 1.100.1 used native tuning for the native comparison.
+Base used Go v1 and Rust x86-64. Each program ran six times in
+each position per load and profile. No samples were dropped.
+The TCP counters cover the whole host. No process had a major fault.
+
+| Profile | Clients | Measure | Previous Paslang | Paslang | Go | Rust |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| native | 2,000 | Minor faults | 15,941.0 | 9,007.0 | **1,628.0** | 2,512.5 |
+| native | 2,000 | SYN retries | 0.0 | 0.0 | 0.0 | 0.0 |
+| native | 10,000 | Minor faults | 46,462.5 | 27,192.5 | **3,475.5** | 7,228.0 |
+| native | 10,000 | SYN retries | 0.0 | 0.0 | 4,958.5 | 5,452.5 |
+| base | 2,000 | Minor faults | 14,838.5 | 9,080.0 | **1,664.0** | 2,652.0 |
+| base | 2,000 | SYN retries | 0.0 | 0.0 | 0.0 | 0.0 |
+| base | 10,000 | Minor faults | 46,488.0 | 27,683.0 | **3,538.0** | 7,273.5 |
+| base | 10,000 | SYN retries | 0.0 | 0.0 | 5,172.5 | 5,305.0 |
+
+## Differences
+
+Each entry subtracts the reference median from Paslang's median.
+Percentages use that reference as the denominator. Negative values
+favor Paslang. The peer is the better result of Go and Rust for
+that measurement.
+
+| Profile | Clients | Measure | Change from previous | Change from best peer | Peer |
+| --- | ---: | --- | ---: | ---: | --- |
+| native | 2,000 | Time (ms) | -29.76 (-32.1%) | -46.49 (-42.5%) | Rust |
+| native | 2,000 | Peak (MiB) | -11.23 (-28.8%) | +19.14 (+221.4%) | Rust |
+| native | 2,000 | Minor faults | -6,934.0 (-43.5%) | +7,379.0 (+453.3%) | Go |
+| native | 10,000 | Time (ms) | -75.83 (-20.8%) | -1,127.14 (-79.6%) | Go |
+| native | 10,000 | Peak (MiB) | -6.16 (-13.2%) | +13.78 (+51.8%) | Rust |
+| native | 10,000 | Minor faults | -19,270.0 (-41.5%) | +23,717.0 (+682.4%) | Go |
+| base | 2,000 | Time (ms) | -29.30 (-31.6%) | -44.85 (-41.4%) | Rust |
+| base | 2,000 | Peak (MiB) | -9.29 (-23.9%) | +20.47 (+225.7%) | Rust |
+| base | 2,000 | Minor faults | -5,758.5 (-38.8%) | +7,416.0 (+445.7%) | Go |
+| base | 10,000 | Time (ms) | -75.04 (-20.7%) | -1,114.53 (-79.5%) | Go |
+| base | 10,000 | Peak (MiB) | -6.43 (-13.7%) | +13.63 (+50.8%) | Rust |
+| base | 10,000 | Minor faults | -18,805.0 (-40.5%) | +24,145.0 (+682.4%) | Go |
 
 ## Independent Go check
 
-The standard server benchmark used three alternating rounds, with a
-separate traced process for memory. Its base profile disables optional
-Go CPU features on the same v3 executable. The time ratio is the
-median of the paired ratios. The memory ratio divides the medians.
+The [full record](https://raw.githubusercontent.com/wiki/garacil/paslang/p879-servers.json) covers all 16 cases,
+including DNS. All passed both limits of 0.99. The benchmark alternates
+Go and Paslang for three rounds. Time uses the median of paired ratios.
+Memory uses the ratio of medians from separate traced processes.
+Here the base profile disables optional CPU features on the same
+Go v3 executable.
 
 | Profile | Clients | Paslang ms | Go ms | Time ratio | Paslang MiB | Go MiB | Memory ratio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| native | 2,000 | 102.41 | 132.72 | 0.693 | 37.53 | 43.24 | 0.868 |
-| native | 10,000 | 374.36 | 1311.24 | 0.294 | 46.14 | 163.68 | 0.282 |
-| base | 2,000 | 103.13 | 123.36 | 0.741 | 35.78 | 39.51 | 0.906 |
-| base | 10,000 | 329.81 | 1303.81 | 0.257 | 50.12 | 162.06 | 0.309 |
-
-All four apisrv rows passed both 0.99 limits with matching output.
-The complete target also ran httpd, dnsd and termd. Its aggregate
-verdict was a failure because httpd and termd exceeded their budgets
-in some rows. The [full record](https://raw.githubusercontent.com/wiki/garacil/paslang/p444-servers.json) retains all
-16 rows with executable paths relative to the build directory.
+| native | 2,000 | 71.48 | 122.08 | 0.588 | 33.64 | 48.01 | 0.701 |
+| native | 10,000 | 274.32 | 1383.52 | 0.197 | 41.52 | 160.01 | 0.259 |
+| base | 2,000 | 72.59 | 121.66 | 0.597 | 36.23 | 47.26 | 0.767 |
+| base | 10,000 | 288.96 | 1393.23 | 0.232 | 38.41 | 168.00 | 0.229 |

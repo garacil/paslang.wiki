@@ -400,17 +400,42 @@ var
 
 function Header(Code: Integer; const Text: string; const Body: string; KeepAlive: Boolean;
   const Kind: string = 'text/plain'): string;
+const
+  Prefix = 'HTTP/1.1 ';
+  Media = #13#10 + 'Content-Type: ';
+  SizeField = '; charset=utf-8' + #13#10 + 'Content-Length: ';
 var
-  h: string;
+  codeText, sizeText, connection: string;
+  cursor: Integer;
+
+  procedure Put(const S: string);
+  begin
+    if Length(S) = 0 then Exit;
+    Move(S[1], Result[cursor], Length(S));
+    Inc(cursor, Length(S));
+  end;
+
 begin
-  h := 'HTTP/1.1 ' + IntToStr(Code) + ' ' + Text + #13#10 +
-    'Content-Type: ' + Kind + '; charset=utf-8' + #13#10 +
-    'Content-Length: ' + IntToStr(Length(Body)) + #13#10;
-  if KeepAlive then
-    h := h + 'Connection: keep-alive' + #13#10
-  else
-    h := h + 'Connection: close' + #13#10;
-  Result := h + #13#10 + Body;
+  codeText := IntToStr(Code);
+  sizeText := IntToStr(Length(Body));
+  if KeepAlive then connection := 'Connection: keep-alive' + #13#10#13#10
+  else connection := 'Connection: close' + #13#10#13#10;
+  { Reserve the complete response once as Go strings.Join does. }
+  SetLength(Result, Length(Prefix) + Length(codeText) + 1 + Length(Text) +
+    Length(Media) + Length(Kind) + Length(SizeField) + Length(sizeText) +
+    2 + Length(connection) + Length(Body));
+  cursor := 1;
+  Put(Prefix);
+  Put(codeText);
+  Put(' ');
+  Put(Text);
+  Put(Media);
+  Put(Kind);
+  Put(SizeField);
+  Put(sizeText);
+  Put(#13#10);
+  Put(connection);
+  Put(Body);
 end;
 
 { The word from position I of S up to the next space, I moved past it. }
@@ -507,7 +532,7 @@ begin
   TcpClose(C);
 end;
 
-procedure Listen(L: Integer);
+procedure AcceptLoop(L: Integer);
 var
   c: Integer;
 begin
@@ -518,6 +543,18 @@ begin
       Break;
     pas Serve(c);
   end;
+end;
+
+{ Four acceptors share the runtime's poller and the same listener.
+  Reserve before starting any clients or acceptors. Failure to grow
+  the table in advance leaves ordinary descriptor allocation intact. }
+procedure Listen(L: Integer);
+var
+  i: Integer;
+begin
+  for i := 1 to 3 do
+    pas AcceptLoop(L);
+  AcceptLoop(L);
 end;
 
 function StrToIntDef(const S: string; Def: Integer): Integer;
@@ -617,7 +654,7 @@ end;
 
 procedure SelfTest(N: Integer);
 var
-  l, i, lim: Integer;
+  l, i, lim, port: Integer;
   st: TStats;
   e: EJsonError;
 begin
@@ -630,23 +667,27 @@ begin
     WriteLn('httpd: cannot listen');
     Halt(1);
   end;
+  TcpReserve(l, 4096);
+  port := TcpPort(l);
   pas Listen(l);
   done.Add(N);
   for i := 1 to N do
-    pas Client(TcpPort(l), i);
+    pas Client(port, i);
   done.Wait;
   WriteLn(N, ' clients, ', N * Requests, ' requests, ', served, ' served, ', bad, ' bad');
   if (served <> N * Requests) or (bad <> 0) then
     Halt(1);
   { the counters as JSON, read back into the record: this request is
     the last one served and its connection the last opened }
-  if not TryJsonDecode(Fetch(TcpPort(l), '/stats.json'), st, e) then
+  if not TryJsonDecode(Fetch(port, '/stats.json'), st, e) then
   begin
     WriteLn('httpd: /stats.json: ', e.Message);
     Halt(1);
   end;
   WriteLn('stats.json: ', st.Connections, ' connections, ', st.Requests, ' requests, ', st.Bad, ' bad');
-  Halt(0);                { the server routine parks for ever: end without waiting for it }
+  if (st.Connections <> N + 1) or (st.Requests <> N * Requests + 1) or (st.Bad <> 0) then
+    Halt(1);
+  Halt(0);                { the acceptors stay parked until process exit }
 end;
 
 var
@@ -670,6 +711,7 @@ begin
     WriteLn('httpd: cannot listen on port ', port);
     Halt(1);
   end;
+  TcpReserve(l, 4096);
   WriteLn('httpd: listening on port ', TcpPort(l), ' (GET /, /hello, /stats, /stats.json)');
   Listen(l);
 end.
@@ -902,6 +944,10 @@ var
   guard: Mutex;
   nextId, quitCount, bad: Integer;
   done: WaitGroup;
+  { A bounded cache as in Go sync.Pool, protected here by the
+    session mutex. A miss always creates a fresh channel. }
+  spare: array[0..63] of PSession;
+  available: Integer;
 
 { The writer of a session: what the channel brings goes to the socket. }
 procedure Writer(S: PSession);
@@ -916,6 +962,17 @@ begin
     TcpWrite(S^.Fd, line + #10);
   end;
   TcpClose(S^.Fd);
+  { Session removes S under guard before sending the final LF.
+    Broadcast holds guard through Send, so no sender can still
+    have work for this writer. Only the writer returns S. }
+  S^.Name := '';
+  guard.Lock;
+  if available < Length(spare) then
+  begin
+    spare[available] := S;
+    Inc(available);
+  end;
+  guard.Unlock;
 end;
 
 procedure Broadcast(From: PSession; const Text: string);
@@ -948,10 +1005,19 @@ var
   buf, line, cmd, arg: string;
   i, id: Integer;
 begin
-  New(s);
-  s^.Fd := Fd;
-  s^.Out := MakeChan(64);
   guard.Lock;
+  if available > 0 then
+  begin
+    Dec(available);
+    s := spare[available];
+    spare[available] := nil;
+  end
+  else
+  begin
+    New(s);
+    s^.Out := MakeChan(64);
+  end;
+  s^.Fd := Fd;
   nextId := nextId + 1;
   id := nextId;
   s^.Name := 'guest' + IntToStr(id);
@@ -962,11 +1028,18 @@ begin
   buf := '';
   while TcpReadLine(Fd, buf, line) do
   begin
-    i := 1;
-    while (i <= Length(line)) and (line[i] <> ' ') do
-      i := i + 1;
-    cmd := Copy(line, 1, i - 1);
-    arg := Copy(line, i + 1, Length(line) - i);
+    { Split at the first space as in Go strings.Cut. }
+    i := Pos(' ', line);
+    if i = 0 then
+    begin
+      cmd := line;
+      arg := '';
+    end
+    else
+    begin
+      cmd := Copy(line, 1, i - 1);
+      arg := Copy(line, i + 1, Length(line) - i);
+    end;
     if cmd = 'help' then
       Send(s^.Out, 'help name who echo say count quit')
     else if cmd = 'name' then
@@ -991,8 +1064,9 @@ begin
     else if cmd = 'count' then
     begin
       guard.Lock;
-      Send(s^.Out, IntToStr(Length(sessions)));
+      i := Length(sessions);
       guard.Unlock;
+      Send(s^.Out, IntToStr(i));
     end
     else if cmd = 'quit' then
     begin
@@ -1029,6 +1103,17 @@ begin
   end;
 end;
 
+{ The TCP listener and the runtime poller are shared. Unix sockets
+  still use a single acceptor. }
+procedure ListenTcp(L: Integer);
+var
+  i: Integer;
+begin
+  for i := 1 to 3 do
+    pas Listen(L);
+  Listen(L);
+end;
+
 function Expect(C: Integer; var Buf: string; const Cmd, Want: string): Boolean;
 var
   line: string;
@@ -1059,8 +1144,8 @@ begin
     c := TcpConnectTo('127.0.0.1', Port);
     if c >= 0 then
     begin
-      Buf := TcpReadDeadline(c, 512, 3000);
-      if (Buf <> '') and TcpReadLine(c, Buf, line) and (Copy(line, 1, 8) = 'welcome ') then
+      Buf := '';
+      if TcpReadLineDeadline(c, 3000, Buf, line) and (Copy(line, 1, 8) = 'welcome ') then
       begin
         Result := c;
         Exit;
@@ -1097,7 +1182,7 @@ end;
 
 procedure SelfTest(N: Integer);
 var
-  l, i: Integer;
+  l, i, port: Integer;
 begin
   RaiseFdLimit;
   New(sessions);
@@ -1107,10 +1192,12 @@ begin
     WriteLn('termd: cannot listen');
     Halt(1);
   end;
-  pas Listen(l);
+  TcpReserve(l, 4096);
+  port := TcpPort(l);
+  pas ListenTcp(l);
   done.Add(N);
   for i := 1 to N do
-    pas Client(TcpPort(l), i);
+    pas Client(port, i);
   done.Wait;
   WriteLn(N, ' sessions, ', quitCount, ' quit, ', bad, ' bad');
   if (quitCount <> N) or (bad <> 0) then
@@ -1147,9 +1234,10 @@ begin
   pas Down(c);
   while True do
   begin
-    ReadLn(line);
-    if line = '' then             { an empty line, or the end of the input }
-      line := 'quit';
+    if Eof then                   { the end of the input, never an empty line }
+      line := 'quit'
+    else
+      ReadLn(line);
     if TcpWrite(c, line + #10) < 0 then
       Break;
     if line = 'quit' then
@@ -1225,8 +1313,10 @@ begin
     WriteLn('termd: cannot listen on port ', port);
     Halt(1);
   end;
-  WriteLn('termd: listening on port ', TcpPort(l), '; termd -connect 127.0.0.1 ', TcpPort(l));
-  Listen(l);
+  TcpReserve(l, 4096);
+  port := TcpPort(l);
+  WriteLn('termd: listening on port ', port, '; termd -connect 127.0.0.1 ', port);
+  ListenTcp(l);
 end.
 ```
 
