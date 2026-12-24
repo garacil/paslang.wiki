@@ -1,0 +1,245 @@
+--- a/examples/apisrv.paslang
++++ b/examples/apisrv.paslang
+@@ -120,4 +120,5 @@
+ end;
+
++var arrived, releaseAll: waitgroup; gate: string;
+ procedure Client(Port, Id: Integer);
+ var
+@@ -139,4 +140,5 @@
+   for k := 1 to Requests do
+   begin
++    if k = 2 then begin arrived.Done; releaseAll.Wait; end;
+     case k of
+       1:
+@@ -188,7 +190,11 @@
+   end;
+   pas Serve(srv);
+-  done.Add(N);
++  arrived.Add(N); releaseAll.Add(1); done.Add(N);
+   for i := 1 to N do
+     pas Client(srv.Port, i);
++  arrived.Wait;
++  WriteLn('ready');
++  ReadLn(gate);
++  releaseAll.Done;
+   done.Wait;
+   srv.Shutdown;
+--- a/scripts/bench/servers/apisrv.go
++++ b/scripts/bench/servers/apisrv.go
+@@ -74,4 +74,5 @@
+ }
+
++var arrived, releaseAll sync.WaitGroup
+ func client(port, id int, wg *sync.WaitGroup) {
+ 	defer wg.Done()
+@@ -84,4 +85,5 @@
+ 	rd := bufio.NewReader(c)
+ 	for k := 1; k <= requests; k++ {
++ if k == 2 { arrived.Done(); releaseAll.Wait() }
+ 		var want string
+ 		status := 200
+@@ -131,9 +133,9 @@
+ 	go srv.Serve(l)
+ 	var wg sync.WaitGroup
+-	wg.Add(n)
++	arrived.Add(n); releaseAll.Add(1); wg.Add(n)
+ 	for i := 1; i <= n; i++ {
+ 		go client(port, i, &wg)
+ 	}
+-	wg.Wait()
++	arrived.Wait(); fmt.Println("ready"); var v string; fmt.Scanln(&v); releaseAll.Done(); wg.Wait()
+ 	srv.Shutdown(context.Background())
+ 	fmt.Printf("%d clients, %d requests, %d served, %d bad\n", n, n*requests, atomic.LoadInt64(&served), atomic.LoadInt64(&bad))
+--- a/scripts/bench/servers/apisrv-rust/apisrv.rs
++++ b/scripts/bench/servers/apisrv-rust/apisrv.rs
+@@ -81,4 +81,9 @@
+ }
+
++static GATE: std::sync::OnceLock<tokio::sync::Barrier> = std::sync::OnceLock::new();
++async fn hold() {
++    GATE.get().unwrap().wait().await;
++    GATE.get().unwrap().wait().await;
++}
+ async fn client(addr: SocketAddr, id: usize) -> io::Result<()> {
+     let stream = TcpStream::connect(addr).await?;
+@@ -93,4 +98,5 @@
+     )
+     .await?;
++    hold().await;
+     exchange(
+         &mut c,
+@@ -128,6 +134,11 @@
+             .await
+     });
++    GATE.set(tokio::sync::Barrier::new(n+1)).unwrap();
+     let clients: Vec<_> = (1..=n).map(|id| tokio::spawn(client(addr, id))).collect();
+     let mut bad = 0;
++    GATE.get().unwrap().wait().await;
++    println!("ready");
++    io::stdin().read_line(&mut String::new())?;
++    GATE.get().unwrap().wait().await;
+     for task in clients {
+         if !matches!(task.await, Ok(Ok(()))) {
+--- a/examples/termd.paslang
++++ b/examples/termd.paslang
+@@ -298,4 +298,5 @@
+
+ { A client of the self-test: the commands, every answer checked. }
++var arrived, releaseAll: waitgroup; gate: string;
+ procedure Client(Port, Id: Integer);
+ var
+@@ -312,4 +313,5 @@
+     Exit;
+   end;
++  begin arrived.Done; releaseAll.Wait; end;
+   ok := Expect(c, buf, 'name user' + IntToStr(Id), 'you are user' + IntToStr(Id));
+   ok := ok and Expect(c, buf, 'echo hello ' + IntToStr(Id), 'hello ' + IntToStr(Id));
+@@ -337,7 +339,11 @@
+   port := TcpPort(l);
+   pas ListenTcp(l);
+-  done.Add(N);
++  arrived.Add(N); releaseAll.Add(1); done.Add(N);
+   for i := 1 to N do
+     pas Client(port, i);
++  arrived.Wait;
++  WriteLn('ready');
++  ReadLn(gate);
++  releaseAll.Done;
+   done.Wait;
+   WriteLn(N, ' sessions, ', quitCount, ' quit, ', bad, ' bad');
+--- a/scripts/bench/servers/termd.go
++++ b/scripts/bench/servers/termd.go
+@@ -173,4 +173,5 @@
+ }
+
++var arrived, releaseAll sync.WaitGroup
+ func client(port, id int, wg *sync.WaitGroup) {
+ 	defer wg.Done()
+@@ -181,5 +182,6 @@
+ 	}
+ 	defer c.Close()
+-	ok := expect(c, rd, fmt.Sprintf("name user%d", id), fmt.Sprintf("you are user%d", id))
++	arrived.Done(); releaseAll.Wait()
++ok := expect(c, rd, fmt.Sprintf("name user%d", id), fmt.Sprintf("you are user%d", id))
+ 	ok = ok && expect(c, rd, fmt.Sprintf("echo hello %d", id), fmt.Sprintf("hello %d", id))
+ 	ok = ok && expect(c, rd, "nothing", "what? nothing")
+@@ -199,9 +201,9 @@
+ 	go listen(l)
+ 	var wg sync.WaitGroup
+-	wg.Add(n)
++	arrived.Add(n); releaseAll.Add(1); wg.Add(n)
+ 	for i := 1; i <= n; i++ {
+ 		go client(port, i, &wg)
+ 	}
+-	wg.Wait()
++	arrived.Wait(); fmt.Println("ready"); var v string; fmt.Scanln(&v); releaseAll.Done(); wg.Wait()
+ 	fmt.Printf("%d sessions, %d quit, %d bad\n", n, atomic.LoadInt64(&quitCount), atomic.LoadInt64(&bad))
+ 	if quitCount != int64(n) || bad != 0 {
+--- a/scripts/bench/servers/termd-rust/termd.rs
++++ b/scripts/bench/servers/termd-rust/termd.rs
+@@ -142,6 +142,12 @@
+ }
+
++static GATE: std::sync::OnceLock<tokio::sync::Barrier> = std::sync::OnceLock::new();
++async fn hold() {
++    GATE.get().unwrap().wait().await;
++    GATE.get().unwrap().wait().await;
++}
+ async fn client(addr: SocketAddr, id: usize) -> io::Result<()> {
+     let mut c = greeted(addr).await?;
++    hold().await;
+     expect(
+         &mut c,
+@@ -173,6 +179,11 @@
+         }
+     });
++    GATE.set(tokio::sync::Barrier::new(n+1)).unwrap();
+     let clients: Vec<_> = (1..=n).map(|id| tokio::spawn(client(addr, id))).collect();
+     let mut bad = 0;
++    GATE.get().unwrap().wait().await;
++    println!("ready");
++    io::stdin().read_line(&mut String::new())?;
++    GATE.get().unwrap().wait().await;
+     for task in clients {
+         if !matches!(task.await, Ok(Ok(()))) {
+--- a/examples/httpd.paslang
++++ b/examples/httpd.paslang
+@@ -257,4 +257,5 @@
+ { A client of the self-test: one connection, Requests requests, each
+   answer checked. }
++var arrived, releaseAll: waitgroup; gate: string;
+ procedure Client(Port, Id: Integer);
+ var
+@@ -273,4 +274,5 @@
+   for k := 1 to Requests do
+   begin
++    if k = 2 then begin arrived.Done; releaseAll.Wait; end;
+     if TcpWrite(c, 'GET /hello HTTP/1.1' + #13#10 + 'Host: self' + #13#10 + #13#10) < 0 then
+     begin
+@@ -318,7 +320,11 @@
+   port := TcpPort(l);
+   pas Listen(l);
+-  done.Add(N);
++  arrived.Add(N); releaseAll.Add(1); done.Add(N);
+   for i := 1 to N do
+     pas Client(port, i);
++  arrived.Wait;
++  WriteLn('ready');
++  ReadLn(gate);
++  releaseAll.Done;
+   done.Wait;
+   WriteLn(N, ' clients, ', N * Requests, ' requests, ', served, ' served, ', bad, ' bad');
+--- a/scripts/bench/servers/httpd.go
++++ b/scripts/bench/servers/httpd.go
+@@ -67,4 +67,5 @@
+ }
+
++var arrived, releaseAll sync.WaitGroup
+ func client(port int, wg *sync.WaitGroup) {
+ 	defer wg.Done()
+@@ -77,4 +78,5 @@
+ 	rd := bufio.NewReader(c)
+ 	for k := 0; k < requests; k++ {
++ if k == 1 { arrived.Done(); releaseAll.Wait() }
+ 		if _, err := io.WriteString(c, "GET /hello HTTP/1.1\r\nHost: self\r\n\r\n"); err != nil {
+ 			atomic.AddInt64(&bad, 1)
+@@ -137,9 +139,9 @@
+ 	go srv.Serve(l)
+ 	var wg sync.WaitGroup
+-	wg.Add(n)
++	arrived.Add(n); releaseAll.Add(1); wg.Add(n)
+ 	for i := 0; i < n; i++ {
+ 		go client(port, &wg)
+ 	}
+-	wg.Wait()
++	arrived.Wait(); fmt.Println("ready"); var v string; fmt.Scanln(&v); releaseAll.Done(); wg.Wait()
+ 	total, failures := atomic.LoadInt64(&served), atomic.LoadInt64(&bad)
+ 	fmt.Printf("%d clients, %d requests, %d served, %d bad\n", n, n*requests, total, failures)
+--- a/scripts/bench/servers/httpd-rust/httpd.rs
++++ b/scripts/bench/servers/httpd-rust/httpd.rs
+@@ -71,7 +71,12 @@
+ }
+
++static GATE: std::sync::OnceLock<tokio::sync::Barrier> = std::sync::OnceLock::new();
++async fn hold() {
++    GATE.get().unwrap().wait().await;
++    GATE.get().unwrap().wait().await;
++}
+ async fn client(addr: SocketAddr) -> io::Result<()> {
+     let mut c = connect(addr).await?;
+-    for _ in 0..3 {
++    for k in 0..3 { if k == 1 { hold().await; }
+         let body = exchange(&mut c, b"GET /hello HTTP/1.1\r\nHost: self\r\n\r\n").await?;
+         assert_eq!(body, b"hello\n");
+@@ -94,5 +99,10 @@
+     });
+     let server = tokio::spawn(async move { axum::serve(listener, app).await });
++    GATE.set(tokio::sync::Barrier::new(n+1)).unwrap();
+     let clients: Vec<_> = (0..n).map(|_| tokio::spawn(client(addr))).collect();
++    GATE.get().unwrap().wait().await;
++    println!("ready");
++    io::stdin().read_line(&mut String::new())?;
++    GATE.get().unwrap().wait().await;
+     for task in clients {
+         if !matches!(task.await, Ok(Ok(()))) {
