@@ -94,7 +94,7 @@ We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](h
 
 [Stack growth, page faults and peak memory](Stack-growth)
 
-[Shared memory timings and round-trip latency](Shared-memory)
+[Shared memory timings and round-trip latency](Shared-memory) · [Anonymous memory and mapping costs](Shared-memory#anonymous-memory-with-two-views)
 
 [New dispatch measurements for active and parked workers](Parallel-dispatch)
 

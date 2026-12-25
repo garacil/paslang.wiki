@@ -1,5 +1,7 @@
 # Shared memory between Linux processes
 
+[Anonymous memory and mapping costs](#anonymous-memory-with-two-views) · [Round-trip latency](#round-trip-latency)
+
 On 24 December 2026 we ran 36 rounds in balanced language order on
 a Ryzen 9 5950X with Linux 7.3.8, Go 1.27.5 and Rust 1.100.1.
 Paslang had the lowest median time per operation in **44 of 44** cases.
@@ -120,3 +122,42 @@ was 35 to 1. These counts describe the individual rounds behind the
 medians above.
 
 [Measured revision](https://github.com/garacil/paslang/commit/acde1db98b2afd6f3168faabe9d53b08f3b07615) · [Benchmark sources at this revision](https://github.com/garacil/paslang/tree/acde1db98b2afd6f3168faabe9d53b08f3b07615/scripts/bench/shm)
+
+## Anonymous memory with two views
+
+On 25 December 2026, the Ryzen 9 5950X ran 36 balanced rounds with Go
+1.27.5 and Rust 1.100.1. Each cycle creates a fixed-size memfd, checks
+and maps it twice, closes the descriptor, writes and sums the entire
+buffer in each direction and unmaps both views. All three request
+page population on the first view only. Both views belong to one
+process. Times are **median microseconds per complete cycle**.
+
+| Buffer | Paslang | Go | Rust |
+|---|---:|---:|---:|
+| 4 KiB | **24.41** | 26.17 | 26.61 |
+| 64 KiB | **77.98** | 92.13 | 79.96 |
+| 1 MiB | **919.19** | 1,079.65 | 922.82 |
+
+Paslang led all three medians. At 1 MiB the margin over Rust was
+0.39%, with a lower time in 30 of 36 rounds.
+
+Each of the six execution orders ran six times on CPU 8. The 324
+measurements used 4,096 cycles per run at 4 KiB, 1,024 at 64 KiB
+and 64 at 1 MiB. Every run had to return the expected sum over both
+directions. The following counts compare the times in each round.
+
+| Buffer | Paslang faster than Go | Paslang faster than Rust |
+|---|---:|---:|
+| 4 KiB | 35/36 | 35/36 |
+| 64 KiB | 36/36 | 32/36 |
+| 1 MiB | 36/36 | 30/36 |
+
+Use `SharedCreate(bytes)` in `passhm` to obtain a close-on-exec
+descriptor. `SharedMap(fd, bytes)` borrows it and returns a pointer.
+Call `paslinux.OsClose(fd)` once per owned descriptor. The view stays
+valid until `SharedUnmap(p, bytes)` succeeds. Coordinate ownership and
+exchange byte offsets because another process can map the buffer at
+a different address. The functional checks exercise two independent
+processes, including a peer that exits while the other still has a view.
+
+[Manual](https://github.com/garacil/paslang/blob/main/docs/MANUAL.md#shared-memory-with-passhm) · [Measured revision](https://github.com/garacil/paslang/commit/80561925bd8085c44c19cfe7c18e2571e9b86093) · [Reproduction](https://github.com/garacil/paslang/tree/80561925bd8085c44c19cfe7c18e2571e9b86093/scripts/bench/memfd) · [Raw samples](https://raw.githubusercontent.com/wiki/garacil/paslang/memfd-ryzen9.csv)
