@@ -12,6 +12,30 @@ We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](h
 
 [All 96 results](Performance-grid) · [How to reproduce them](Ryzen-9-reproduction) · [Individual rounds](https://raw.githubusercontent.com/wiki/garacil/paslang/ryzen9-samples.csv) · [Earlier Ryzen 9 measurements](Benchmarks-Ryzen-5950X)
 
+## Numeric benchmarks on the Ryzen 9 5950X
+
+On 25 December 2026, Paslang with explicit SIMD had the lowest median
+in all four workloads in both series. The table shows median elapsed
+time in **milliseconds** over 24 runs per cell on one logical CPU.
+All four programs produced identical output byte for byte.
+
+| Workload and input | Paslang (explicit SIMD) | Go | Rust | C (GCC) |
+|---|---:|---:|---:|---:|
+| N-body, 5,000,000 steps | **168.44** | 406.98 | 253.70 | 328.08 |
+| Mandelbrot, 3,200 × 3,200 | **256.16** | 692.70 | 717.98 | 689.21 |
+| Spectral norm, n = 2,200 | **67.44** | 265.94 | 261.47 | 261.21 |
+| FASTA, n = 2,500,000 | **132.60** | 359.64 | 331.42 | 359.39 |
+
+The Paslang program uses hand-written AVX2 assembly for N-body and
+`V256` operations for the other three workloads. C, Rust and Go use
+scalar source. Rust generated packed instructions for N-body. The
+original scalar Paslang program won none of the four workloads.
+These results are separate from the 96 comparisons above.
+
+[Method, both series and the scalar control](https://github.com/garacil/paslang/wiki/Numeric-benchmarks) · [384 individual timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-ryzen9.csv)
+
+## Earlier hash measurements
+
 <!-- P548407 results navigation -->
 [UInt32 hash results for 1.2.407](Benchmark-Results-P548-407) · [Exact raw JSON](https://raw.githubusercontent.com/wiki/garacil/paslang/benchmark-results-p548-407.json).
 Forty alternating pairs and five RSS samples per side; strict Go verdict: 3 PASS / 7 FAIL.
