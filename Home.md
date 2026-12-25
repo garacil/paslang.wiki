@@ -88,6 +88,8 @@ We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](h
 
 [Collector pauses and elapsed time](Collector-pauses)
 
+[Concurrent allocation bursts with C, Go and Rust](Allocation-bursts)
+
 [Concurrent recursion timings](Concurrent-recursion)
 
 [Cache replacement timings and peak memory](Cache-replacement)
