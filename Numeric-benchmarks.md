@@ -1,6 +1,105 @@
 # N-body, Mandelbrot, spectral norm and FASTA
 
-[All benchmarks](Benchmarks) · [Performance grid](Performance-grid) · [Measured compiler](https://github.com/garacil/paslang/commit/80561925bd8085c44c19cfe7c18e2571e9b86093)
+[All benchmarks](Benchmarks) · [Performance grid](Performance-grid) · [New compiler](https://github.com/garacil/paslang/commit/9369811691f595cda25b8e2af029d3e10a0c0fc1) · [Earlier compiler](https://github.com/garacil/paslang/commit/80561925bd8085c44c19cfe7c18e2571e9b86093)
+
+## Scalar source in all four languages
+
+On 25 December 2026 we ran the original scalar programs on a Ryzen 9
+5950X with one calculation thread. Paslang had the lowest median in
+each test in both series. These are elapsed **milliseconds** for 24
+launches per cell. Every program produced the same bytes at both
+the reference and timed input sizes.
+
+| Workload and input | Paslang (scalar source) | Go | Rust | C (GCC) |
+|---|---:|---:|---:|---:|
+| N-body, 5,000,000 steps | **194.12** | 405.45 | 252.25 | 322.47 |
+| Mandelbrot, 3,200 × 3,200 | **193.20** | 686.41 | 706.77 | 681.97 |
+| Spectral norm, n = 2,200 | **172.55** | 263.16 | 258.93 | 258.78 |
+| FASTA, n = 2,500,000 | **205.12** | 358.04 | 329.66 | 355.76 |
+
+[Programs and runner](https://github.com/garacil/paslang/tree/main/scripts/bench/numeric) · [384 individual timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-final-ryzen9.csv) · [Method](#method)
+
+### First series
+
+Each cell gives the median of 12 runs. Each language ran first, second,
+third and fourth three times each.
+
+| Workload and input | Paslang (scalar source) | Go | Rust | C (GCC) |
+|---|---:|---:|---:|---:|
+| N-body, 5,000,000 steps | **194.15** | 405.47 | 252.26 | 322.49 |
+| Mandelbrot, 3,200 × 3,200 | **193.22** | 686.41 | 706.88 | 681.97 |
+| Spectral norm, n = 2,200 | **172.58** | 263.19 | 258.99 | 258.79 |
+| FASTA, n = 2,500,000 | **205.15** | 358.13 | 329.67 | 355.74 |
+
+### Reverse series
+
+We reversed the sequence of rounds with the same four binaries.
+
+| Workload and input | Paslang (scalar source) | Go | Rust | C (GCC) |
+|---|---:|---:|---:|---:|
+| N-body, 5,000,000 steps | **194.10** | 405.39 | 252.24 | 322.43 |
+| Mandelbrot, 3,200 × 3,200 | **193.19** | 686.42 | 706.73 | 681.90 |
+| Spectral norm, n = 2,200 | **172.53** | 263.15 | 258.92 | 258.77 |
+| FASTA, n = 2,500,000 | **205.10** | 358.03 | 329.66 | 355.78 |
+
+### Variation and independent checks
+
+The middle half of the Paslang times in each series, in milliseconds,
+shows how much the timings varied. We retained every run. The two Paslang
+medians for each workload differed by less than 0.05 ms. In each
+workload the slowest Paslang launch finished sooner than the
+fastest launch of any of the three other programs.
+
+| Workload | First | Reverse |
+|---|---:|---:|
+| N-body | 194.06–194.20 | 194.05–194.15 |
+| Mandelbrot | 193.16–193.29 | 193.16–193.30 |
+| Spectral norm | 172.51–172.77 | 172.50–172.71 |
+| FASTA | 205.04–205.21 | 205.04–205.23 |
+
+We also ran the original three-language driver from 1B1S separately.
+It checks the reference hashes and full output, runs all six orders
+and repeats them in reverse. Each cell gives the median of 12 runs.
+
+| Workload | Paslang | Rust | C (GCC) |
+|---|---:|---:|---:|
+| N-body, 5,000,000 steps | **194.28** | 252.05 | 322.51 |
+| Mandelbrot, 3,200 × 3,200 | **193.22** | 706.66 | 682.05 |
+| Spectral norm, n = 2,200 | **172.56** | 258.92 | 258.81 |
+| FASTA, n = 2,500,000 | **205.17** | 329.66 | 355.76 |
+
+In 32 additional N-body pairs, each compiler's program ran first 16 times.
+The newer executable won all 32 pairs. Its median was 194.12 ms
+against 877.25 ms. The middle half of the times ran from 194.06
+to 194.22 ms with the new compiler and from 876.98 to 877.51 ms
+with the earlier one. The median of the time savings across pairs was
+77.87%. These runs are separate from the four-language series.
+
+[144 three-language timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-final-control.csv) · [80 paired comparisons, including the N-body control](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-compiler-pairs.csv)
+
+Two earlier builds produced the same Paslang benchmark executable.
+They also led all four tests in both series. We kept each run separate.
+
+| Earlier runs | Four languages | Three languages |
+|---|---|---|
+| Before bootstrap compatibility changes | [384 timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-auto-ryzen9.csv) | [144 timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-auto-control.csv) |
+| Before register allocation adjustments | [384 timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-preview-ryzen9.csv) | [144 timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-preview-control.csv) |
+
+### What the compiler generated
+
+* **N-body** groups independent square roots in batches of four, four
+  and two. It updates velocities in source order.
+* **Mandelbrot** tests four independent pixels together. A mask records
+  which have escaped. The program still emits bytes in order.
+* **Spectral norm** divides four terms together and adds each quotient
+  from left to right, preserving the original rounding order.
+* **FASTA** compares a draw with four thresholds at once and uses the
+  first failed comparison. A checked scalar loop handles a short tail.
+
+These optimizations require AVX and AVX2 on amd64. Other targets use
+the scalar paths. The source programs contain no explicit SIMD.
+
+## Earlier compiler with explicit SIMD
 
 On 25 December 2026, Paslang with explicit SIMD had the lowest median
 in all four workloads in both series. The table shows median elapsed
@@ -17,11 +116,11 @@ All four programs produced identical output byte for byte.
 The Paslang program uses hand-written AVX2 assembly for N-body and
 `V256` operations for the other three workloads. C, Rust and Go use
 scalar source. Rust generated packed instructions for N-body. The
-original scalar Paslang program won none of the four workloads.
+scalar source on this earlier compiler won none of the four workloads.
 
 [All 384 timings with explicit SIMD in Paslang](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-ryzen9.csv) · [All 192 scalar control timings](https://raw.githubusercontent.com/wiki/garacil/paslang/numeric-scalar-ryzen9.csv)
 
-## First series
+### Explicit SIMD, first series
 
 Each cell gives the median of 12 runs in milliseconds. Lower is better.
 
@@ -32,7 +131,7 @@ Each cell gives the median of 12 runs in milliseconds. Lower is better.
 | Spectral norm, n = 2,200 | **66.49** | 265.07 | 264.82 | 261.70 |
 | FASTA, n = 2,500,000 | **142.70** | 365.64 | 330.83 | 356.36 |
 
-## Reverse series
+### Explicit SIMD, reverse series
 
 We ran the same four binaries again with the sequence of rounds reversed.
 
@@ -57,7 +156,7 @@ in milliseconds. We kept these results separate from the two SIMD series.
 | Spectral norm, n = 2,200 | 360.08 | 266.04 | 261.41 | **259.33** |
 | FASTA, n = 2,500,000 | 482.25 | 360.44 | **331.49** | 360.59 |
 
-## Variation
+### Variation with the earlier compiler
 
 The middle half of Paslang timings is shown below in milliseconds.
 We calculated the quartiles for each series separately using Python's
@@ -81,7 +180,8 @@ startup and output to `/dev/null`. We checked the output before timing.
 
 | Compiler | Options |
 |---|---|
-| Paslang [80561925](https://github.com/garacil/paslang/commit/80561925bd8085c44c19cfe7c18e2571e9b86093) | `-cpu native -tune native` |
+| Current Paslang [93698116](https://github.com/garacil/paslang/commit/9369811691f595cda25b8e2af029d3e10a0c0fc1) | `-cpu native -tune native` |
+| Earlier Paslang [80561925](https://github.com/garacil/paslang/commit/80561925bd8085c44c19cfe7c18e2571e9b86093) | `-cpu native -tune native` |
 | Go 1.27.5 | `GOAMD64=v3`, `GOEXPERIMENT=nodwarf5` |
 | Rust 1.100.1 | `-C opt-level=3 -C target-cpu=native` |
 | GCC 16.2.1 | `-O3 -march=native -ffp-contract=off -fno-math-errno` |
@@ -98,12 +198,12 @@ used the first sequence.
 | 3 | Go, Paslang, Rust, C | Rust, Go, C, Paslang |
 | 4 | Paslang, C, Go, Rust | C, Rust, Paslang, Go |
 
-To reproduce the first table from the CSV, group the 384 rows by
+To reproduce either combined table, group its 384 rows by
 `case` and `language`. Sort each group by `ms` and average the 12th
 and 13th values. Round only the final result. For a single series,
 filter on `series` first and average the 6th and 7th values.
 
-## What the Paslang program does
+## How the explicit SIMD program works
 
 * **N-body** computes the distances between five bodies in groups of
   four, four and two pairs. It applies the velocity updates in their
@@ -121,7 +221,7 @@ filter on `series` first and average the 6th and 7th values.
 
 We checked the small inputs against the reference hashes in the test
 harness. We compared the complete output of all four languages byte
-for byte at both sizes. All three series produced the values below.
+for byte at both sizes. All series produced the values below.
 
 | Workload | Input | Bytes | SHA-256 of standard output |
 |---|---:|---:|---|
@@ -136,6 +236,9 @@ for byte at both sizes. All three series produced the values below.
 
 ## Program identity
 
+The source hashes cover the files passed to the compilers. The runner
+omits the one-line project notice from each repository copy.
+
 | Program | SHA-256 of source |
 |---|---|
 | C | `9eb899df673761f982eb6dfbdb9fe7829bf8c0145677f2c0aaa9bf42b268dc3d` |
@@ -148,6 +251,8 @@ for byte at both sizes. All three series produced the values below.
 |---|---|
 | C | `6fbb5ba45d75a28278e564def54eacdd84051fcc11a40ed0a24bcaa46fdbabbd` |
 | Rust | `ad80161322103b206ab3b487d00f74ab9884e46908ad885a840a1e6c292380b3` |
-| Go | `feb5c32a6407e01cff291184a0d081eca3497c0683f136c2d8077530759dbb88` |
+| Go (earlier compiler study) | `feb5c32a6407e01cff291184a0d081eca3497c0683f136c2d8077530759dbb88` |
 | Paslang SIMD | `a010fe9e1110e4b8341d99548ca16457cb853dd8f567e10de9a31a85fb131565` |
-| Paslang scalar | `fc16c743979c2861b937081fcd6e4805680ca15030835226d98b35b325f79bd1` |
+| Paslang scalar (earlier compiler) | `fc16c743979c2861b937081fcd6e4805680ca15030835226d98b35b325f79bd1` |
+| Go (new compiler study) | `de6e2f5880944fcd86f8b2ef51abaf56bca80e161875455cfd7085ccb7428ce5` |
+| Paslang scalar (new compiler) | `78b15f62f13581d6ec3752fa5c8e7baee7aeb228e650e6698ae783d8eb55da90` |
