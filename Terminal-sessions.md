@@ -1,38 +1,40 @@
 # Terminal sessions on loopback
 
-[Performance grid](Performance-grid) · [Reproduction steps](https://github.com/garacil/paslang/blob/359086b7c5f87a2a642d3dd5615c282fe174fb35/scripts/bench/servers/termd-rust/README.md) · [All 384 processes](https://raw.githubusercontent.com/wiki/garacil/paslang/p882-termd.csv)
+[Performance grid](Performance-grid) · [Reproduction steps](https://github.com/garacil/paslang/blob/f6eea24e6dba73ff6892aa9ecdaddb4b4d36d311/scripts/bench/servers/termd-rust/README.md) · [All 384 processes](https://raw.githubusercontent.com/wiki/garacil/paslang/p892-termd.csv)
 
 Each client checks a greeting, a name change, an echo, an unknown
 command and a farewell. A separate writer handles each session.
 Its channel can hold 64 lines. The server counts the quit before sending `bye`.
 
-The Ryzen 9 5950X ran all 24 orders of the four builds on 24 December
+The Ryzen 9 5950X ran all 24 orders of the four builds on 26 December
 2026. Each burst cell shows the median of 24 runs. Time and peak resident
 memory include the clients and server in the same process.
 
 | Profile | Sessions | Measure | Previous Paslang | Paslang | Go | Rust |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| native | 2,000 | Time (ms) | 34.41 | **33.67** | 129.23 | 115.98 |
-| native | 2,000 | Peak (MiB) | 4.66 | **4.63** | 51.34 | 4.96 |
-| native | 2,000 | Minor faults | 925.0 | **720.5** | 1,394.5 | 1,202.5 |
-| native | 10,000 | Time (ms) | 171.83 | **164.78** | 2,232.42 | 4,164.21 |
-| native | 10,000 | Peak (MiB) | 7.38 | **7.19** | 145.30 | 13.23 |
-| native | 10,000 | Minor faults | 1,367.0 | **1,070.0** | 3,248.5 | 3,888.0 |
-| base | 2,000 | Time (ms) | 35.00 | **33.88** | 127.45 | 112.49 |
-| base | 2,000 | Peak (MiB) | 4.68 | **4.58** | 51.11 | 4.89 |
-| base | 2,000 | Minor faults | 904.0 | **720.5** | 1,379.0 | 1,208.5 |
-| base | 10,000 | Time (ms) | 169.69 | **164.64** | 4,178.55 | 4,169.83 |
-| base | 10,000 | Peak (MiB) | 7.25 | **7.24** | 144.45 | 12.99 |
-| base | 10,000 | Minor faults | 1,412.5 | **1,067.5** | 3,267.0 | 3,871.5 |
+| native | 2,000 | Time (ms) | 34.02 | **33.50** | 114.28 | 102.33 |
+| native | 2,000 | Peak (MiB) | **4.58** | 4.59 | 51.12 | 4.96 |
+| native | 2,000 | Minor faults | **707.0** | 708.0 | 1,403.5 | 1,211.5 |
+| native | 10,000 | Time (ms) | 163.81 | **163.37** | 4,162.21 | 4,161.11 |
+| native | 10,000 | Peak (MiB) | **7.18** | 7.20 | 142.53 | 13.14 |
+| native | 10,000 | Minor faults | **1,049.0** | 1,050.5 | 3,635.5 | 3,898.0 |
+| base | 2,000 | Time (ms) | 33.75 | **33.10** | 116.72 | 99.67 |
+| base | 2,000 | Peak (MiB) | **4.57** | 4.59 | 51.31 | 4.96 |
+| base | 2,000 | Minor faults | **698.5** | 717.0 | 1,389.5 | 1,221.5 |
+| base | 10,000 | Time (ms) | 164.27 | **161.64** | 3,178.21 | 4,146.38 |
+| base | 10,000 | Peak (MiB) | **7.18** | 7.19 | 148.65 | 13.35 |
+| base | 10,000 | Minor faults | **1,040.0** | 1,044.0 | 3,286.0 | 3,880.5 |
 
 With native tuning and 10,000 sessions, the median peak was
-7.19 MiB in Paslang and 13.23 MiB in Rust. The open-connection test measures idle sessions separately.
+7.20 MiB in Paslang and 13.14 MiB in Rust. The new build had a lower
+median time than the previous build in all four cases.
+The wiki lists differences for each load and profile.
 
 The 10,000-client burst can fill the TCP accept queue. Elapsed times
 include retries. The [open-connection diagnostic](https://github.com/garacil/paslang/wiki/Open-connections)
 holds all sockets open after the first response.
 
-[Previous report](https://github.com/garacil/paslang/wiki/Terminal-sessions/91ed7c9833c5a2ff415ff7d7338e399242cc4cc1)
+[Previous report](https://github.com/garacil/paslang/wiki/Terminal-sessions/c451d00f5ba31a93621708e55af3261787eb948a)
 
 ## Implementation
 
@@ -51,7 +53,12 @@ a three-second deadline. Go uses goroutines and buffered channels.
 Rust uses Tokio tasks and bounded channels. None of the clients
 broadcast during the timed run.
 
-Paslang now stores 56 poll records per mapped leaf page. An amd64
+With at least 32 routines waiting for I/O, each idle worker makes
+one spinning search after the initial search. It still checks for
+work after leaving the spinning state and before sleeping. The
+scheduler keeps its existing rule for yielding to new handlers.
+
+Paslang stores 56 poll records per mapped leaf page. An amd64
 processor can fit nine routines in a 16 KiB slab during concurrent
 network waits. A refill asks Linux to prepare its pages for writing.
 The connection check uses a temporary address buffer only after
@@ -68,14 +75,14 @@ The policy can request one extra huge page per process on this host.
 
 | Sessions | Measure | Previous Paslang | Paslang | Go | Rust |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 2,000 | RSS (MiB) | 17.40 | **10.03** | 67.13 | 12.92 |
-| 2,000 | Minor faults | 1,233.0 | **737.5** | 1,734.5 | 2,526.0 |
-| 10,000 | RSS (MiB) | 77.20 | **46.57** | 257.49 | 48.06 |
-| 10,000 | Minor faults | 5,559.5 | **3,357.0** | 5,754.0 | 11,648.5 |
+| 2,000 | RSS (MiB) | **10.01** | 11.86 | 66.13 | 12.97 |
+| 2,000 | Minor faults | **743.0** | 748.0 | 1,742.0 | 2,543.0 |
+| 10,000 | RSS (MiB) | 43.21 | **43.20** | 229.65 | 48.11 |
+| 10,000 | Minor faults | 2,602.5 | **2,464.5** | 28,027.5 | 11,658.5 |
 
 At 10,000 sessions, Paslang used less memory than Rust in 4 of 4 rounds.
-Paslang used 45.32 to 47.67 MiB
-and Rust used 47.90 to 48.06 MiB.
+Paslang used 42.13 to 44.34 MiB
+and Rust used 47.75 to 48.15 MiB.
 The table gives medians of four native runs per build and load. Both
 endpoints were still open after the first response. The table shows
 current resident memory from Linux smaps_rollup and cumulative minor
@@ -84,8 +91,8 @@ the timed runs. [Protocol and raw data](Open-connections).
 
 ## Measurements
 
-The [previous build](https://github.com/garacil/paslang/commit/091dcedf0fc82f334c7c50c317ca65afd84a4010) and
-[new build](https://github.com/garacil/paslang/commit/359086b7c5f87a2a642d3dd5615c282fe174fb35) each ran their own client
+The [previous build](https://github.com/garacil/paslang/commit/c7e63bc3cec5f053dd9c3a143878e11d3ac8737c) and
+[new build](https://github.com/garacil/paslang/commit/f6eea24e6dba73ff6892aa9ecdaddb4b4d36d311) each ran their own client
 and server. Linux 7.3.8 exposed 32 logical CPUs. Go 1.27.5 used
 v3 and Rust 1.100.1 used native tuning for the native comparison.
 Base used Go v1 and Rust x86-64. Each program ran six times in
@@ -96,9 +103,9 @@ whole host. No process had a major fault.
 | Profile | Sessions | Measure | Previous Paslang | Paslang | Go | Rust |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | native | 2,000 | SYN retries | 0.0 | 0.0 | 0.0 | 0.0 |
-| native | 10,000 | SYN retries | 0.0 | 0.0 | 5,618.0 | 5,842.0 |
+| native | 10,000 | SYN retries | 0.0 | 0.0 | 5,809.5 | 5,874.5 |
 | base | 2,000 | SYN retries | 0.0 | 0.0 | 0.0 | 0.0 |
-| base | 10,000 | SYN retries | 0.0 | 0.0 | 5,908.5 | 5,876.5 |
+| base | 10,000 | SYN retries | 0.0 | 0.0 | 5,619.5 | 5,864.0 |
 
 ## Differences
 
@@ -109,22 +116,22 @@ that measurement.
 
 | Profile | Sessions | Measure | Change from previous | Change from best peer | Peer |
 | --- | ---: | --- | ---: | ---: | --- |
-| native | 2,000 | Time (ms) | -0.74 (-2.2%) | -82.31 (-71.0%) | Rust |
-| native | 2,000 | Peak (MiB) | -0.03 (-0.5%) | -0.33 (-6.6%) | Rust |
-| native | 2,000 | Minor faults | -204.5 (-22.1%) | -482.0 (-40.1%) | Rust |
-| native | 10,000 | Time (ms) | -7.05 (-4.1%) | -2,067.64 (-92.6%) | Go |
-| native | 10,000 | Peak (MiB) | -0.20 (-2.7%) | -6.04 (-45.7%) | Rust |
-| native | 10,000 | Minor faults | -297.0 (-21.7%) | -2,178.5 (-67.1%) | Go |
-| base | 2,000 | Time (ms) | -1.12 (-3.2%) | -78.61 (-69.9%) | Rust |
-| base | 2,000 | Peak (MiB) | -0.10 (-2.0%) | -0.31 (-6.3%) | Rust |
-| base | 2,000 | Minor faults | -183.5 (-20.3%) | -488.0 (-40.4%) | Rust |
-| base | 10,000 | Time (ms) | -5.05 (-3.0%) | -4,005.18 (-96.1%) | Rust |
-| base | 10,000 | Peak (MiB) | -0.01 (-0.1%) | -5.75 (-44.3%) | Rust |
-| base | 10,000 | Minor faults | -345.0 (-24.4%) | -2,199.5 (-67.3%) | Go |
+| native | 2,000 | Time (ms) | -0.52 (-1.5%) | -68.83 (-67.3%) | Rust |
+| native | 2,000 | Peak (MiB) | +0.01 (+0.2%) | -0.37 (-7.4%) | Rust |
+| native | 2,000 | Minor faults | +1.0 (+0.1%) | -503.5 (-41.6%) | Rust |
+| native | 10,000 | Time (ms) | -0.44 (-0.3%) | -3,997.73 (-96.1%) | Rust |
+| native | 10,000 | Peak (MiB) | +0.02 (+0.2%) | -5.94 (-45.2%) | Rust |
+| native | 10,000 | Minor faults | +1.5 (+0.1%) | -2,585.0 (-71.1%) | Go |
+| base | 2,000 | Time (ms) | -0.65 (-1.9%) | -66.57 (-66.8%) | Rust |
+| base | 2,000 | Peak (MiB) | +0.03 (+0.6%) | -0.37 (-7.4%) | Rust |
+| base | 2,000 | Minor faults | +18.5 (+2.6%) | -504.5 (-41.3%) | Rust |
+| base | 10,000 | Time (ms) | -2.63 (-1.6%) | -3,016.56 (-94.9%) | Go |
+| base | 10,000 | Peak (MiB) | +0.01 (+0.1%) | -6.16 (-46.2%) | Rust |
+| base | 10,000 | Minor faults | +4.0 (+0.4%) | -2,242.0 (-68.2%) | Go |
 
 ## Independent Go check
 
-The [full record](https://raw.githubusercontent.com/wiki/garacil/paslang/p882-servers.json) covers all 16 cases,
+The [full record](https://raw.githubusercontent.com/wiki/garacil/paslang/p892-servers.json) covers all 16 cases,
 including DNS. All passed both limits of 0.99. The benchmark alternates
 Go and Paslang for three rounds. Time uses the median of paired ratios.
 Memory uses the ratio of medians from separate traced processes.
@@ -133,7 +140,7 @@ Go v3 executable.
 
 | Profile | Sessions | Paslang ms | Go ms | Time ratio | Paslang MiB | Go MiB | Memory ratio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| native | 2,000 | 41.44 | 121.74 | 0.345 | 4.36 | 41.55 | 0.105 |
-| native | 10,000 | 173.64 | 2206.38 | 0.079 | 8.05 | 146.16 | 0.055 |
-| base | 2,000 | 41.84 | 121.67 | 0.341 | 5.19 | 40.06 | 0.129 |
-| base | 10,000 | 163.79 | 2219.33 | 0.074 | 7.99 | 140.61 | 0.057 |
+| native | 2,000 | 41.36 | 121.71 | 0.345 | 4.48 | 43.59 | 0.103 |
+| native | 10,000 | 172.39 | 2208.03 | 0.079 | 6.81 | 143.93 | 0.047 |
+| base | 2,000 | 41.38 | 111.63 | 0.370 | 5.67 | 42.99 | 0.132 |
+| base | 10,000 | 176.21 | 1242.71 | 0.134 | 8.69 | 149.54 | 0.058 |

@@ -10,12 +10,12 @@ the final output of every process. Server and clients share a process.
 
 | Service | Open clients | Previous Paslang | Paslang | Go | Rust |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| apisrv | 2,000 | 24.53 | **22.39** | 95.14 | 36.14 |
-| apisrv | 10,000 | 106.56 | **101.26** | 338.81 | 160.06 |
-| httpd | 2,000 | 12.94 | **11.64** | 90.94 | 35.80 |
-| httpd | 10,000 | 51.02 | **45.59** | 334.16 | 158.50 |
-| termd | 2,000 | 17.40 | **10.03** | 67.13 | 12.92 |
-| termd | 10,000 | 77.20 | **46.57** | 257.49 | 48.06 |
+| apisrv | 2,000 | **22.35** | 22.38 | 93.18 | 36.20 |
+| apisrv | 10,000 | 101.39 | **99.45** | 338.90 | 159.95 |
+| httpd | 2,000 | **11.61** | 11.62 | 87.89 | 35.86 |
+| httpd | 10,000 | 43.27 | **43.22** | 322.97 | 158.58 |
+| termd | 2,000 | **10.01** | 11.86 | 66.13 | 12.97 |
+| termd | 10,000 | 43.21 | **43.20** | 229.65 | 48.11 |
 
 Paslang used less resident memory and incurred fewer minor faults
 than Go and Rust at both loads for all three services. The terminal
@@ -24,21 +24,21 @@ message starts a writer again. The session remains connected throughout.
 
 Each cell gives the median of four readings of Linux
 `/proc/PID/smaps_rollup` at the barrier on the Ryzen 9 5950X,
-24 December 2026. Each program ran once in each position. The
+26 December 2026. Each program ran once in each position. The
 readings include synchronization and client state. These are current
 RSS measurements at one point in each run. The separate burst tests
 measure peak RSS and time from launch to exit.
 
-[JSON API](Json-API) · [Plain HTTP](Plain-HTTP) · [Terminal sessions](Terminal-sessions) · [All 96 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p882-held.csv)
+[JSON API](Json-API) · [Plain HTTP](Plain-HTTP) · [Terminal sessions](Terminal-sessions) · [All 96 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p892-held.csv)
 
 ## Reproduction
 
-In separate working copies of [this revision](https://github.com/garacil/paslang/commit/359086b7c5f87a2a642d3dd5615c282fe174fb35)
-and [the previous revision](https://github.com/garacil/paslang/commit/091dcedf0fc82f334c7c50c317ca65afd84a4010),
-apply the [barrier patch](https://raw.githubusercontent.com/wiki/garacil/paslang/p882-barrier.patch) with `git apply`.
+In separate working copies of [this revision](https://github.com/garacil/paslang/commit/f6eea24e6dba73ff6892aa9ecdaddb4b4d36d311)
+and [the previous revision](https://github.com/garacil/paslang/commit/c7e63bc3cec5f053dd9c3a143878e11d3ac8737c),
+apply the [barrier patch](https://raw.githubusercontent.com/wiki/garacil/paslang/p892-barrier.patch) with `git apply`.
 Use a fresh Cargo target directory for the patched Rust binaries.
 Use the native builds and environment from the
-[benchmark instructions](https://github.com/garacil/paslang/blob/359086b7c5f87a2a642d3dd5615c282fe174fb35/scripts/bench/servers/apisrv-rust/README.md).
+[benchmark instructions](https://github.com/garacil/paslang/blob/f6eea24e6dba73ff6892aa9ecdaddb4b4d36d311/scripts/bench/servers/apisrv-rust/README.md).
 The timed driver expects unmodified programs. For this diagnostic,
 use pipes for both standard input and standard output and start
 each executable separately with `-selftest 2000` or `-selftest 10000`.
