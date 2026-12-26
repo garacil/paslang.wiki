@@ -6,7 +6,7 @@ On **23 December 2026**, Paslang had the lowest median in **96 of 96
 comparisons** in each of two series on an AMD Ryzen 9 5950X.
 We ran Paslang, Go 1.27.5 and Rust 1.100.1 on Linux 7.3.8. [Measured revision](https://github.com/garacil/paslang/commit/9064440ab433af5da00aec2688758b5f29fabae6).
 
-[Concurrent allocation bursts with C, Go and Rust](Allocation-bursts) · [15.32 ms on four Ryzen 9 cores](Allocation-bursts#elapsed-time-and-pauses)
+[Concurrent allocation bursts with C, Go and Rust](Allocation-bursts) · [15.01 ms on four Ryzen 9 cores](Allocation-bursts#elapsed-time-and-pauses)
 
 [Shared memory timings and round-trip latency](Shared-memory) · [Anonymous memory and mapping costs](Shared-memory#anonymous-memory-with-two-views)
 

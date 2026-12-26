@@ -1,90 +1,128 @@
 # Concurrent allocation bursts on four cores
 
-[Benchmarks](Benchmarks) · [Measured revision](https://github.com/garacil/paslang/commit/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1) · [P887](https://github.com/garacil/paslang/commit/8703ac92371a8c9eb6f8c9f2b778cf4865a4795d) · [P886](https://github.com/garacil/paslang/commit/69c11293b6099a546518cc5de6c57c1633f961b2) · [Reproduction commands](https://github.com/garacil/paslang/tree/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1/scripts/bench/gc#concurrent-allocation-bursts) · [All 4,000 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p888-bursts.csv)
+[Benchmarks](Benchmarks) · [Measured revision](https://github.com/garacil/paslang/commit/a3903d3a9bd836ba03744a160d442bb1dfd4571d) · [P888](https://github.com/garacil/paslang/commit/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1) · [Reproduction commands](https://github.com/garacil/paslang/tree/a3903d3a9bd836ba03744a160d442bb1dfd4571d/scripts/bench/gc#concurrent-allocation-bursts) · [All 62,000 samples](https://raw.githubusercontent.com/wiki/garacil/paslang/p889-bursts.csv)
 
 ## Elapsed time and pauses
 
-On 26 December 2026 Paslang allocated and read 4,194,304 records in
-15.32 ms on four AMD Ryzen 9 5950X cores. These medians cover 400
-process launches per program. The previous build is P887.
+On 26 December 2026 each process allocated and read 4,194,304 records
+in 128 waves of four tasks on four Ryzen 9 5950X cores. All programs
+returned the same checksum. Each row summarizes 8,000 launches, including
+process and task startup. P888 is the preceding Paslang build.
 
 | Program | Elapsed (ms) | Million records/s | GC p95 (µs) | GC p99 (µs) |
 | --- | ---: | ---: | ---: | ---: |
-| Paslang | **15.32** | **273.71** | **52.20** | **65.71** |
-| Previous Paslang build | 15.47 | 271.05 | 56.80 | 72.94 |
-| C (GCC) | 32.72 | 128.18 | — | — |
-| Go | 33.99 | 123.40 | 74.21 | 105.31 |
-| Rust | 37.94 | 110.54 | — | — |
+| Paslang | **15.01** | **279.45** | **51.27** | **62.86** |
+| P888 | 15.44 | 271.73 | 51.31 | 64.39 |
+| C (GCC) | 32.42 | 129.37 | — | — |
+| Go | 33.96 | 123.50 | 77.03 | 108.32 |
+| Rust | 37.51 | 111.83 | — | — |
 
-Paslang beat C, Go and Rust in all 400 rounds. Its median time fell
-0.97% from P887. Its GC p95 and p99 medians beat Go in all 20 series.
-On individual rounds it beat Go 301 times on p95 and 313 times on p99.
-It beat P887 on p99 in 16 of 20 series.
+Paslang finished ahead of C, Go and Rust in all 8,000 rounds.
+Compared with P888, it finished 2.77% sooner and used 2.22% more
+CPU time across all threads. Median involuntary context switches
+fell from 28 to 17 per process.
 
-The GC columns are medians of percentiles within each process.
-Both collectors sum all global stops of one cycle. Each process
-recorded fewer than 100 cycles, so its p99 equals its maximum.
-C and Rust release the records explicitly or through ownership.
+Each collector sums the global stops per cycle. The table gives
+the medians of the per-process percentiles. Each process recorded
+fewer than 100 cycles, so its p99 equaled the longest cycle. C and
+Rust have no tracing GC here.
+
+In the 400 series of 20 launches per program, Paslang beat Go in
+398 series on median p95 and 400 on median p99.
+In individual rounds the counts were 6,140 and 6,671.
+It beat P888 in 5,152 rounds on time, 4,274 on p95
+and 4,055 on p99. All comparisons use strict inequalities.
 
 ## Longest cycles
 
-Here the percentiles are across the 400 process maxima per program,
-using the nearest rank. All times are in microseconds.
+Sort the 8,000 longest cycles for each program and take the 7,920th
+value, counting from one. That gives the 99th percentile across
+processes. Times and intervals are in microseconds.
 
-| Program | p90 | p95 | p99 | Maximum | Processes above 200 µs |
+| Program | p90 | p95 | p99 | 95% interval for p99 | Highest value | Where it occurred |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paslang | 117.072 | 141.923 | 242.254 | 221.91 to 256.68 | 984.469 | 116B, round 1 |
+| P888 | 127.013 | 153.752 | 246.796 | 224.15 to 267.57 | 2868.665 | 158B, round 15 |
+| Go | 187.564 | 202.204 | 306.536 | 292.51 to 330.60 | 1016.240 | 155A, round 6 |
+
+The change from P888 was -4.542 µs (−1.84%).
+The 95% interval for that difference runs from -30.36 to 23.67 µs
+and includes zero. Against Go, the difference was
+-64.282 µs (−20.97%). Its interval runs from
+-97.78 to -41.45 µs and excludes zero.
+Large pauses vary from run to run. The single largest values
+have no scheduling trace, so their individual causes are unknown.
+
+These counts show how many launches exceeded each threshold.
+
+| Program | > 150 µs | > 200 µs | > 300 µs | > 500 µs | > 1 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Paslang | 141.783 | 177.663 | 297.107 | 901.238 | 15 |
-| P887 | 179.243 | 230.464 | 353.796 | 571.691 | 30 |
-| Go | 186.793 | 195.484 | 266.385 | 5290.822 | 17 |
+| Paslang | 290 | 129 | 42 | 11 | 0 |
+| P888 | 439 | 148 | 47 | 10 | 7 |
+| Go | 2915 | 419 | 88 | 11 | 1 |
 
-The 95th percentile fell 22.91% from P887. Half as many launches
-exceeded 200 µs. The single largest pause increased to 901.24 µs
-(series 9A, round 19). Go had a lower 99th percentile across process
-maxima in both the primary and control groups. Its control value was
-291.91 µs against 325.33 µs for Paslang.
+The fraction of launches above 150 µs fell from 5.49% in P888 to 3.63%
+in Paslang. The 95% interval for the reduction is 1.24 to 2.49
+percentage points. At 200 µs the corresponding interval includes zero.
 
-None of 640 candidate launches reached the 1,973.683 µs seen on
-25 December. Treating launches as independent with a constant event
-probability, the one-sided 95% upper bound per launch is
-`1 - 0.05^(1/640)`, or 0.47%. Shared machine conditions can correlate
-launches. The original observation and the new maximum have no
-scheduling trace, so their individual causes remain unknown.
+The percentile intervals use 10,000 bootstrap resamples of 200 complete
+blocks with replacement. Each resample uses the same block indices for
+all programs. This retains changes in machine conditions within a block.
+It assumes separate blocks are representative and does not capture drift
+across days. The calculations use NumPy's default random generator with
+seed 889 and the 2.5th and 97.5th percentiles of the resampled values.
+
+## CPU cost and scheduling
+
+| Program | CPU (ms) | User (ms) | System (ms) | Voluntary | Involuntary |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Paslang | 42.04 | 33.58 | 8.20 | 698 | 17 |
+| P888 | 41.12 | 32.40 | 8.37 | 857 | 28 |
+| C (GCC) | 107.21 | 97.37 | 9.84 | 197 | 168 |
+| Go | 85.47 | 71.97 | 13.50 | 1348 | 78 |
+| Rust | 124.24 | 106.80 | 17.23 | 227 | 175 |
+
+Each column is a median across processes. CPU time sums user and system
+time for every thread before taking the median. The individual medians
+need not add up. Linux reports the context switches in the last two
+columns. The parent reads `getrusage(RUSAGE_CHILDREN)` immediately
+outside the timed interval, with only one child at a time.
+Relative to P888, Paslang changed aggregate CPU time by
++2.22%, voluntary switches by −18.55% and
+involuntary switches by −39.29%.
 
 ## What changed
 
-After scanning the last pending stacks, the collector used to wake the
-workers, run a concurrent trace and stop them again. If the private
-queue is empty and time remains in the current pause budget, the
-collector now goes straight to the termination checks. Those checks
-still inspect globals, late roots, write buffers and channel transfers.
-They resume concurrent tracing if there is more work. The original
-pause clock keeps running throughout.
+Workers now check for a stop before repeating a search for runnable
+tasks. On multiple CPUs, a worker that has acknowledged a stop can
+observe release with up to 512 checks before entering the helper and
+futex path. A new marking epoch interrupts the wait. The monitor
+checks elapsed time during its initial series of short sleeps, since
+Linux can wake it later than requested. The collector's pause clocks,
+stop protocol and allocation programs are unchanged.
 
-In a separate diagnostic run, phase timestamps and Linux context
-switches used the same monotonic clock. For P887, 11,369 of 12,415
-cycles needed a third stop. All 12,352 candidate cycles used two.
-Median time waiting for stops fell from 10.00 to 6.50 µs per cycle.
-Median time in the final stack visit was 6.19 and 6.24 µs respectively.
-The collector was off CPU for more than 25 µs in all 28 baseline and
-17 candidate cycles longer than 150 µs. The two diagnostic groups
-had 320 launches each and are separate from the timing tables.
+In a separate 600-launch diagnostic per build, the median delay from
+just before publication of a new generation to the worker observing it
+fell from 5.17 to 0.19 µs. Its p99 fell from 12.76 to 8.17 µs. Workers
+observed release by polling on 68,649 of 115,028 acknowledgements.
+The last worker's median acknowledgement took 3.15 µs against 3.30
+in P888. The collector lost the CPU to preemption for more than
+25 µs during a counted release in one cycle, down from 55.
 
-[Collector design](https://github.com/garacil/paslang/blob/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1/docs/GC.md) · [Stop count test](https://github.com/garacil/paslang/blob/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1/testdata/gclaststop.paslang) · [Generation checks](https://github.com/garacil/paslang/blob/391b005e51bbb56f4806a3de6ea7fc3f675d8ab1/scripts/inject_gc_stop.py)
+Every traced launch had four worker threads and one other thread,
+the monitor. Linux switched the monitor onto a CPU a median of 19
+times per launch, down from 61. The median time between the first
+two switches onto a CPU was about 81 µs for both builds.
 
-## Control against P886
+P888 recorded 26 cycles over 150 µs out of 23,351. Paslang recorded
+11 out of 22,871. In every one of those 11 cycles the collector spent
+more than 25 µs off CPU. The longest took 236.814 µs and included
+178.533 µs of preemption during release. The diagnostic p99 for full
+collections alone rose from 106.982 to 131.152 µs. The p99 across
+all cycles fell from 72.411 to 69.261 µs. Instrumentation changes
+scheduling, so these observations are separate from the timing tables.
 
-Another 240 launches per program used P886 as the reference.
-The candidate took 15.37 ms against 17.46 ms. Its median p99 fell
-from 71.60 to 64.23 µs. The candidate beat both Go pause medians in
-all 12 series and beat C, Go and Rust in every round.
-
-| Program | Elapsed (ms) | Million records/s | GC p95 (µs) | GC p99 (µs) |
-| --- | ---: | ---: | ---: | ---: |
-| Paslang | **15.37** | **272.95** | **52.26** | **64.23** |
-| P886 | 17.46 | 240.21 | 58.48 | 71.60 |
-| C (GCC) | 32.73 | 128.16 | — | — |
-| Go | 33.89 | 123.75 | 73.56 | 113.78 |
-| Rust | 38.02 | 110.32 | — | — |
+[Collector design](https://github.com/garacil/paslang/blob/a3903d3a9bd836ba03744a160d442bb1dfd4571d/docs/GC.md) · [Stop count test](https://github.com/garacil/paslang/blob/a3903d3a9bd836ba03744a160d442bb1dfd4571d/testdata/gclaststop.paslang) · [Generation and monitor tests](https://github.com/garacil/paslang/blob/a3903d3a9bd836ba03744a160d442bb1dfd4571d/scripts/inject_gc_stop.py)
 
 ## Workload and sample order
 
@@ -99,76 +137,44 @@ Linux 7.3.8-arch1-1 ran the programs on CPUs 11–14, four physical cores.
 GCC 16.2.1 used `-O3 -march=native -pthread`, Rust 1.100.1 used
 `-O -C target-cpu=native`, Go 1.27.5 used `GOAMD64=v3`, and Paslang
 used `-cpu native -tune native`. Go and Paslang used four processors.
-Each pair of balanced series reverses the order of the 100 launches
-in the first series. All samples are included.
+Each block contains two balanced series. The second runs the 100
+launches of the first in reverse order. All samples are included.
 
-The CSV group `base` has the 800 initial observations of P887 against
-P886. The `main` group has 2,000 observations against P887, and
-`prior` has 1,200 against P886. The version column identifies the
-compiler used for every row. Each table below reports medians of 20
-launches per program in each series.
+The CSV group `main` contains the 40,000 launches in the tables.
+Paslang recorded 305,159 cycles (35–43 per launch). P888 recorded 306,842 cycles (36–44 per launch). Go recorded 321,674 cycles (37–44 per launch).
+The `program` names `previous`, `paslang` and `go-native` mean P888,
+the measured Paslang build and Go in the main group. The first and final
+P889 candidates shared a version number. Their executable SHA-256
+values identify the two builds.
 
-### Initial comparison, P887 against P886
+| Group | Paslang executable SHA-256 |
+| --- | --- |
+| `main` | `dd518651daae55653e66087938e0c9d2d5500781d8133fa53c51621e91ea6c72` |
+| `first` | `ecece92d10950fda2ed0bfd3b0d58ae38a0a3bd06e7a29517a2c740776080a3a` |
+
+## Earlier runs
+
+The `first` group contains all 20,000 launches of the discarded
+candidate. It used 640 checks, the earlier monitor policy and a
+different call sequence. Its elapsed time improved, but the 99th
+percentile across maxima reached 276.935 µs against 271.566 µs for
+P888 and 294.306 µs for Go. A debugger check also caught a stack
+alignment error in its amd64 helper call. The published build
+keeps the call aligned on both targets.
 
 | Program | Elapsed (ms) | Million records/s | GC p95 (µs) | GC p99 (µs) |
 | --- | ---: | ---: | ---: | ---: |
-| P887 | **16.03** | **261.63** | **58.38** | 73.43 |
-| P886 | 18.16 | 230.98 | 58.64 | 70.69 |
-| C (GCC) | 32.53 | 128.94 | — | — |
-| Go | 34.62 | 121.16 | 73.56 | 90.22 |
-| Rust | 37.63 | 111.46 | — | — |
+| First attempt | 15.09 | 277.95 | 52.04 | 64.46 |
+| P888 | 15.37 | 272.94 | 51.51 | 64.04 |
+| C (GCC) | 32.40 | 129.45 | — | — |
+| Go | 33.89 | 123.78 | 75.76 | 107.17 |
+| Rust | 37.51 | 111.81 | — | — |
 
-| Series | Paslang ms | p95 µs | p99 µs | Reference ms | p95 µs | p99 µs | C ms | Rust ms | Go ms | p95 µs | p99 µs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1A | 15.93 | 56.62 | 75.20 | 18.41 | 56.01 | 71.77 | 32.67 | 38.04 | 34.70 | 78.76 | 150.31 |
-| 1B | 16.03 | 58.54 | 72.39 | 18.35 | 62.63 | 77.98 | 32.51 | 37.62 | 33.72 | 82.26 | 108.76 |
-| 2A | 16.10 | 54.04 | 70.77 | 17.59 | 59.10 | 62.55 | 32.41 | 37.66 | 34.17 | 65.34 | 79.41 |
-| 2B | 16.13 | 59.27 | 70.85 | 18.05 | 55.98 | 66.49 | 32.53 | 37.54 | 34.72 | 81.02 | 93.02 |
-| 3A | 15.75 | 64.56 | 76.82 | 18.63 | 54.92 | 81.71 | 32.60 | 37.80 | 35.11 | 78.11 | 100.90 |
-| 3B | 15.93 | 56.50 | 75.46 | 17.94 | 58.09 | 68.41 | 32.53 | 37.60 | 34.60 | 64.11 | 83.54 |
-| 4A | 15.91 | 61.12 | 96.70 | 18.73 | 56.15 | 70.47 | 32.34 | 37.67 | 34.56 | 62.68 | 90.93 |
-| 4B | 16.19 | 59.07 | 70.15 | 18.06 | 61.75 | 83.17 | 32.52 | 37.57 | 34.60 | 68.06 | 110.81 |
+The `base` group contains 2,000 earlier launches of P888 against
+P887. It predates the resource counters. On that run P888 recorded
+214.364 µs at the 99th percentile across maxima against 266.816 µs
+for Go. In the [earlier P888 comparison](https://github.com/garacil/paslang/wiki/Allocation-bursts/cbe51368ef2affb673676044ebeec110507d127b),
+the order was reversed. Those two groups used 400 launches per
+program. The current comparison uses 8,000 per program.
 
-### Candidate against P887
-
-| Series | Paslang ms | p95 µs | p99 µs | Reference ms | p95 µs | p99 µs | C ms | Rust ms | Go ms | p95 µs | p99 µs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1A | 15.06 | 48.49 | 63.85 | 15.43 | 56.52 | 76.71 | 33.14 | 38.07 | 34.98 | 70.00 | 84.75 |
-| 1B | 15.23 | 51.40 | 56.90 | 15.46 | 57.44 | 73.69 | 32.71 | 37.77 | 35.42 | 69.81 | 134.84 |
-| 2A | 15.36 | 53.36 | 65.17 | 15.26 | 54.62 | 76.18 | 32.85 | 37.73 | 33.44 | 82.24 | 159.30 |
-| 2B | 15.19 | 56.23 | 66.91 | 15.43 | 55.32 | 62.42 | 32.74 | 37.87 | 33.30 | 79.11 | 106.32 |
-| 3A | 15.36 | 52.20 | 69.81 | 15.74 | 58.37 | 82.96 | 32.65 | 37.80 | 33.53 | 75.58 | 94.37 |
-| 3B | 15.29 | 49.98 | 71.74 | 15.63 | 59.52 | 72.72 | 32.55 | 37.78 | 33.33 | 76.64 | 100.32 |
-| 4A | 15.10 | 57.60 | 74.44 | 15.50 | 56.35 | 70.69 | 32.61 | 37.72 | 33.78 | 74.19 | 86.43 |
-| 4B | 15.41 | 51.80 | 66.66 | 14.98 | 57.10 | 82.38 | 32.73 | 37.90 | 33.76 | 65.03 | 94.29 |
-| 5A | 15.46 | 51.89 | 74.89 | 15.27 | 57.57 | 67.05 | 32.61 | 37.94 | 33.25 | 59.90 | 94.49 |
-| 5B | 15.35 | 52.62 | 59.83 | 15.52 | 52.74 | 68.03 | 32.69 | 37.66 | 33.95 | 81.52 | 112.22 |
-| 6A | 14.89 | 50.70 | 61.24 | 15.45 | 51.71 | 69.45 | 32.65 | 37.53 | 33.89 | 67.14 | 90.29 |
-| 6B | 15.30 | 50.53 | 70.31 | 15.27 | 53.27 | 62.31 | 32.65 | 38.08 | 33.98 | 71.56 | 98.02 |
-| 7A | 15.38 | 49.43 | 66.85 | 15.32 | 57.60 | 79.12 | 32.49 | 38.55 | 33.71 | 80.33 | 164.81 |
-| 7B | 15.44 | 52.27 | 77.76 | 15.35 | 61.29 | 87.34 | 32.85 | 37.89 | 33.94 | 74.87 | 128.93 |
-| 8A | 15.47 | 53.17 | 77.45 | 15.62 | 60.29 | 98.92 | 33.31 | 38.35 | 33.98 | 65.79 | 87.05 |
-| 8B | 15.23 | 49.94 | 55.72 | 15.49 | 56.27 | 64.78 | 32.59 | 37.95 | 34.60 | 72.61 | 147.07 |
-| 9A | 15.49 | 54.45 | 64.23 | 15.77 | 57.00 | 71.95 | 32.78 | 38.11 | 34.33 | 81.42 | 98.34 |
-| 9B | 15.48 | 55.09 | 77.45 | 15.67 | 60.22 | 88.66 | 33.10 | 38.05 | 33.43 | 76.37 | 92.69 |
-| 10A | 15.56 | 51.16 | 62.07 | 15.45 | 63.20 | 76.89 | 32.85 | 37.75 | 34.67 | 72.72 | 116.63 |
-| 10B | 15.47 | 53.05 | 63.66 | 15.30 | 55.55 | 74.02 | 32.93 | 37.92 | 34.45 | 76.59 | 125.21 |
-
-### Candidate against P886
-
-| Series | Paslang ms | p95 µs | p99 µs | Reference ms | p95 µs | p99 µs | C ms | Rust ms | Go ms | p95 µs | p99 µs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1A | 15.42 | 52.99 | 71.65 | 17.64 | 58.10 | 72.41 | 32.83 | 38.42 | 33.21 | 71.89 | 102.16 |
-| 1B | 14.98 | 49.87 | 63.57 | 17.47 | 61.90 | 77.55 | 32.97 | 37.82 | 33.48 | 82.38 | 134.01 |
-| 2A | 15.12 | 55.09 | 60.90 | 17.19 | 58.25 | 70.65 | 32.56 | 37.79 | 33.77 | 81.44 | 138.31 |
-| 2B | 15.06 | 51.74 | 58.82 | 17.36 | 60.22 | 66.86 | 32.54 | 37.70 | 34.43 | 52.74 | 93.94 |
-| 3A | 15.30 | 51.15 | 59.40 | 17.47 | 63.95 | 76.20 | 32.96 | 38.07 | 33.24 | 81.19 | 125.38 |
-| 3B | 15.33 | 53.00 | 78.22 | 17.18 | 56.97 | 63.77 | 32.89 | 38.02 | 33.92 | 73.98 | 102.74 |
-| 4A | 15.61 | 53.75 | 63.89 | 17.41 | 56.81 | 68.84 | 32.72 | 37.87 | 34.27 | 76.07 | 93.01 |
-| 4B | 15.28 | 51.28 | 64.30 | 17.55 | 56.53 | 69.06 | 32.58 | 38.61 | 33.62 | 64.28 | 88.85 |
-| 5A | 15.40 | 53.05 | 66.38 | 17.75 | 58.77 | 81.55 | 33.21 | 38.01 | 33.91 | 70.64 | 150.38 |
-| 5B | 15.21 | 51.64 | 60.90 | 17.38 | 58.51 | 66.72 | 32.86 | 37.75 | 34.39 | 69.80 | 116.39 |
-| 6A | 15.56 | 53.33 | 70.22 | 17.66 | 58.99 | 75.00 | 32.69 | 38.27 | 33.57 | 76.18 | 90.50 |
-| 6B | 15.34 | 53.92 | 86.94 | 17.76 | 58.64 | 82.41 | 32.69 | 37.77 | 33.82 | 62.38 | 109.96 |
-
-[Earlier P887 data](https://raw.githubusercontent.com/wiki/garacil/paslang/p887-bursts.csv) · [Earlier P886 data](https://raw.githubusercontent.com/wiki/garacil/paslang/p886-bursts.csv) · [Tree and turnover workloads](Collector-pauses)
+[Earlier P888 data](https://raw.githubusercontent.com/wiki/garacil/paslang/p888-bursts.csv) · [Tree and turnover workloads](Collector-pauses)
